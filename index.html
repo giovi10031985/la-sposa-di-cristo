@@ -46,7 +46,32 @@ nav a {
     margin: 10px;
     font-weight: bold;
 }
+<section id="account">
+    <h2>❤️ Entra nella famiglia Sposa di Cristo</h2>
+    <p>Registrati per iniziare il tuo cammino spirituale.</p>
 
+    <form id="signup-form">
+        <h3>Crea il tuo account</h3>
+        <input id="signup-email" type="email"
+            placeholder="La tua email" required>
+        <input id="signup-password" type="password"
+            placeholder="Crea una password" required>
+        <button type="submit">Registrati</button>
+    </form>
+
+    <hr>
+
+    <form id="login-form">
+        <h3>Hai già un account?</h3>
+        <input id="login-email" type="email"
+            placeholder="La tua email" required>
+        <input id="login-password" type="password"
+            placeholder="La tua password" required>
+        <button type="submit">Accedi</button>
+    </form>
+
+    <p id="auth-message"></p>
+</section>
 main {
     max-width: 900px;
     margin: 30px auto;
@@ -154,7 +179,45 @@ footer {
 const supabaseClient = window.supabase.createClient(
     "https://zpjbyimdznyjfrmkblwn.supabase.co",
     "sb_publishable_Q_S1OJkmOx07_7oy1PFX_Q_CtXhBP9x"
-);
+); 
+    // REGISTRAZIONE
+document.getElementById("signup-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("signup-email").value;
+    const password = document.getElementById("signup-password").value;
+    const message = document.getElementById("auth-message");
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            emailRedirectTo: "https://giovi10031985.github.io/la-sposa-di-cristo/"
+        }
+    });
+
+    message.textContent = error
+        ? error.message
+        : "Registrazione completata! Controlla la tua email per confermare l'account.";
+});
+
+// ACCESSO
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+    const message = document.getElementById("auth-message");
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    message.textContent = error
+        ? error.message
+        : "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
+});
 </script>
 </body>
 </html>
