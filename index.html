@@ -125,6 +125,36 @@ footer {
 
     <p id="auth-message"></p>
 </section>
+    <section id="diario">
+    <h2>📖 Il mio cammino con Dio</h2>
+    <p>Uno spazio personale per custodire ciò che la Parola di Dio semina nel tuo cuore.</p>
+
+    <form id="diario-form">
+        <h3>✨ La mia riflessione</h3>
+
+        <input id="titolo" type="text"
+            placeholder="Titolo della riflessione" required>
+
+        <input id="versetto" type="text"
+            placeholder="Versetto biblico">
+
+        <input id="riferimento" type="text"
+            placeholder="Riferimento biblico">
+
+        <textarea id="meditazione"
+            placeholder="Scrivi qui la tua meditazione..."
+            rows="5"></textarea>
+
+        <textarea id="preghiera"
+            placeholder="Scrivi qui la tua preghiera..."
+            rows="5"></textarea>
+
+        <button type="submit">💾 Salva nel mio diario</button>
+    </form>
+
+    <p id="diario-message"></p>
+    <div id="diario-elenco"></div>
+    </section>
 <section id="home">
     <h2>Benvenuti nella nostra famiglia</h2>
     <p>
@@ -216,6 +246,38 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     message.textContent = error
         ? error.message
         : "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
+});
+    // SALVA NEL DIARIO SPIRITUALE
+document.getElementById("diario-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const message = document.getElementById("diario-message");
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        message.textContent = "Devi prima accedere al tuo account.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("diario_spirituale")
+        .insert({
+            user_id: user.id,
+            titolo: document.getElementById("titolo").value,
+            versetto: document.getElementById("versetto").value,
+            riferimento_biblico: document.getElementById("riferimento").value,
+            meditazione: document.getElementById("meditazione").value,
+            preghiera: document.getElementById("preghiera").value
+        });
+
+    if (error) {
+        message.textContent = "Errore nel salvataggio: " + error.message;
+    } else {
+        message.textContent = "❤️ La tua riflessione è stata salvata nel tuo diario!";
+        document.getElementById("diario-form").reset();
+    }
 });
 </script>
 </body>
