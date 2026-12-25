@@ -247,6 +247,9 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         ? error.message
         : "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
 });
+    if (!error) {
+    await caricaDiario();
+    }
     // SALVA NEL DIARIO SPIRITUALE
 document.getElementById("diario-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -277,6 +280,7 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
     } else {
         message.textContent = "❤️ La tua riflessione è stata salvata nel tuo diario!";
         document.getElementById("diario-form").reset();
+        await caricaDiario();
     }
 });
 </script>
