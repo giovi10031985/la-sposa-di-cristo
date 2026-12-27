@@ -6,13 +6,6 @@ const allowedOrigins = new Set([
   "https://giovi10031985.github.io",
 ]);
 
-const rooms: Record<string, string> = {
-  lode: "adorazione-lode",
-  parola: "adorazione-parola",
-  preghiera: "adorazione-preghiera",
-  studio: "adorazione-studio-biblico",
-};
-
 function corsHeaders(origin: string | null) {
   const headers: Record<string, string> = {
     "Vary": "Origin",
@@ -84,14 +77,13 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body) ||
-      typeof body.room !== "string" ||
-      !(Object.hasOwn(rooms, body.room) ||
-        (body.room === "studio_personale" && typeof body.studyRoomId === "string" &&
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.studyRoomId)))) {
+      body.room !== "studio_personale" ||
+      typeof body.studyRoomId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.studyRoomId)) {
     return json(400, { error: "Stanza non riconosciuta." }, headers);
   }
 
-  let roomName = rooms[body.room];
+  let roomName = "";
   let isStudyHost = false;
   if (body.room === "studio_personale") {
     const { data: studyRoom, error: roomError } = await supabase
@@ -114,7 +106,7 @@ Deno.serve(async (req: Request) => {
         return json(403, { error: "Prima devi unirti a questa stanza di studio." }, headers);
       }
     }
-    roomName = "studio-biblico-" + studyRoom.id;
+    roomName = "stanza-comunita-" + studyRoom.id;
   }
 
   const livekitUrl = Deno.env.get("LIVEKIT_URL");
