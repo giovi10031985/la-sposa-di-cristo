@@ -350,6 +350,19 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Controllo della sezione Preghiera mancante o modificato: " + description)
 
+          community_privacy_requirements = {
+              "conferma privacy aggiuntiva mostrata quando si sceglie la pubblicazione": r'id="pubblicato-conferma-label"[\s\S]*?id="pubblicato-conferma"',
+              "conferma privacy resa obbligatoria solo per contenuti pubblici": r'checkboxConfermaPubblicazione\.required\s*=\s*condivisioneAttiva',
+              "blocco della pubblicazione se manca la conferma": r'condivisioneAttiva\s*&&\s*\(!confermaPubblicazione\s*\|\|\s*!confermaPubblicazione\.checked\)',
+              "checkbox commenti obbligatoria": r'confermaPrivacyCommento\.required\s*=\s*true',
+              "blocco commento senza conferma privacy": r'if\s*\(!confermaPrivacyCommento\.checked\)',
+              "moderatori istruiti a controllare dati di minori e metadati": r'dettagli su minori[\s\S]*?geolocalizzazione',
+              "richieste di preghiera avvertono sui dati sanitari": r'id="richiesta-preghiera-anonima"[\s\S]*?informazioni sanitarie'
+          }
+          for description, pattern in community_privacy_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Controllo privacy della Community mancante o modificato: " + description)
+
           testimony_media_requirements = {
               "campo facoltativo per allegare immagine o video": r'id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"',
               "pulsante per aprire la fotocamera e scattare una foto": r'id="testimonianza-scatta-foto" type="button"[\s\S]*?Scatta una foto',
