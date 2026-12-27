@@ -810,6 +810,18 @@ jobs:
               ):
                   errors.append("Le riletture non devono concedere MAINTAIN agli utenti autenticati")
 
+          future_privileges_path = Path("supabase/migrations/20261227232000_revoke_unneeded_future_table_privileges.sql")
+          if not future_privileges_path.is_file():
+              errors.append("Migrazione dei privilegi predefiniti per le future tabelle mancante")
+          else:
+              future_privileges = future_privileges_path.read_text(encoding="utf-8").lower()
+              if not re.search(
+                  r"alter default privileges for role postgres in schema public\\s+revoke truncate, references, trigger, maintain on tables\\s+from anon, authenticated",
+                  future_privileges,
+                  re.IGNORECASE | re.DOTALL
+              ):
+                  errors.append("Le future tabelle public non devono concedere privilegi amministrativi ai ruoli browser")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
