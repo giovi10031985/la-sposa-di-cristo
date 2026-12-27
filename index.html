@@ -228,7 +228,8 @@ button[hidden] { display: none; }
             placeholder="La tua email" required>
         <label for="signup-password">Crea una password</label>
         <input id="signup-password" type="password" autocomplete="new-password"
-            placeholder="Crea una password" required>
+            placeholder="Crea una password" minlength="6" aria-describedby="signup-password-help" required>
+        <small id="signup-password-help">Usa almeno 6 caratteri per la password.</small>
         <button type="submit">Registrati</button>
     </form>
 
