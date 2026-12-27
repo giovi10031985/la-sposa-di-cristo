@@ -575,6 +575,9 @@ jobs:
           if '.from("community_prayer_requests")' not in html_source or '.select("id, content, created_at")' not in html_source:
               errors.append("La bacheca pubblica deve leggere soltanto i campi anonimi previsti")
 
+          if "stanza.host_id" in html_source or '.eq("host_id"' in html_source:
+              errors.append("La UI delle stanze non deve confrontare o filtrare gli ID personali degli host")
+
           room_privacy_requirements = {
               "elenco stanze caricato tramite RPC senza host_id": r'\.rpc\("list_open_study_rooms"\)',
               "proprietario stanza identificato dal flag booleano": r'stanza\.is_host\s*===\s*true',
