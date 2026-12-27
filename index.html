@@ -324,6 +324,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 .bibbia-fonti-criteri h4 { margin: .2rem 0 .45rem; }
 .bibbia-fonti-criteri li { margin: .35rem 0; }
 .bibbia-fonti-criteri p { font-size: .92em; }
+ .studio-biblico-privacy { margin: .75rem 0 1rem; padding: .75rem 1rem; border-left: 4px solid var(--colore-accento, #b08a45); background: rgba(176,138,69,.08); border-radius: .35rem; }
 </style>
 </head>
 
@@ -508,6 +509,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
         <h3>➕ Crea una stanza di studio</h3>
         <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
+        <p class="studio-biblico-privacy" role="note"><strong>Per proteggere la riservatezza:</strong> non inserire nomi completi, recapiti, informazioni sanitarie o altri dettagli personali tuoi o di altre persone. Titolo, descrizione, approfondimento e fonti saranno visibili ai membri che possono accedere alla stanza.</p>
         <form id="studio-biblico-crea-form">
             <label for="studio-biblico-titolo">Titolo dell'incontro</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
             <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
