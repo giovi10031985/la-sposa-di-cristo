@@ -478,6 +478,13 @@ jobs:
               errors.append("Gli allegati delle testimonianze devono essere serviti con URL firmati")
           if re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.getPublicUrl\(', html_source):
               errors.append("Il bucket privato non deve usare URL pubblici per gli allegati")
+          if "async function creaUrlLocaleMediaTestimonianza" not in html_source or '.storage.from("testimonianze-media")\\n        .download(percorso)' not in html_source:
+              errors.append("Gli allegati privati devono essere scaricati tramite la sessione autorizzata")
+          if "if (testimonianza.approvata)" not in html_source or "urlMediaPrivatiTestimonianze" not in html_source or "urlMediaPrivatiModerazione" not in html_source:
+              errors.append("La visualizzazione degli allegati deve distinguere contenuti approvati e in attesa")
+          if "URL.createObjectURL(data)" not in html_source or "URL.revokeObjectURL(url)" not in html_source:
+              errors.append("Gli URL locali degli allegati privati devono essere creati e revocati")
+
           if not re.search(r'user\.id\s*\+\s*"/"\s*\+\s*crypto\.randomUUID\(\)', html_source):
               errors.append("Gli allegati devono essere caricati nella cartella personale con nome casuale")
 
