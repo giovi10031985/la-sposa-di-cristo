@@ -1131,7 +1131,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             righe.push("");
         });
 
-        const file = new Blob(["\\uFEFF" + righe.join("\n")], { type: "text/plain;charset=utf-8" });
+        const file = new Blob(["\uFEFF" + righe.join("\n")], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(file);
         const collegamento = document.createElement("a");
         collegamento.href = url;
