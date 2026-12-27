@@ -86,15 +86,13 @@ Deno.serve(async (req: Request) => {
   let roomName = "";
   let isStudyHost = false;
   if (body.room === "studio_personale") {
-    const { data: studyRoom, error: roomError } = await supabase
-      .from("studio_biblico_rooms")
-      .select("id, host_id, status")
-      .eq("id", body.studyRoomId as string)
-      .maybeSingle();
+    const { data: studyRooms, error: roomError } = await supabase
+      .rpc("list_open_study_rooms", { p_room_id: body.studyRoomId as string });
+    const studyRoom = studyRooms?.[0] ?? null;
     if (roomError || !studyRoom || studyRoom.status !== "open") {
       return json(403, { error: "Questa stanza di studio non è disponibile." }, headers);
     }
-    isStudyHost = studyRoom.host_id === user.id;
+    isStudyHost = studyRoom.is_host === true;
     if (!isStudyHost) {
       const { data: membership, error: membershipError } = await supabase
         .from("studio_biblico_members")
