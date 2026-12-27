@@ -194,9 +194,9 @@ jobs:
                   errors.append("Comportamento mostra/nascondi password mancante: " + behavior)
 
           privacy_requirements = {
-              "diario personale filtrato per account": r'\\.from\\("diario_spirituale"\\)\\s*\\.select\\("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato"\\)\\s*\\.eq\\("user_id", user\\.id\\)\\s*\\.eq\\("tipo", "riflessione"\\)',
-              "intenzioni personali filtrate per account e tipologia": r'\\.from\\("diario_spirituale"\\)\\s*\\.select\\("id, contenuto, created_at"\\)\\s*\\.eq\\("user_id", user\\.id\\)\\s*\\.eq\\("tipo", "intenzione"\\)',
-              "community limitata alle riflessioni pubblicate": r'\\.from\\("diario_spirituale"\\)\\s*\\.select\\("id, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at"\\)\\s*\\.eq\\("tipo", "riflessione"\\)\\s*\\.eq\\("pubblicato", true\\)'
+              "diario personale filtrato per account": r'\.from\("diario_spirituale"\)\s*\.select\("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato"\)\s*\.eq\("user_id", user\.id\)\s*\.eq\("tipo", "riflessione"\)',
+              "intenzioni personali filtrate per account e tipologia": r'\.from\("diario_spirituale"\)\s*\.select\("id, contenuto, created_at"\)\s*\.eq\("user_id", user\.id\)\s*\.eq\("tipo", "intenzione"\)',
+              "community limitata alle riflessioni pubblicate": r'\.from\("diario_spirituale"\)\s*\.select\("id, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at"\)\s*\.eq\("tipo", "riflessione"\)\s*\.eq\("pubblicato", true\)'
           }
           for description, pattern in privacy_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
