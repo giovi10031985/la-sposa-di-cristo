@@ -2410,6 +2410,38 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         pause.disabled = true;
     };
 
+    const mettiInPausaAutomatica = (motivo) => {
+        if (intervallo === null) return;
+        aggiornaTempo();
+        if (intervallo === null) return;
+        ferma();
+        message.textContent = motivo;
+    };
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            mettiInPausaAutomatica("Timer messo in pausa perché hai lasciato la pagina. Puoi riprendere quando vuoi.");
+        }
+    });
+
+    window.addEventListener("pagehide", () => {
+        mettiInPausaAutomatica("Timer messo in pausa. Puoi riprendere quando torni.");
+    });
+
+    window.addEventListener("hashchange", () => {
+        if (window.location.hash !== "#adorazione") {
+            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni all'Adorazione.");
+        }
+    });
+
+    document.addEventListener("click", (evento) => {
+        const origine = evento.target instanceof Element ? evento.target : evento.target.parentElement;
+        const link = origine && origine.closest('a[href^="#"]');
+        if (link && link.getAttribute("href") !== "#adorazione") {
+            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni all'Adorazione.");
+        }
+    });
+
     start.addEventListener("click", () => {
         if (intervallo !== null || rimanenti === 0) return;
         start.disabled = true;
