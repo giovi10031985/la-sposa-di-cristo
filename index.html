@@ -552,6 +552,8 @@ button[hidden] { display: none; }
     let capitoloCorrente = null;
     const selezionati = new Set();
     let richiestaVisualizzazione = 0;
+    let richiestaCapitoloAttiva = 0;
+    let richiestaRicercaAttiva = 0;
 
     const mostraMessaggio = (testo) => { messaggio.textContent = testo; };
     const creaParagrafo = (testo) => {
@@ -614,6 +616,7 @@ button[hidden] { display: none; }
 
     async function caricaCapitolo() {
         const richiesta = ++richiestaVisualizzazione;
+        const idCaricamento = ++richiestaCapitoloAttiva;
         const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
         const numero = Number(selettoreCapitolo.value);
         if (!libro || !Number.isInteger(numero) || numero < 1 || numero > libro.c) {
@@ -638,13 +641,14 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
             mostraMessaggio("La Bibbia non è raggiungibile in questo momento. " + errore.message);
         } finally {
-            if (richiesta === richiestaVisualizzazione) pulsanteCarica.disabled = false;
+            if (idCaricamento === richiestaCapitoloAttiva) pulsanteCarica.disabled = false;
         }
     }
 
     pulsanteCarica.addEventListener("click", caricaCapitolo);
     selettoreLibro.addEventListener("change", () => {
         richiestaVisualizzazione += 1;
+        richiestaCapitoloAttiva += 1;
         risultati.replaceChildren();
         const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
         if (libro) preparaCapitoli(libro);
@@ -656,6 +660,8 @@ button[hidden] { display: none; }
 
     selettoreCapitolo.addEventListener("change", () => {
         richiestaVisualizzazione += 1;
+        richiestaCapitoloAttiva += 1;
+        pulsanteCarica.disabled = !libriBiblici.some((libro) => libro.s === selettoreLibro.value);
         risultati.replaceChildren();
         mostraMessaggio("Capitolo selezionato. Premi “Leggi il capitolo” per aprirlo.");
     });
@@ -663,6 +669,7 @@ button[hidden] { display: none; }
     moduloRicerca.addEventListener("submit", async (evento) => {
         evento.preventDefault();
         const richiesta = ++richiestaVisualizzazione;
+        const idRicerca = ++richiestaRicercaAttiva;
         const query = document.getElementById("bibbia-ricerca").value.trim();
         if (query.length < 2) {
             mostraMessaggio("Inserisci almeno due caratteri per cercare.");
@@ -711,7 +718,7 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
             mostraMessaggio("Errore durante la ricerca: " + errore.message);
         } finally {
-            if (richiesta === richiestaVisualizzazione) pulsante.disabled = false;
+            if (idRicerca === richiestaRicercaAttiva) pulsante.disabled = false;
         }
     });
 
