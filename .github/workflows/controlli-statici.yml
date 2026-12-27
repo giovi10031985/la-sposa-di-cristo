@@ -226,12 +226,12 @@ jobs:
                   errors.append("Controllo esportazione personale mancante o modificato: " + description)
 
           prayer_requirements = {
-              "sezione dedicata alla preghiera": r'<section id="preghiere">[\\s\\S]*?<h2>🙏 La preghiera</h2>',
+              "sezione dedicata alla preghiera": r'<section id="preghiere">[\s\S]*?<h2>🙏 La preghiera</h2>',
               "percorso di lode e adorazione": r'<h4>Lode e adorazione</h4>',
               "percorso di ringraziamento": r'<h4>Ringraziamento</h4>',
               "percorso di perdono e affidamento": r'<h4>Perdono e affidamento</h4>',
               "preghiera di intercessione comunitaria": r'<h3 id="preghiera-intercessione-titolo">🤲 Pregare per gli altri</h3>',
-              "intenzioni personali distinte dalle richieste comunitarie": r'id="intenzione-form"[\\s\\S]*?id="richiesta-preghiera-form"',
+              "intenzioni personali distinte dalle richieste comunitarie": r'id="intenzione-form"[\s\S]*?id="richiesta-preghiera-form"',
               "avviso contro la condivisione di dati personali": r'non inserire nomi completi, indirizzi, numeri di telefono, diagnosi'
           }
           for description, pattern in prayer_requirements.items():
