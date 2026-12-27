@@ -676,10 +676,8 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
             mostraMessaggio("La Bibbia non è raggiungibile in questo momento. Controlla la connessione e riprova più tardi.");
         } finally {
-            if (idCaricamento === richiestaCapitoloAttiva) {
-                pulsanteCarica.disabled = false;
-                risultati.setAttribute("aria-busy", "false");
-            }
+            if (idCaricamento === richiestaCapitoloAttiva) pulsanteCarica.disabled = false;
+            if (richiesta === richiestaVisualizzazione) risultati.setAttribute("aria-busy", "false");
         }
     }
 
@@ -704,6 +702,7 @@ button[hidden] { display: none; }
         const numero = Number(selettoreCapitolo.value);
         pulsanteCarica.disabled = !libro || !Number.isInteger(numero) || numero < 1 || numero > libro.c;
         risultati.replaceChildren();
+        risultati.setAttribute("aria-busy", "false");
         mostraMessaggio("Capitolo selezionato. Premi “Leggi il capitolo” per aprirlo.");
     });
 
@@ -770,10 +769,8 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
             mostraMessaggio("La ricerca biblica non è riuscita. Controlla la connessione e riprova più tardi.");
         } finally {
-            if (idRicerca === richiestaRicercaAttiva) {
-                pulsante.disabled = false;
-                risultati.setAttribute("aria-busy", "false");
-            }
+            if (idRicerca === richiestaRicercaAttiva) pulsante.disabled = false;
+            if (richiesta === richiestaVisualizzazione) risultati.setAttribute("aria-busy", "false");
         }
     });
 
