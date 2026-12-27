@@ -1139,7 +1139,15 @@ async function aggiornaAreaModerazione() {
     }
     if (idRichiesta !== richiestaModerazioneAttiva) return;
     const { data: autorizzato, error } = verifica;
-    if (error || autorizzato !== true) return;
+    if (error) {
+        document.getElementById("moderazione-message").textContent = "Non è stato possibile verificare i permessi di moderazione. Riprova tra poco.";
+        return;
+    }
+    if (autorizzato !== true) {
+        document.getElementById("moderazione-message").textContent = "";
+        return;
+    }
+    document.getElementById("moderazione-message").textContent = "";
     pannello.hidden = false;
     await Promise.allSettled([
         caricaTestimonianzeInAttesa(),
