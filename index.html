@@ -544,7 +544,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <h3>Crea il tuo account</h3>
         <label for="signup-email">Indirizzo email</label>
         <input id="signup-email" type="email" autocomplete="email"
-            placeholder="La tua email" required>
+            placeholder="La tua email" aria-describedby="signup-email-help" required>
+        <small id="signup-email-help">Usa un indirizzo email a cui puoi accedere: ti servirà per confermare la registrazione e recuperare la password.</small>
         <label for="signup-password">Crea una password</label>
         <div class="password-control">
             <input id="signup-password" type="password" autocomplete="new-password"
@@ -560,6 +561,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         </div>
         <button type="submit">Registrati</button>
     </form>
+    <p class="auth-istruzioni-primo-accesso">Dopo la registrazione, controlla la posta in arrivo e apri il link di conferma che riceverai via email. Se non lo trovi, controlla anche Spam o Posta indesiderata. Solo dopo la conferma potrai accedere.</p>
 
     <hr>
 
@@ -3551,7 +3553,9 @@ collegaInvioProtetto("signup-form", async (e) => {
     });
 
     if (error) {
-        message.textContent = "Non è stato possibile completare l’operazione. Controlla i dati inseriti e riprova.";
+        message.textContent = error.code === "weak_password"
+            ? "La password è troppo semplice. Scegline una più sicura e riprova."
+            : "Non è stato possibile completare la registrazione. Controlla i dati inseriti e riprova.";
         return;
     }
 
@@ -3560,7 +3564,7 @@ collegaInvioProtetto("signup-form", async (e) => {
     if (data.session && data.user) {
         message.textContent = "Registrazione completata! Ora fai parte della famiglia Sposa di Cristo. ❤️";
     } else {
-        message.textContent = "Registrazione completata! Controlla la tua email e conferma l'indirizzo per attivare l'accesso.";
+        message.textContent = "Quasi fatto! Controlla la tua email e apri il link di conferma. Se non lo trovi, verifica anche Spam o Posta indesiderata.";
     }
 });
 
@@ -3624,7 +3628,9 @@ collegaInvioProtetto("login-form", async (e) => {
     });
 
     if (error) {
-        message.textContent = "Accesso non riuscito. Controlla email e password e riprova.";
+        message.textContent = error.code === "email_not_confirmed"
+            ? "Devi prima confermare il tuo indirizzo email. Cerca il messaggio di conferma anche nella cartella Spam."
+            : "Accesso non riuscito. Controlla email e password e riprova.";
     } else {
         document.getElementById("login-password").value = "";
         message.textContent = "Accesso effettuato! Ora fai parte della famiglia Sposa di Cristo. ❤️";
