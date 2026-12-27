@@ -254,7 +254,9 @@ jobs:
               "media pubblici serviti tramite URL firmati": r'createSignedUrl\(testimonianza\.media_path, 3600\)',
               "video pubblici senza riproduzione automatica": r'video\.controls = true;[\s\S]*?video\.preload = "metadata";[\s\S]*?video\.playsInline = true',
               "allegati visibili al moderatore prima dell'approvazione": r'list_pending_testimonies[\s\S]*?testimonianza\.media_path[\s\S]*?createSignedUrl',
-              "consenso esplicito alla pubblicazione anche dell'allegato": r'acconsento alla pubblicazione del testo e dell\'eventuale immagine o video[\s\S]*?testimonianza-consenso'
+              "consenso esplicito alla pubblicazione anche dell'allegato": r'acconsento alla pubblicazione del testo e dell\'eventuale immagine o video[\s\S]*?testimonianza-consenso',
+              "rielaborazione delle immagini per rimuovere i metadati": r'createImageBitmap\(fileAllegato\)[\s\S]*?tela\.toBlob\(resolve, fileAllegato\.type, 0\.92\)[\s\S]*?fileDaCaricare = immaginePulita',
+              "avviso sulla rimozione dei metadati video": r'per i video controlla e rimuovi eventuali dati di posizione'
           }
           for description, pattern in testimony_media_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
