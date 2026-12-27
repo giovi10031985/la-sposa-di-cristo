@@ -158,6 +158,7 @@ jobs:
               errors.append("Il client Supabase deve usare una versione esatta (major.minor.patch) nel CDN")
           # Protezione anti-XSS: i contenuti inseriti dagli utenti devono essere
           # renderizzati come testo, mai interpretati come markup o JavaScript.
+          html_source = path.read_text(encoding="utf-8")
           unsafe_dom_patterns = {
               "innerHTML": r"innerHTML\s*=",
               "outerHTML": r"outerHTML\s*=",
