@@ -1423,10 +1423,14 @@ async function caricaTestimonianze() {
 
     const testimonianzeConMedia = await Promise.all(testimonianze.map(async (testimonianza) => {
         if (!testimonianza.media_path) return { ...testimonianza, media_url: null };
-        const { data: fileFirmato, error: erroreFirma } = await supabaseClient
-            .storage.from("testimonianze-media")
-            .createSignedUrl(testimonianza.media_path, 3600);
-        return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+        try {
+            const { data: fileFirmato, error: erroreFirma } = await supabaseClient
+                .storage.from("testimonianze-media")
+                .createSignedUrl(testimonianza.media_path, 3600);
+            return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+        } catch (errore) {
+            return { ...testimonianza, media_url: null };
+        }
     }));
     if (idRichiesta !== richiestaTestimonianzeAttiva || utenteAlAvvio !== utenteSessioneAttivo) return;
 
@@ -1485,15 +1489,6 @@ async function caricaTestimonianze() {
                         document.getElementById("testimonianza-message").textContent = "La sessione è cambiata. Accedi nuovamente prima di ritirare la testimonianza.";
                         return;
                     }
-                    if (testimonianza.media_path) {
-                        const { error: erroreRimozioneMedia } = await supabaseClient
-                            .storage.from("testimonianze-media")
-                            .remove([testimonianza.media_path]);
-                        if (erroreRimozioneMedia) {
-                            document.getElementById("testimonianza-message").textContent = "Non è stato possibile rimuovere l'allegato. La testimonianza è ancora in attesa.";
-                            return;
-                        }
-                    }
                     const { error: erroreEliminazione } = await supabaseClient
                         .from("diario_spirituale")
                         .delete()
@@ -1504,7 +1499,16 @@ async function caricaTestimonianze() {
                         document.getElementById("testimonianza-message").textContent = "Non è stato possibile ritirare la testimonianza. Riprova.";
                         return;
                     }
-                    document.getElementById("testimonianza-message").textContent = "La tua testimonianza in attesa è stata ritirata. Non verrà pubblicata.";
+                    let allegatoRimosso = true;
+                    if (testimonianza.media_path) {
+                        const { error: erroreRimozioneMedia } = await supabaseClient
+                            .storage.from("testimonianze-media")
+                            .remove([testimonianza.media_path]);
+                        allegatoRimosso = !erroreRimozioneMedia;
+                    }
+                    document.getElementById("testimonianza-message").textContent = allegatoRimosso
+                        ? "La tua testimonianza in attesa è stata ritirata. Non verrà pubblicata."
+                        : "La testimonianza è stata ritirata; l'allegato non è stato rimosso automaticamente.";
                     await caricaTestimonianze();
                 } catch (errore) {
                     document.getElementById("testimonianza-message").textContent = "Connessione non disponibile: non è stato possibile ritirare la testimonianza.";
