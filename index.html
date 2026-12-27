@@ -155,6 +155,15 @@ button[hidden] { display: none; }
             placeholder="Scrivi qui la tua preghiera..."
             rows="5"></textarea>
 
+        <label style="display:block;margin:15px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
+            <input id="pubblicato" type="checkbox">
+            Condividi questa riflessione nella Community
+        </label>
+        <p style="font-size:14px;color:#684d78;">
+            La riflessione resta privata se non selezioni questa casella.
+            Se la condividi, sarà visibile a chi visita la Community.
+        </p>
+
         <button type="submit">💾 Salva nel mio diario</button>
     </form>
 
@@ -182,6 +191,13 @@ button[hidden] { display: none; }
         Un luogo dove incontrarsi, condividere pensieri,
         confrontarsi sulla fede e sostenersi reciprocamente.
     </p>
+    <p style="font-size:14px;color:#684d78;">
+        Qui compaiono soltanto le riflessioni che gli autori hanno scelto
+        volontariamente di condividere.
+    </p>
+    <div id="community-elenco" aria-live="polite">
+        <p>Caricamento delle riflessioni condivise...</p>
+    </div>
 </section>
 
 <section id="testimonianze">
@@ -285,6 +301,62 @@ async function caricaDiario() {
     });
 }
 
+    // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
+async function caricaCommunity() {
+    const elenco = document.getElementById("community-elenco");
+    const { data: riflessioni, error } = await supabaseClient
+        .from("diario_spirituale")
+        .select("id, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at")
+        .eq("pubblicato", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        elenco.textContent = "In questo momento non riesco a caricare le riflessioni condivise.";
+        return;
+    }
+
+    elenco.replaceChildren();
+
+    if (!riflessioni || riflessioni.length === 0) {
+        const vuoto = document.createElement("p");
+        vuoto.textContent = "Non ci sono ancora riflessioni condivise. Quando qualcuno sceglierà di pubblicarne una, la troverai qui. ❤️";
+        elenco.appendChild(vuoto);
+        return;
+    }
+
+    riflessioni.forEach((riflessione) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
+
+        const titolo = document.createElement("h3");
+        titolo.textContent = riflessione.titolo || "Riflessione";
+        scheda.appendChild(titolo);
+
+        const aggiungiCampo = (etichetta, valore) => {
+            if (!valore) return;
+            const paragrafo = document.createElement("p");
+            const forte = document.createElement("strong");
+            forte.textContent = etichetta + ": ";
+            paragrafo.appendChild(forte);
+            paragrafo.appendChild(document.createTextNode(valore));
+            scheda.appendChild(paragrafo);
+        };
+
+        aggiungiCampo("Versetto", riflessione.versetto);
+        aggiungiCampo("Riferimento biblico", riflessione.riferimento_biblico);
+        aggiungiCampo("Meditazione", riflessione.meditazione);
+        aggiungiCampo("Preghiera", riflessione.preghiera);
+
+        if (riflessione.created_at) {
+            const data = document.createElement("small");
+            data.textContent = new Date(riflessione.created_at).toLocaleDateString("it-IT");
+            scheda.appendChild(data);
+        }
+
+        elenco.appendChild(scheda);
+    });
+}
+
     function aggiornaInterfacciaAccount(user) {
     const registrazione = document.getElementById("signup-form");
     const accesso = document.getElementById("login-form");
@@ -340,8 +412,12 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         const { data: { user } } = await supabaseClient.auth.getUser();
         aggiornaInterfacciaAccount(user);
         await caricaDiario();
+        await caricaCommunity();
     }
 });
+
+// Carica le riflessioni pubbliche anche per chi visita senza account.
+caricaCommunity();
 
 // RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
 (async () => {
@@ -393,7 +469,8 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
             versetto: document.getElementById("versetto").value,
             riferimento_biblico: document.getElementById("riferimento").value,
             meditazione: document.getElementById("meditazione").value,
-            preghiera: document.getElementById("preghiera").value
+            preghiera: document.getElementById("preghiera").value,
+            pubblicato: document.getElementById("pubblicato").checked
         });
 
     if (error) {
