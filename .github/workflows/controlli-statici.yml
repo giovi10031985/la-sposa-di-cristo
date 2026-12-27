@@ -816,7 +816,7 @@ jobs:
           else:
               future_privileges = future_privileges_path.read_text(encoding="utf-8").lower()
               if not re.search(
-                  r"alter default privileges for role postgres in schema public\\s+revoke truncate, references, trigger, maintain on tables\\s+from anon, authenticated",
+                  r"alter default privileges for role postgres in schema public\s+revoke truncate, references, trigger, maintain on tables\s+from anon, authenticated",
                   future_privileges,
                   re.IGNORECASE | re.DOTALL
               ):
