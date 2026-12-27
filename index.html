@@ -2431,6 +2431,14 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     const collegamenti = Array.from(document.querySelectorAll('nav a[href^="#"]'));
     if (!sezioni.length || !collegamenti.length) return;
 
+    const leggiIdHash = () => {
+        try {
+            return decodeURIComponent(window.location.hash.slice(1));
+        } catch {
+            return "";
+        }
+    };
+
     const mostraSezione = (id, portaInVista = false) => {
         const attiva = sezioni.find((sezione) => sezione.id === id) || sezioni.find((sezione) => sezione.id === "home") || sezioni[0];
         sezioni.forEach((sezione) => {
@@ -2453,18 +2461,29 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     };
 
     document.addEventListener("click", (evento) => {
-        const link = evento.target.closest('a[href^="#"]');
-        if (!link || link.classList.contains("skip-link")) return;
-        const id = decodeURIComponent(link.getAttribute("href").slice(1));
-        if (!sezioni.some((sezione) => sezione.id === id)) return;
+        if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
+        const origine = evento.target instanceof Element ? evento.target : evento.target.parentElement;
+        const link = origine && origine.closest('a[href^="#"]');
+        if (!link || link.classList.contains("skip-link") || link.hasAttribute("download")) return;
+        if (link.target && link.target !== "_self") return;
+        const id = leggiIdDaLink(link);
+        if (!id || !sezioni.some((sezione) => sezione.id === id)) return;
         evento.preventDefault();
         if (window.location.hash !== "#" + id) history.pushState(null, "", "#" + id);
         mostraSezione(id, true);
     });
 
-    window.addEventListener("popstate", () => mostraSezione(decodeURIComponent(window.location.hash.slice(1)), true));
-    window.addEventListener("hashchange", () => mostraSezione(decodeURIComponent(window.location.hash.slice(1)), true));
-    mostraSezione(decodeURIComponent(window.location.hash.slice(1)) || "home");
+    const leggiIdDaLink = (link) => {
+        try {
+            return decodeURIComponent(link.getAttribute("href").slice(1));
+        } catch {
+            return "";
+        }
+    };
+
+    window.addEventListener("popstate", () => mostraSezione(leggiIdHash(), true));
+    window.addEventListener("hashchange", () => mostraSezione(leggiIdHash(), true));
+    mostraSezione(leggiIdHash() || "home");
 })();
 </script>
 </body>
