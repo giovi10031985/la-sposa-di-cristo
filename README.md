@@ -51,3 +51,5 @@ Il progetto usa Supabase Auth e Row Level Security per separare i contenuti pers
 ## Sviluppo
 
 Il frontend attuale è contenuto in `index.html`. Le modifiche pubblicate sul branch `main` vengono distribuite tramite GitHub Pages.
+
+- L'area Account include il recupero della password tramite email e un modulo dedicato per impostarne una nuova dopo il collegamento di recupero. Il flusso usa Supabase Auth e mostra messaggi generici per non rivelare se un indirizzo email è registrato.
