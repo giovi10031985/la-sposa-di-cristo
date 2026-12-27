@@ -967,7 +967,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         pulsanteCarica.disabled = true;
     }
 
-    function aggiungiVersetto(contenitore, versetto, riferimento, testo) {
+    function aggiungiVersetto(contenitore, versetto, riferimento, testo, versettiCapitolo = null) {
         const scheda = document.createElement("article");
         scheda.className = "bibbia-versetto";
         const riga = document.createElement("p");
@@ -1017,6 +1017,31 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         const introduzione = document.createElement("p");
         introduzione.textContent = "Queste sono domande per osservare il testo con attenzione: non sostituiscono la Scrittura e non sono una spiegazione dottrinale già stabilita.";
         approfondimento.appendChild(introduzione);
+
+        // Quando il versetto proviene da un capitolo caricato, mostra anche
+        // i versetti immediatamente vicini: il contesto resta quello della Scrittura.
+        if (Array.isArray(versettiCapitolo)) {
+            const indice = versettiCapitolo.findIndex((elemento) => elemento.n === versetto);
+            if (indice >= 0) {
+                const contesto = document.createElement("div");
+                contesto.className = "bibbia-contesto-versetto";
+                const titoloContesto = document.createElement("h4");
+                titoloContesto.textContent = "Il versetto nel suo contesto";
+                contesto.appendChild(titoloContesto);
+                const intervallo = versettiCapitolo.slice(Math.max(0, indice - 1), Math.min(versettiCapitolo.length, indice + 2));
+                intervallo.forEach((elemento) => {
+                    const rigaContesto = document.createElement("p");
+                    const etichetta = document.createElement("strong");
+                    etichetta.textContent = elemento.n + ". ";
+                    rigaContesto.appendChild(etichetta);
+                    rigaContesto.appendChild(document.createTextNode(elemento.t));
+                    if (elemento.n === versetto) rigaContesto.className = "versetto-in-esame";
+                    contesto.appendChild(rigaContesto);
+                });
+                approfondimento.appendChild(contesto);
+            }
+        }
+
         const domande = document.createElement("ul");
         [
             "Contesto: che cosa accade prima e dopo questo versetto nel capitolo?",
@@ -1058,7 +1083,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             const titolo = document.createElement("h3");
             titolo.textContent = libro.n + " – Capitolo " + numero;
             risultati.appendChild(titolo);
-            capitolo.v.forEach((v) => aggiungiVersetto(risultati, v.n, libro.m + " " + numero + "," + v.n, v.t));
+            capitolo.v.forEach((v) => aggiungiVersetto(risultati, v.n, libro.m + " " + numero + "," + v.n, v.t, capitolo.v));
             mostraMessaggio(capitolo.v.length + " versetti caricati. Scegli un versetto per inserirlo nella tua riflessione.");
         } catch (errore) {
             if (richiesta !== richiestaVisualizzazione) return;
