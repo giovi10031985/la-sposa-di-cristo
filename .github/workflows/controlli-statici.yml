@@ -466,7 +466,7 @@ jobs:
               media_requirements = {
                   "bucket privato": r"set public = false",
                   "limite massimo server-side di 25 MB": r"file_size_limit = 26214400",
-                  "tipi MIME consentiti espliciti": r"allowed_mime_types = array\\[",
+                  "tipi MIME consentiti espliciti": r"allowed_mime_types = array\[",
                   "rifiuto se il bucket non esiste": r"raise exception .*testimonianze-media"
               }
               for description, pattern in media_requirements.items():
