@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           const contentType = response.headers.get("content-type") || "";
           const cacheControl = response.headers.get("cache-control") || "";
           const isPublicHtml = response.ok
