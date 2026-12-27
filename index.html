@@ -3817,7 +3817,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const partecipazione=document.createElement("p");partecipazione.textContent="🎧 Audio facoltativo · microfono spento all'ingresso · puoi anche restare in ascolto";partecipazione.style.cssText="font-size:.92em;color:#5d4b68;background:#f7f2fa;border-radius:8px;padding:8px;margin:10px 0;";
             const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
             const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
-            const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent="Entra nella stanza";
+            const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent=tipo==="adorazione"?"Entra nell'adorazione":tipo==="preghiera"?"Entra nella preghiera":"Entra nello studio biblico";
             scheda.append(categoria,h,rif,desc,partecipazione);
             if(tipo==="studio_biblico"&&stanza.study_notes){
                 const noteBox=document.createElement("section");noteBox.style.cssText="background:#f7f2fa;border-radius:10px;padding:12px;margin:12px 0;";
