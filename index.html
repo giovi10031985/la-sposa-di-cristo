@@ -818,7 +818,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         </ol>
         <p><strong>Una preghiera per concludere:</strong></p>
         <p><em>Signore Gesù, eccomi davanti a Te. Ti adoro e ti ringrazio per il tuo amore. Perdonami dove ho sbagliato, guidami con la tua Parola e donami la forza di compiere il bene. Ti affido ciò che porto nel cuore e ricordo davanti a Te chi attraversa una prova. Insegnami ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
-        <p>Se lo desideri, puoi concludere con il <strong>Padre nostro</strong> (Matteo 6,9-13) e custodire una tua intenzione nello spazio personale qui sotto.</p>
+        <p>Se lo desideri, puoi concludere con il <strong>Padre nostro</strong> (Matteo 6,9-13).</p>
+        <label for="adorazione-nota-diario"><strong>Che cosa desideri custodire di questo momento?</strong></label>
+        <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..."></textarea>
+        <button id="salva-adorazione-diario" type="button">📖 Custodisci questo momento nel Diario</button>
+        <p id="salva-adorazione-message" role="status" aria-live="polite"></p>
     </article>
 
 
@@ -993,7 +997,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
         const azioni = document.createElement("button");
         azioni.type = "button";
-        azioni.textContent = "✍️ Usa nel mio diario";
+        azioni.textContent = "✍️ Medita nel mio diario";
         azioni.addEventListener("click", () => {
             const campoVersetto = document.getElementById("versetto");
             const campoRiferimento = document.getElementById("riferimento");
@@ -1526,6 +1530,39 @@ async function caricaIntenzioni() {
             data.textContent = new Date(intenzione.created_at).toLocaleString("it-IT");
             scheda.appendChild(data);
         }
+
+        const salvaDiario = document.createElement("button");
+        salvaDiario.type = "button";
+        salvaDiario.textContent = "📖 Custodisci anche nel diario";
+        salvaDiario.style.cssText = "margin:12px 8px 0 0;padding:10px 16px;border:0;border-radius:20px;background:#eee5f4;color:#45205f;cursor:pointer;";
+        salvaDiario.addEventListener("click", async () => {
+            if (salvaDiario.dataset.inCorso === "true") return;
+            salvaDiario.dataset.inCorso = "true";
+            salvaDiario.disabled = true;
+            salvaDiario.textContent = "Salvataggio...";
+            try {
+                const esito = await salvaVoceNelDiario({
+                    titolo: "Preghiera – intenzione personale",
+                    preghiera: intenzione.contenuto || ""
+                });
+                if (!esito.ok) {
+                    messaggio.textContent = esito.message;
+                    return;
+                }
+                salvaDiario.textContent = "✓ Custodita nel diario";
+                messaggio.textContent = "La tua intenzione è stata copiata nel Diario come preghiera privata. L'originale resta tra le tue intenzioni. ❤️";
+                await caricaDiario();
+            } catch (errore) {
+                messaggio.textContent = "Non è stato possibile copiare l'intenzione nel Diario. Riprova.";
+            } finally {
+                salvaDiario.dataset.inCorso = "false";
+                if (salvaDiario.textContent !== "✓ Custodita nel diario") {
+                    salvaDiario.disabled = false;
+                    salvaDiario.textContent = "📖 Custodisci anche nel diario";
+                }
+            }
+        });
+        scheda.appendChild(salvaDiario);
 
         const elimina = document.createElement("button");
         elimina.type = "button";
@@ -3314,6 +3351,61 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
     document.getElementById("testimonianza-form").reset();
     messaggio.textContent = "Grazie per aver condiviso la tua esperienza. ❤️ È stata salvata in privato e sarà visibile nella sezione soltanto dopo la revisione.";
     await caricaTestimonianze();
+});
+
+// Crea una copia privata nel Diario senza modificare o pubblicare il contenuto originale.
+async function salvaVoceNelDiario({ titolo, versetto = "", riferimento = "", meditazione = "", preghiera = "" }) {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        return { ok: false, message: "Accedi nuovamente per salvare questo momento nel Diario." };
+    }
+    const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+    if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        return { ok: false, message: "La sessione è cambiata. Accedi nuovamente prima di salvare." };
+    }
+    const { error } = await supabaseClient.from("diario_spirituale").insert({
+        user_id: user.id,
+        titolo: String(titolo || "Momento con Dio").slice(0, 120),
+        versetto: String(versetto || "").slice(0, 300),
+        riferimento_biblico: String(riferimento || "").slice(0, 120),
+        meditazione: String(meditazione || "").slice(0, 5000),
+        preghiera: String(preghiera || "").slice(0, 3000),
+        pubblicato: false,
+        tipo: "riflessione"
+    });
+    if (error) return { ok: false, message: "Non è stato possibile salvare nel Diario. Verifica la connessione e riprova." };
+    return { ok: true };
+}
+
+document.getElementById("salva-adorazione-diario")?.addEventListener("click", async (e) => {
+    const pulsante = e.currentTarget;
+    const messaggio = document.getElementById("salva-adorazione-message");
+    if (pulsante.dataset.inCorso === "true") return;
+    pulsante.dataset.inCorso = "true";
+    pulsante.disabled = true;
+    messaggio.textContent = "Salvataggio nel Diario...";
+    try {
+        const nota = document.getElementById("adorazione-nota-diario").value.trim();
+        const esito = await salvaVoceNelDiario({
+            titolo: "Adorazione e meditazione – momento con Dio",
+            versetto: "Fermatevi! Sappiate che io sono Dio.",
+            riferimento: "Salmo 46,11",
+            meditazione: nota || "Ho dedicato cinque minuti al silenzio, all'ascolto della Parola, al ringraziamento e all'affidamento a Dio.",
+            preghiera: "Signore Gesù, eccomi davanti a Te. Ti adoro e ti ringrazio per il tuo amore. Perdonami dove ho sbagliato, guidami con la tua Parola e donami la forza di compiere il bene. Ti affido ciò che porto nel cuore e ricordo davanti a Te chi attraversa una prova. Insegnami ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen."
+        });
+        messaggio.textContent = esito.ok
+            ? "❤️ Questo momento è stato custodito nel tuo Diario privato."
+            : esito.message;
+        if (esito.ok) {
+            document.getElementById("adorazione-nota-diario").value = "";
+            await caricaDiario();
+        }
+    } catch (errore) {
+        messaggio.textContent = "Connessione non disponibile: non è stato possibile salvare. Riprova.";
+    } finally {
+        pulsante.dataset.inCorso = "false";
+        pulsante.disabled = false;
+    }
 });
 
 // SALVA UN'INTENZIONE DI PREGHIERA, SEMPRE PRIVATA
