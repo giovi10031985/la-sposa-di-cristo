@@ -568,6 +568,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
+        <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
+            <input id="testimonianza-consenso" type="checkbox" required>
+            <span>Confermo di aver evitato nomi, recapiti e dettagli identificativi e acconsento alla pubblicazione della testimonianza nella Community soltanto dopo la revisione.</span>
+        </label>
+        <p style="font-size:13px;color:#684d78;">Puoi anche scegliere di non inviarla: il tuo diario personale resta privato. Una testimonianza inviata per la revisione è una proposta di condivisione, non un contenuto privato.</p>
         <button type="submit">🤍 Invia la testimonianza per la revisione</button>
     </form>
     <p id="testimonianza-message" role="status" aria-live="polite"></p>
@@ -2762,6 +2767,13 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
     const contenuto = document.getElementById("testimonianza-contenuto").value.trim();
     if (!titolo || !contenuto) {
         messaggio.textContent = "Inserisci un titolo e il testo della testimonianza.";
+        return;
+    }
+
+    const consensoTestimonianza = document.getElementById("testimonianza-consenso");
+    if (!consensoTestimonianza || !consensoTestimonianza.checked) {
+        messaggio.textContent = "Per inviare la testimonianza, conferma di aver compreso che potrà essere pubblicata dopo la revisione.";
+        consensoTestimonianza?.focus();
         return;
     }
 
