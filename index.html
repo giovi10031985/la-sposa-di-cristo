@@ -993,14 +993,16 @@ async function caricaIntenzioni() {
 
 // MOSTRA LE TESTIMONIANZE APPROVATE E LE BOZZE IN ATTESA DEL PROPRIETARIO
 async function caricaTestimonianze() {
+    const idRichiesta = ++richiestaTestimonianzeAttiva;
     const elenco = document.getElementById("testimonianze-elenco");
-    elenco.replaceChildren();
+    elenco.textContent = "Caricamento delle testimonianze...";
     const { data: testimonianze, error } = await supabaseClient
         .from("diario_spirituale")
         .select("id, titolo, contenuto, created_at, approvata")
         .eq("tipo", "testimonianza")
         .order("created_at", { ascending: false });
 
+    if (idRichiesta !== richiestaTestimonianzeAttiva) return;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le testimonianze.";
         return;
@@ -1247,12 +1249,15 @@ async function caricaRichiestePreghieraInAttesa() {
 }
 
 async function caricaRichiestePreghieraPubbliche() {
+    const idRichiesta = ++richiestaPreghierePubblicheAttiva;
     const elenco = document.getElementById("richieste-preghiera-elenco");
+    elenco.textContent = "Caricamento delle richieste condivise...";
     const { data: richieste, error } = await supabaseClient
         .from("community_prayer_requests")
         .select("id, content, created_at")
         .order("created_at", { ascending: false });
 
+    if (idRichiesta !== richiestaPreghierePubblicheAttiva) return;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le richieste condivise.";
         return;
@@ -1321,9 +1326,16 @@ function mostraRiflessioniHome(riflessioni) {
     });
 }
 
+// Contatori per ignorare risposte superate quando più caricamenti si sovrappongono.
+let richiestaCommunityAttiva = 0;
+let richiestaTestimonianzeAttiva = 0;
+let richiestaPreghierePubblicheAttiva = 0;
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
+    const idRichiesta = ++richiestaCommunityAttiva;
     const elenco = document.getElementById("community-elenco");
+    elenco.textContent = "Caricamento delle riflessioni condivise...";
     const { data: riflessioni, error } = await supabaseClient
         .from("diario_spirituale")
         .select("id, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at")
@@ -1331,9 +1343,12 @@ async function caricaCommunity() {
         .eq("pubblicato", true)
         .order("created_at", { ascending: false });
 
+    if (idRichiesta !== richiestaCommunityAttiva) return;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le riflessioni condivise.";
         mostraRiflessioniHome(null);
+        const home = document.getElementById("home-riflessioni-elenco");
+        if (home) home.textContent = "Non è stato possibile aggiornare le riflessioni della Community.";
         return;
     }
 
@@ -1352,7 +1367,9 @@ async function caricaCommunity() {
         .select("id, parent_reflection_id, content, created_at")
         .in("parent_reflection_id", riflessioni.map((r) => r.id))
         .order("created_at", { ascending: true });
+    if (idRichiesta !== richiestaCommunityAttiva) return;
     const { data: sessionData } = await supabaseClient.auth.getUser();
+    if (idRichiesta !== richiestaCommunityAttiva) return;
     const utente = sessionData?.user || null;
 
     riflessioni.forEach((riflessione) => {
