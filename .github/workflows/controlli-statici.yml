@@ -436,6 +436,28 @@ jobs:
                   if not re.search(pattern, migration_source, re.IGNORECASE | re.DOTALL):
                       errors.append("Protezione database delle riletture mancante o modificata: " + description)
 
+          community_access_migration = Path("supabase/migrations/20261227193000_grant_limited_prayer_request_access.sql")
+          if not community_access_migration.is_file():
+              errors.append("Migrazione dei permessi minimi Community non trovata")
+          else:
+              access_source = community_access_migration.read_text(encoding="utf-8")
+              access_requirements = {
+                  "lettura pubblica limitata ai campi delle richieste approvate": r'grant select \(id, content, created_at, approved\)[\\s\\S]*?community_prayer_requests[\\s\\S]*?to anon, authenticated',
+                  "invio richieste consentito solo agli autenticati": r'grant insert \(user_id, content\)[\\s\\S]*?community_prayer_requests[\\s\\S]*?to authenticated',
+                  "lettura commenti senza esporre il proprietario": r'grant select \(id, parent_reflection_id, content, created_at, approved\)[\\s\\S]*?community_comments[\\s\\S]*?to anon, authenticated',
+                  "inserimento commenti con proprietario verificato da RLS": r'grant insert \(parent_reflection_id, user_id, content\)[\\s\\S]*?community_comments[\\s\\S]*?to authenticated',
+                  "lettura diario senza concedere user_id": r'grant select \([\\s\\S]*?media_type[\\s\\S]*?\)[\\s\\S]*?diario_spirituale[\\s\\S]*?to anon, authenticated',
+                  "aggiornamento limitato al flag di pubblicazione": r'grant update \(pubblicato\)[\\s\\S]*?diario_spirituale[\\s\\S]*?to authenticated'
+              }
+              for description, pattern in access_requirements.items():
+                  if not re.search(pattern, access_source, re.IGNORECASE | re.DOTALL):
+                      errors.append("Permessi minimi Community mancanti o modificati: " + description)
+              if re.search(r'grant select[^;]*user_id[^;]*on table public\\.diario_spirituale', access_source, re.IGNORECASE | re.DOTALL):
+                  errors.append("La migrazione non deve concedere la lettura di user_id nel diario")
+
+          if not re.search(r'\.rpc\("list_my_reflections"\)', html_source):
+              errors.append("L'esportazione del diario deve usare la RPC proprietario list_my_reflections")
+
           unsafe_dom_patterns = [
               (r'\.innerHTML\s*=', "assegnazione innerHTML"),
               (r'\.outerHTML\s*=', "assegnazione outerHTML"),
