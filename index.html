@@ -1369,22 +1369,36 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     pulsante.disabled = true;
     message.textContent = "Disconnessione in corso...";
 
+    let disconnessioneCompletata = false;
     try {
         const { error } = await supabaseClient.auth.signOut();
         if (error) {
             message.textContent = "Non riesco a terminare la sessione. Verifica la connessione e riprova.";
             return;
         }
-
-        aggiornaInterfacciaAccount(null);
-        await caricaDiario();
-        await caricaIntenzioni();
-        await caricaTestimonianze();
-        await caricaCommunity();
-        document.getElementById("moderazione-testimonianze").hidden = true;
-        message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
+        disconnessioneCompletata = true;
     } catch (errore) {
         message.textContent = "Connessione non disponibile: non è stato possibile completare la disconnessione. Riprova.";
+        return;
+    }
+
+    if (disconnessioneCompletata) {
+        aggiornaInterfacciaAccount(null);
+        document.getElementById("moderazione-testimonianze").hidden = true;
+        message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
+        // Un problema nel ricaricare un elenco non deve far sembrare fallito il logout.
+        const aggiornamenti = await Promise.allSettled([
+            caricaDiario(),
+            caricaIntenzioni(),
+            caricaTestimonianze(),
+            caricaCommunity()
+        ]);
+        if (aggiornamenti.some((risultato) => risultato.status === "rejected")) {
+            message.textContent = "Hai effettuato la disconnessione. Alcuni contenuti non si sono aggiornati: ricarica la pagina quando la connessione sarà disponibile.";
+        }
+    }
+    try {
+        // Il blocco finale mantiene sempre riutilizzabile il pulsante.
     } finally {
         pulsante.dataset.disconnessioneInCorso = "false";
         pulsante.disabled = false;
