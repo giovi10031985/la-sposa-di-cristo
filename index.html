@@ -517,6 +517,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 <section id="studio-biblico">
     <h2>🏠 Stanze della comunità</h2>
     <p>Un solo spazio per gli incontri creati dalla comunità. Scegli tra adorazione, preghiera e studio biblico, oppure entra in una stanza già aperta. L'adorazione guidata personale resta nella sua sezione dedicata.</p>
+    <p><strong>Come funzionano gli incontri:</strong> in ogni stanza puoi ascoltare e partecipare anche in silenzio. L'audio è facoltativo e il microfono resta spento quando entri: lo attivi solo se vuoi parlare o cantare. Lo studio biblico mostra anche il riferimento alle Scritture.</p>
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
         <h3>➕ Crea una stanza</h3>
         <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
@@ -3813,10 +3814,11 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const rif=document.createElement("p");rif.textContent="📖 "+stanza.bible_reference;
             rif.hidden=tipo!=="studio_biblico";
             const desc=document.createElement("p");desc.textContent=stanza.description||(tipo==="adorazione"?"Uno spazio per lodare Dio insieme.":tipo==="preghiera"?"Uno spazio per pregare insieme.":"Incontro aperto allo studio e al confronto rispettoso.");
+            const partecipazione=document.createElement("p");partecipazione.textContent="🎧 Audio facoltativo · microfono spento all'ingresso · puoi anche restare in ascolto";partecipazione.style.cssText="font-size:.92em;color:#5d4b68;background:#f7f2fa;border-radius:8px;padding:8px;margin:10px 0;";
             const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
             const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
             const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent="Entra nella stanza";
-            scheda.append(categoria,h,rif,desc);
+            scheda.append(categoria,h,rif,desc,partecipazione);
             if(tipo==="studio_biblico"&&stanza.study_notes){
                 const noteBox=document.createElement("section");noteBox.style.cssText="background:#f7f2fa;border-radius:10px;padding:12px;margin:12px 0;";
                 const noteTitle=document.createElement("h5");noteTitle.textContent="Approfondimento di chi guida";
