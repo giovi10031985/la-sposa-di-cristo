@@ -467,12 +467,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <h3>➕ Crea una stanza di studio</h3>
         <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
         <form id="studio-biblico-crea-form">
-            <label for="studio-biblico-titolo">Titolo dell'incontro</label>
-            <input id="studio-biblico-titolo" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
-            <label for="studio-biblico-riferimento">Brano o riferimento biblico</label>
-            <input id="studio-biblico-riferimento" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32" required>
-            <label for="studio-biblico-descrizione">Di cosa parlerete? (facoltativo)</label>
-            <textarea id="studio-biblico-descrizione" maxlength="1000" rows="3" placeholder="Scrivi una breve presentazione dell'incontro."></textarea>
+            <label for="studio-biblico-titolo">Titolo dell'incontro</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
+            <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
+            <label for="studio-biblico-riferimento">Brano o riferimento biblico</label><small id="studio-biblico-riferimento-help">Da 2 a 120 caratteri.</small>
+            <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32" required>
+            <label for="studio-biblico-descrizione">Di cosa parlerete? (facoltativo)</label><small id="studio-biblico-descrizione-help">Massimo 1000 caratteri.</small>
+            <textarea id="studio-biblico-descrizione" aria-describedby="studio-biblico-descrizione-help" maxlength="1000" rows="3" placeholder="Scrivi una breve presentazione dell'incontro."></textarea>
             <button type="submit" id="studio-biblico-crea">Crea la stanza</button>
         </form>
         <p id="studio-biblico-message" role="status" aria-live="polite">Accedi al tuo account per creare o frequentare gli incontri.</p>
