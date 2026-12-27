@@ -2077,7 +2077,8 @@ async function caricaTestimonianze() {
                     "testimony-media", { body: { testimonyId: testimonianza.id } }
                 );
                 if (erroreMedia || !(fileMedia instanceof Blob)) return { ...testimonianza, media_url: null };
-                const urlLocale = URL.createObjectURL(fileMedia);
+                const mediaConTipo = new Blob([fileMedia], { type: testimonianza.media_type });
+                const urlLocale = URL.createObjectURL(mediaConTipo);
                 urlMediaPrivatiTestimonianze.add(urlLocale);
                 return { ...testimonianza, media_url: urlLocale };
             }
