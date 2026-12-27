@@ -335,6 +335,61 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 .bibbia-fonti-criteri li { margin: .35rem 0; }
 .bibbia-fonti-criteri p { font-size: .92em; }
  .studio-biblico-privacy { margin: .75rem 0 1rem; padding: .75rem 1rem; border-left: 4px solid var(--colore-accento, #b08a45); background: rgba(176,138,69,.08); border-radius: .35rem; }
+
+
+/* Diario spirituale: un filo di pensieri e preghiere, non un quaderno a pagine. */
+.diario-invito {
+    margin: 18px 0; padding: 16px 18px; border-left: 4px solid #a77ab8;
+    border-radius: 0 14px 14px 0; background: #f8f2fb; color: #50365e;
+    font-family: Georgia,serif; font-size: 1.08rem; line-height: 1.6;
+}
+.diario-compositore {
+    margin: 22px 0 30px; padding: 20px; border: 1px solid #e8d9ef;
+    border-radius: 18px; background: linear-gradient(145deg,#fff,#fbf7fd);
+}
+.diario-compositore > p { color: #66576c; }
+.diario-feed-intestazione {
+    margin: 28px 0 12px; padding-top: 18px; border-top: 1px solid #eadcf2;
+}
+.diario-feed-intestazione h3 { margin-bottom: 6px; color: #542b69; }
+.diario-feed-intestazione p { color: #65586b; font-size: .94rem; }
+.diario-feed { display: grid; gap: 18px; }
+.diario-voce {
+    position: relative; padding: 18px; border: 1px solid #e7d9ed;
+    border-radius: 18px 18px 18px 6px; background: #fff;
+    box-shadow: 0 5px 18px rgba(62,34,76,.055);
+}
+.diario-voce::before {
+    content: ""; position: absolute; left: -1px; top: 18px; bottom: 18px;
+    width: 4px; border-radius: 0 5px 5px 0; background: #b995c8;
+}
+.diario-voce-intestazione {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px; margin-bottom: 10px;
+}
+.diario-categoria {
+    display: inline-flex; align-items: center; padding: 5px 10px;
+    border-radius: 20px; background: #f2eaf6; color: #5b3470;
+    font-size: .78rem; font-weight: 700;
+}
+.diario-voce-intestazione time { color: #75697a; font-size: .78rem; }
+.diario-voce-titolo { margin: 4px 0 14px; color: #422452; font-size: 1.12rem; }
+.diario-bolla {
+    margin: 10px 0; padding: 13px 15px; border-radius: 15px;
+    line-height: 1.6; overflow-wrap: anywhere;
+}
+.diario-bolla strong { display: block; margin-bottom: 5px; font-size: .88rem; }
+.diario-bolla p { margin: 0; white-space: pre-wrap; }
+.diario-bolla-versetto { margin-left: 0; margin-right: 22px; background: #f5f0e5; color: #51452d; border-radius: 15px 15px 15px 4px; }
+.diario-bolla-pensiero { margin-left: 14px; margin-right: 8px; background: #f5eff8; color: #493653; border-radius: 15px 15px 4px 15px; }
+.diario-bolla-preghiera { margin-left: 0; margin-right: 22px; background: #edf5f1; color: #345448; border-radius: 15px 15px 15px 4px; }
+.diario-riferimento { display: block; margin: -5px 0 8px 8px; color: #74634a; font-style: italic; }
+@media (max-width: 480px) {
+    .diario-compositore, .diario-voce { padding: 14px; }
+    .diario-bolla-pensiero { margin-left: 5px; }
+    .diario-bolla-versetto, .diario-bolla-preghiera { margin-right: 8px; }
+}
+
 </style>
 </head>
 
@@ -593,10 +648,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         «Scrutami, o Dio, e conosci il mio cuore».
         <strong>Salmo 139,23</strong>
     </blockquote>
-    <p>Uno spazio personale per custodire ciò che la Parola di Dio semina nel tuo cuore.</p>
+    <p>Uno spazio solo tuo, fatto di pensieri, meditazioni e preghiere. Ogni voce si aggiunge al tuo cammino, come un piccolo messaggio da poter rileggere nel tempo.</p>
+    <p class="diario-invito">Fermati un momento. Rileggi ciò che hai affidato a Dio. Guarda il cammino che stai percorrendo. ❤️</p>
 
-    <form id="diario-form" method="post">
-        <h3>✨ La mia riflessione</h3>
+    <form id="diario-form" method="post" class="diario-compositore">
+        <h3>✍️ Custodisci un nuovo momento</h3>
+        <p>Non serve scrivere tanto: puoi lasciare anche un solo pensiero, un versetto che ti ha colpito o una preghiera.</p>
 
         <label for="titolo">Titolo della riflessione</label>
         <input id="titolo" type="text"
@@ -640,7 +697,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <p id="diario-message" role="status" aria-live="polite"></p>
     <button id="esporta-diario" type="button" style="margin:8px 0 14px;padding:11px 18px;border:0;border-radius:22px;background:#eee5f4;color:#45205f;cursor:pointer;">⬇️ Scarica una copia dei miei contenuti</button>
     <p style="font-size:13px;color:#684d78;">La copia comprende riflessioni, intenzioni e testimonianze del tuo account. Viene preparata sul tuo dispositivo.</p>
-    <div id="diario-elenco" aria-live="polite"></div>
+    <div class="diario-feed-intestazione">
+        <h3>🌿 Il filo del tuo cammino</h3>
+        <p>I tuoi momenti, raccolti in ordine dal più recente. Questo spazio è privato: soltanto tu puoi leggere le tue voci, a meno che tu scelga esplicitamente di condividere una riflessione.</p>
+    </div>
+    <div id="diario-elenco" class="diario-feed" aria-live="polite"></div>
     </section>
 
 
@@ -1343,32 +1404,54 @@ async function caricaDiario() {
 
     soleRiflessioni.forEach((riflessione) => {
         const scheda = document.createElement("article");
-        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
+        scheda.className = "diario-voce";
+
+        const intestazione = document.createElement("div");
+        intestazione.className = "diario-voce-intestazione";
+        const categoria = document.createElement("span");
+        categoria.className = "diario-categoria";
+        const soloPreghiera = Boolean(riflessione.preghiera) && !riflessione.meditazione;
+        categoria.textContent = soloPreghiera ? "🙏 Preghiera" :
+            (riflessione.versetto || riflessione.meditazione ? "🕊️ Meditazione" : "💭 Pensiero");
+        intestazione.appendChild(categoria);
+        if (riflessione.created_at) {
+            const data = document.createElement("time");
+            data.dateTime = riflessione.created_at;
+            data.textContent = new Date(riflessione.created_at).toLocaleString("it-IT", {
+                day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+            });
+            intestazione.appendChild(data);
+        }
+        scheda.appendChild(intestazione);
 
         const titolo = document.createElement("h3");
-        titolo.textContent = riflessione.titolo || "Riflessione";
+        titolo.className = "diario-voce-titolo";
+        titolo.textContent = riflessione.titolo || "Un momento del mio cammino";
         scheda.appendChild(titolo);
 
-        const aggiungiCampo = (etichetta, valore) => {
+        const aggiungiBolla = (etichetta, valore, classe) => {
             if (!valore) return;
-            const paragrafo = document.createElement("p");
-            const forte = document.createElement("strong");
-            forte.textContent = etichetta + ": ";
-            paragrafo.appendChild(forte);
-            paragrafo.appendChild(document.createTextNode(valore));
-            scheda.appendChild(paragrafo);
+            const bolla = document.createElement("div");
+            bolla.className = "diario-bolla " + classe;
+            const intestazioneBolla = document.createElement("strong");
+            intestazioneBolla.textContent = etichetta;
+            const contenutoBolla = document.createElement("p");
+            contenutoBolla.textContent = valore;
+            bolla.append(intestazioneBolla, contenutoBolla);
+            scheda.appendChild(bolla);
         };
 
-        aggiungiCampo("Versetto", riflessione.versetto);
-        aggiungiCampo("Riferimento biblico", riflessione.riferimento_biblico);
-        aggiungiCampo("Meditazione", riflessione.meditazione);
-        aggiungiCampo("Preghiera", riflessione.preghiera);
-
-        if (riflessione.created_at) {
-            const data = document.createElement("small");
-            data.textContent = new Date(riflessione.created_at).toLocaleString("it-IT");
-            scheda.appendChild(data);
+        if (riflessione.versetto) {
+            aggiungiBolla("📖 Parola che accompagna questo momento", riflessione.versetto, "diario-bolla-versetto");
+            if (riflessione.riferimento_biblico) {
+                const riferimento = document.createElement("small");
+                riferimento.className = "diario-riferimento";
+                riferimento.textContent = riflessione.riferimento_biblico;
+                scheda.appendChild(riferimento);
+            }
         }
+        aggiungiBolla("💭 Ciò che porto nel cuore", riflessione.meditazione, "diario-bolla-pensiero");
+        aggiungiBolla("🙏 La mia preghiera", riflessione.preghiera, "diario-bolla-preghiera");
 
         const statoPubblicazione = document.createElement("p");
         statoPubblicazione.style.cssText = "margin:10px 0;padding:8px 11px;border-radius:8px;background:" + (riflessione.pubblicato ? "#edf7ef" : "#f4eef8") + ";color:" + (riflessione.pubblicato ? "#285b35" : "#5b4270") + ";font-size:14px;";
