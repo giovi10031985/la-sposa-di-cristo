@@ -161,7 +161,7 @@ jobs:
               errors.append("Manca il controllo che confronta le due password prima del salvataggio")
 
           if errors:
-              print("\\n".join(errors))
+              print("\n".join(errors))
               sys.exit(1)
 
           Path("inline-scripts").mkdir(exist_ok=True)
