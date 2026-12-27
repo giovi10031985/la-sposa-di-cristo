@@ -320,6 +320,10 @@ jobs:
               "scheda di approfondimento sotto ogni versetto": r'className = "bibbia-approfondimento"[\s\S]*?Contesto:[\s\S]*?Destinatari:[\s\S]*?fonti dichiarate',
               "contesto con versetti precedenti e successivi": r'bibbia-contesto-versetto[\s\S]*?slice\(Math\.max\(0, indice - 1\), Math\.min\(versettiCapitolo\.length, indice \+ 2\)\)[\s\S]*?versetto-in-esame',
               "distinzione tra testo, contesto, spiegazione e riflessione con fonte attribuita": r'bibbia-fonti-criteri[\s\S]*?Testo biblico:[\s\S]*?Contesto:[\s\S]*?Spiegazione:[\s\S]*?Riflessione:[\s\S]*?parolaviva\.art/opendata',
+              "approfondimento del responsabile con limite e attribuzione distinta": r'id="studio-biblico-approfondimento"[\s\S]*?maxlength="3000"[\s\S]*?Spiegazione proposta dal responsabile: non è il testo biblico',
+              "fonti dichiarate per gli approfondimenti": r'id="studio-biblico-fonti"[\s\S]*?maxlength="2000"[\s\S]*?Fonti dichiarate',
+              "salvataggio e lettura delle note di studio condivise": r'study_notes:approfondimento,study_sources:fonti[\s\S]*?study_notes,study_sources',
+              "contenuti degli approfondimenti inseriti in modo testuale sicuro": r'noteText\.textContent=stanza\.study_notes[\s\S]*?sourcesText\.textContent=stanza\.study_sources',
           }
           for description, pattern in community_study_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
