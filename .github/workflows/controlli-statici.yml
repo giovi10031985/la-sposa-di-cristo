@@ -217,8 +217,8 @@ jobs:
               "elenco personale commenti presente": r'id="miei-commenti-elenco"',
               "conferma prima di cancellare un commento": r'confirm\("Vuoi eliminare definitivamente questo commento\?"\)',
               "esportazione con verifica della sessione corrente": r'erroreSessioneCorrente\s*\|\|\s*sessioneCorrente\?\.user\?\.id\s*!==\s*user\.id',
-              "sessione verificata nuovamente prima di creare il file": r'erroreSessioneCorrente[\\s\\S]*?new Blob',
-              "caricamenti dei commenti personali invalidati al logout": r'evento === "SIGNED_OUT"[\\s\\S]*?richiestaMieiCommentiAttiva\\+\\+;',
+              "sessione verificata nuovamente prima di creare il file": r'erroreSessioneCorrente[\s\S]*?new Blob',
+              "caricamenti dei commenti personali invalidati al logout": r'evento === "SIGNED_OUT"[\s\S]*?richiestaMieiCommentiAttiva\+\+;',
               "esportazione di intenzioni e testimonianze": r'elemento\.tipo\s*===\s*"intenzione"|elemento\.tipo\s*===\s*"testimonianza"'
           }
           for description, pattern in export_requirements.items():
