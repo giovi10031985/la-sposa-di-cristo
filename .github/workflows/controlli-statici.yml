@@ -167,6 +167,15 @@ jobs:
           }
           html_source = path.read_text(encoding="utf-8")
           import re
+          navigation_accessibility_requirements = {
+              "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
+              "contenuto principale raggiungibile": r'<main id="contenuto-principale" tabindex="-1">',
+              "gestore dedicato del collegamento salta-contenuto": r'if \(id === "contenuto-principale"\)[\\s\\S]*?contenuto\.focus\(\{ preventScroll: true \}\)',
+              "navigazione storica aggiorna la sezione": r'window\.addEventListener\("popstate", gestisciNavigazioneStorico\)'
+          }
+          for description, pattern in navigation_accessibility_requirements.items():
+              if not re.search(pattern, html_source):
+                  errors.append("Accessibilità navigazione mancante o modificata: " + description)
           password_toggles = re.findall(r'<button\b([^>]*\bdata-password-target="([^"]+)"[^>]*)>', html_source)
           if not password_toggles:
               errors.append("Non sono presenti controlli mostra/nascondi password")
