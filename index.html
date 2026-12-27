@@ -535,6 +535,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <a href="#testimonianze">✨ Leggi le testimonianze</a>
         <a href="#preghiere">🙏 Condividi una richiesta di preghiera</a>
     </div>
+    <h3>💬 I miei commenti</h3>
+    <p>Qui puoi controllare i commenti che hai inviato, anche quando sono ancora in attesa di revisione. Puoi eliminare quelli che non desideri più mantenere.</p>
+    <div id="miei-commenti-elenco" aria-live="polite">
+        <p>Accedi per vedere i tuoi commenti.</p>
+    </div>
     <h3>🌿 Riflessioni condivise</h3>
     <p>Qui trovi i pensieri e le riflessioni che le persone hanno scelto di pubblicare. Le testimonianze hanno invece uno spazio dedicato, così ogni esperienza mantiene il proprio significato.</p>
     <div id="community-elenco" aria-live="polite">
@@ -1877,8 +1882,106 @@ let richiestaCommunityAttiva = 0;
 let richiestaTestimonianzeAttiva = 0;
 let richiestaPreghierePubblicheAttiva = 0;
 
+// MOSTRA I COMMENTI INVIATI DALL'UTENTE
+let richiestaMieiCommentiAttiva = 0;
+async function caricaMieiCommenti() {
+    const idRichiesta = ++richiestaMieiCommentiAttiva;
+    const elenco = document.getElementById("miei-commenti-elenco");
+    elenco.replaceChildren();
+
+    let sessione;
+    try {
+        sessione = await supabaseClient.auth.getUser();
+    } catch (errore) {
+        if (idRichiesta === richiestaMieiCommentiAttiva) elenco.textContent = "Non riesco a verificare la sessione. Riprova.";
+        return;
+    }
+    if (idRichiesta !== richiestaMieiCommentiAttiva) return;
+    const { data: { user }, error: erroreUtente } = sessione;
+    if (erroreUtente || !user || utenteSessioneAttivo !== user.id) {
+        elenco.textContent = "Accedi per vedere i tuoi commenti personali.";
+        return;
+    }
+
+    let risultato;
+    try {
+        risultato = await supabaseClient
+            .from("community_comments")
+            .select("id, parent_reflection_id, content, created_at, approved")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false });
+    } catch (errore) {
+        if (idRichiesta === richiestaMieiCommentiAttiva && utenteSessioneAttivo === user.id) {
+            elenco.textContent = "Connessione non disponibile: non riesco a caricare i tuoi commenti.";
+        }
+        return;
+    }
+    if (idRichiesta !== richiestaMieiCommentiAttiva || utenteSessioneAttivo !== user.id) return;
+    const { data: commenti, error } = risultato;
+    if (error) {
+        elenco.textContent = "Non è stato possibile caricare i tuoi commenti. Riprova.";
+        return;
+    }
+    elenco.replaceChildren();
+    if (!commenti || commenti.length === 0) {
+        elenco.textContent = "Non hai ancora inviato commenti alla Community. ❤️";
+        return;
+    }
+
+    commenti.forEach((commento) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:14px;margin:10px 0;";
+        const testo = document.createElement("p");
+        testo.textContent = commento.content;
+        const data = document.createElement("small");
+        data.textContent = new Date(commento.created_at).toLocaleDateString("it-IT");
+        const stato = document.createElement("p");
+        stato.textContent = commento.approved ? "✓ Commento visibile" : "⏳ Commento in attesa di revisione";
+        const elimina = document.createElement("button");
+        elimina.type = "button";
+        elimina.textContent = "🗑️ Elimina il mio commento";
+        elimina.style.cssText = "margin-top:8px;padding:9px 14px;border:0;border-radius:20px;background:#eadcf2;color:#45205f;cursor:pointer;";
+        elimina.addEventListener("click", async () => {
+            if (elimina.dataset.inCorso === "true") return;
+            if (!window.confirm("Vuoi eliminare definitivamente questo commento?")) return;
+            elimina.dataset.inCorso = "true";
+            elimina.disabled = true;
+            elimina.textContent = "Eliminazione...";
+            try {
+                const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+                if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+                    elenco.textContent = "La sessione è cambiata. Accedi nuovamente prima di eliminare il commento.";
+                    return;
+                }
+                const { error: erroreEliminazione } = await supabaseClient
+                    .from("community_comments")
+                    .delete()
+                    .eq("id", commento.id)
+                    .eq("user_id", user.id);
+                if (erroreEliminazione) {
+                    elimina.disabled = false;
+                    elimina.dataset.inCorso = "false";
+                    elimina.textContent = "🗑️ Elimina il mio commento";
+                    elenco.insertAdjacentText("afterbegin", "Non è stato possibile eliminare il commento. Riprova. ");
+                    return;
+                }
+                await caricaMieiCommenti();
+                await caricaCommunity();
+            } catch (errore) {
+                elimina.disabled = false;
+                elimina.dataset.inCorso = "false";
+                elimina.textContent = "🗑️ Elimina il mio commento";
+                elenco.insertAdjacentText("afterbegin", "Connessione non disponibile: il commento non è stato eliminato. Riprova. ");
+            }
+        });
+        scheda.append(testo, data, stato, elimina);
+        elenco.appendChild(scheda);
+    });
+}
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
+    caricaMieiCommenti();
     const idRichiesta = ++richiestaCommunityAttiva;
     const elenco = document.getElementById("community-elenco");
     elenco.textContent = "Caricamento delle riflessioni condivise...";
@@ -2059,6 +2162,7 @@ async function caricaCommunity() {
                     }
                     campoCommento.value = "";
                     statoCommento.textContent = "Grazie! Il commento sarà visibile dopo la revisione. ❤️";
+                    await caricaMieiCommenti();
                 } catch (errore) {
                     statoCommento.textContent = "Connessione non disponibile. Il commento non è stato inviato: riprova.";
                 } finally {
@@ -2155,6 +2259,9 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         document.getElementById("intenzioni-elenco").replaceChildren();
         document.getElementById("mie-richieste-preghiera-elenco").replaceChildren();
         document.getElementById("mie-richieste-preghiera-elenco").textContent = "Accedi per vedere le tue richieste personali.";
+        document.getElementById("miei-commenti-elenco").replaceChildren();
+        document.getElementById("miei-commenti-elenco").textContent = "Accedi per vedere i tuoi commenti personali.";
+        richiestaMieiCommentiAttiva++;
         document.getElementById("testimonianze-elenco").replaceChildren();
         document.getElementById("diario-message").textContent = "Accedi per visualizzare il tuo diario spirituale.";
         document.getElementById("intenzione-message").textContent = "Accedi per vedere e custodire le tue intenzioni personali.";
