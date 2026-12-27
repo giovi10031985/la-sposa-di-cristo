@@ -898,6 +898,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p>Prima di approvare, verifica che la richiesta non contenga informazioni personali o dettagli sensibili.</p>
         <p id="richieste-preghiera-moderazione-message" role="status" aria-live="polite"></p>
         <div id="richieste-preghiera-in-attesa"></div>
+        <hr>
+        <h3>🚩 Segnalazioni della Community</h3>
+        <p>Le segnalazioni sono riservate: la coda non mostra l'identità di chi le ha inviate. Esamina il contenuto segnalato e registra l'esito.</p>
+        <p id="segnalazioni-moderazione-message" role="status" aria-live="polite"></p>
+        <div id="segnalazioni-community-in-attesa"></div>
     </div>
 </section>
 
@@ -2224,6 +2229,79 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna, mediaPath = null) {
 }
 
 // AREA DI REVISIONE: VISIBILE SOLO AGLI ACCOUNT AUTORIZZATI DAL DATABASE
+
+async function caricaSegnalazioniCommunityInAttesa() {
+    const elenco = document.getElementById("segnalazioni-community-in-attesa");
+    const messaggio = document.getElementById("segnalazioni-moderazione-message");
+    if (!elenco || !messaggio) return;
+    elenco.replaceChildren();
+    let risultato;
+    try {
+        if (!(await verificaSessioneModeratore())) return;
+        risultato = await supabaseClient.rpc("list_pending_community_reports");
+    } catch (errore) {
+        messaggio.textContent = "Non è stato possibile caricare le segnalazioni.";
+        return;
+    }
+    const { data: segnalazioni, error } = risultato;
+    if (error) {
+        messaggio.textContent = "Non è stato possibile caricare le segnalazioni.";
+        return;
+    }
+    messaggio.textContent = "";
+    if (!segnalazioni?.length) {
+        elenco.textContent = "Non ci sono segnalazioni in attesa. ❤️";
+        return;
+    }
+    const etichetteTipo = {
+        riflessione: "Riflessione", commento: "Commento", testimonianza: "Testimonianza",
+        richiesta_preghiera: "Richiesta di preghiera"
+    };
+    const etichetteMotivo = {
+        dati_personali: "Dati personali o informazioni private",
+        contenuto_inappropriato: "Contenuto inappropriato",
+        molestie_odio: "Molestie o odio", spam: "Spam", altro: "Altro"
+    };
+    for (const segnalazione of segnalazioni) {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
+        const titolo = document.createElement("strong");
+        titolo.textContent = (etichetteTipo[segnalazione.target_type] || "Contenuto") + " · " +
+            (etichetteMotivo[segnalazione.reason] || "Motivo non specificato");
+        const data = document.createElement("small");
+        data.textContent = "Segnalata il " + new Date(segnalazione.created_at).toLocaleDateString("it-IT");
+        const dettagli = document.createElement("p");
+        dettagli.textContent = segnalazione.details || "Nessun dettaglio aggiuntivo.";
+        const id = document.createElement("small");
+        id.textContent = "Riferimento contenuto: " + segnalazione.target_id;
+        const azioni = document.createElement("div");
+        azioni.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;";
+        for (const esito of ["reviewed","dismissed"]) {
+            const pulsante = document.createElement("button");
+            pulsante.type = "button";
+            pulsante.textContent = esito === "reviewed" ? "Segna come esaminata" : "Archivia";
+            pulsante.addEventListener("click", async () => {
+                if (pulsante.disabled || !window.confirm(esito === "reviewed" ? "Confermi di aver esaminato la segnalazione?" : "Vuoi archiviare questa segnalazione senza ulteriori azioni?")) return;
+                pulsante.disabled = true;
+                try {
+                    if (!(await verificaSessioneModeratore())) throw new Error("Sessione non valida");
+                    const { data, error } = await supabaseClient.rpc("resolve_community_report", {
+                        p_report_id: segnalazione.id, p_status: esito
+                    });
+                    if (error || data !== true) throw new Error("Aggiornamento non riuscito");
+                    await caricaSegnalazioniCommunityInAttesa();
+                } catch (errore) {
+                    messaggio.textContent = "Non è stato possibile aggiornare la segnalazione. Riprova.";
+                    pulsante.disabled = false;
+                }
+            });
+            azioni.appendChild(pulsante);
+        }
+        scheda.append(titolo, document.createElement("br"), data, dettagli, id, azioni);
+        elenco.appendChild(scheda);
+    }
+}
+
 let richiestaModerazioneAttiva = 0;
 async function aggiornaAreaModerazione() {
     const idRichiesta = ++richiestaModerazioneAttiva;
@@ -2259,7 +2337,8 @@ async function aggiornaAreaModerazione() {
     await Promise.allSettled([
         caricaTestimonianzeInAttesa(),
         caricaCommentiInAttesa(),
-        caricaRichiestePreghieraInAttesa()
+        caricaRichiestePreghieraInAttesa(),
+        caricaSegnalazioniCommunityInAttesa()
     ]);
 }
 
@@ -2794,6 +2873,50 @@ async function caricaMieiCommenti() {
 }
 
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
+
+function creaPulsanteSegnala(tipo, idContenuto) {
+    if (!utenteSessioneAttivo) return null;
+    const pulsante = document.createElement("button");
+    pulsante.type = "button";
+    pulsante.textContent = "⚑ Segnala";
+    pulsante.style.cssText = "margin-top:10px;background:#eee5f4;color:#45205f;";
+    pulsante.addEventListener("click", async () => {
+        if (pulsante.dataset.inCorso === "true") return;
+        const scelta = window.prompt("Perché desideri segnalare questo contenuto?\n1 - Dati personali o informazioni private\n2 - Contenuto inappropriato\n3 - Molestie o odio\n4 - Spam\n5 - Altro");
+        if (scelta === null) return;
+        const motivi = { "1":"dati_personali", "2":"contenuto_inappropriato", "3":"molestie_odio", "4":"spam", "5":"altro" };
+        const motivo = motivi[scelta.trim()];
+        if (!motivo) { window.alert("Seleziona un numero da 1 a 5."); return; }
+        const dettagli = window.prompt("Aggiungi un dettaglio facoltativo (massimo 1000 caratteri). Non inserire altri dati personali.") || "";
+        if (dettagli.length > 1000) { window.alert("Il dettaglio supera il limite di 1000 caratteri."); return; }
+        pulsante.dataset.inCorso = "true";
+        pulsante.disabled = true;
+        try {
+            const { data: sessione, error: erroreSessione } = await supabaseClient.auth.getUser();
+            if (erroreSessione || !sessione?.user?.id || sessione.user.id !== utenteSessioneAttivo) {
+                window.alert("La sessione è cambiata. Accedi nuovamente per inviare la segnalazione.");
+                return;
+            }
+            const { data, error } = await supabaseClient.rpc("submit_community_report", {
+                p_target_type: tipo, p_target_id: idContenuto, p_reason: motivo, p_details: dettagli.trim()
+            });
+            if (error || data !== true) {
+                const messaggio = error?.message || "";
+                window.alert(messaggio.includes("già segnalato") ? "Hai già segnalato questo contenuto." : "Non è stato possibile inviare la segnalazione. Riprova.");
+                return;
+            }
+            window.alert("Segnalazione inviata in forma riservata. Grazie per averci aiutato a proteggere la Community.");
+            pulsante.textContent = "Segnalazione inviata";
+        } catch (errore) {
+            window.alert("Connessione non disponibile. La segnalazione non è stata inviata.");
+        } finally {
+            pulsante.dataset.inCorso = "false";
+            pulsante.disabled = pulsante.textContent === "Segnalazione inviata";
+        }
+    });
+    return pulsante;
+}
+
 async function caricaCommunity() {
     caricaMieiCommenti();
     const idRichiesta = ++richiestaCommunityAttiva;
