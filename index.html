@@ -1678,6 +1678,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         richiestaTestimonianzeModerazioneAttiva++;
         richiestaCommentiModerazioneAttiva++;
         richiestaPreghiereModerazioneAttiva++;
+        // Invalida subito anche eventuali caricamenti Community avviati nella sessione precedente.
+        richiestaCommunityAttiva++;
         aggiornaInterfacciaAccount(null);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Invalida e svuota anche gli elenchi riservati della sessione terminata.
