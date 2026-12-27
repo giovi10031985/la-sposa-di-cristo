@@ -297,7 +297,7 @@ jobs:
               "uscita manuale dalla stanza": r'id="adorazione-esci" disabled',
               "chiusura stanza quando si cambia sezione": r'window\.addEventListener\("hashchange"[, \s\S]*?disconnetti\("Collegamento chiuso perché hai cambiato sezione',
               "chiusura stanza al logout": r"evento === \"SIGNED_OUT\" && stanzaAttiva[\s\S]*?disconnetti\(\"Collegamento chiuso perché sei uscito dall'account",
-              "nessuna registrazione automatica dichiarata": r'Nessuna registrazione automatica delle voci'
+              "nessuna registrazione automatica dichiarata": r'Le voci non vengono registrate automaticamente'
           }
           for description, pattern in adoration_audio_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
