@@ -2166,6 +2166,10 @@ async function caricaTestimonianze() {
             });
             scheda.appendChild(elimina);
         }
+        if (testimonianza.approvata && utenteSessioneAttivo) {
+            const segnalaTestimonianza = creaPulsanteSegnala("testimonianza", testimonianza.id);
+            if (segnalaTestimonianza) scheda.appendChild(segnalaTestimonianza);
+        }
         elenco.appendChild(scheda);
     });
 }
@@ -2719,6 +2723,10 @@ async function caricaRichiestePreghieraPubbliche() {
         const data = document.createElement("small");
         data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
         scheda.append(etichetta, testo, data);
+        if (utenteSessioneAttivo) {
+            const segnalaRichiesta = creaPulsanteSegnala("richiesta_preghiera", richiesta.id);
+            if (segnalaRichiesta) scheda.appendChild(segnalaRichiesta);
+        }
         elenco.appendChild(scheda);
     });
 }
@@ -3012,6 +3020,11 @@ async function caricaCommunity() {
             scheda.appendChild(data);
         }
 
+        if (utente) {
+            const segnalaRiflessione = creaPulsanteSegnala("riflessione", riflessione.id);
+            if (segnalaRiflessione) scheda.appendChild(segnalaRiflessione);
+        }
+
         const areaCommenti = document.createElement("div");
         areaCommenti.style.cssText = "margin-top:16px;padding-top:12px;border-top:1px solid #eadcf2;";
         const titoloCommenti = document.createElement("h4");
@@ -3035,6 +3048,10 @@ async function caricaCommunity() {
                 const riga = document.createElement("p");
                 riga.style.cssText = "background:#fff;border-radius:8px;padding:10px;";
                 riga.textContent = commento.content;
+                if (utente) {
+                    const segnalaCommento = creaPulsanteSegnala("commento", commento.id);
+                    if (segnalaCommento) riga.appendChild(segnalaCommento);
+                }
                 areaCommenti.appendChild(riga);
             });
         }
