@@ -2016,7 +2016,7 @@ async function caricaTestimonianze() {
     try {
         risultatoTestimonianze = await supabaseClient
         .from("diario_spirituale")
-        .select("id, titolo, contenuto, created_at, approvata, media_path, media_type")
+        .select("id, titolo, contenuto, created_at, approvata, media_type")
         .eq("tipo", "testimonianza")
         .order("created_at", { ascending: false });
     } catch (errore) {
@@ -2040,9 +2040,10 @@ async function caricaTestimonianze() {
         const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
         if (!userError && user && utenteSessioneAttivo === user.id) {
             proprietarioTestimonianze = user.id;
-            const { data: mie, error: erroreMie } = await supabaseClient.rpc("list_my_pending_testimony_ids");
+            const { data: mie, error: erroreMie } = await supabaseClient.rpc("list_my_pending_testimony_media");
             if (!erroreMie && Array.isArray(mie)) {
                 mieTestimonianzeInAttesa = new Set(mie.map((elemento) => elemento.id));
+                var percorsiMediaMie = new Map(mie.map((elemento) => [elemento.id, elemento.media_path]));
             }
         }
     } catch (errore) {
@@ -2064,19 +2065,23 @@ async function caricaTestimonianze() {
     }
 
     const testimonianzeConMedia = await Promise.all(testimonianze.map(async (testimonianza) => {
-        if (!testimonianza.media_path) return { ...testimonianza, media_url: null };
+        const percorsoPrivato = percorsiMediaMie?.get(testimonianza.id) || null;
+        if (!testimonianza.media_type) return { ...testimonianza, media_path: percorsoPrivato, media_url: null };
         try {
-            if (testimonianza.approvata) {
-                const { data: fileFirmato, error: erroreFirma } = await supabaseClient
-                    .storage.from("testimonianze-media")
-                    .createSignedUrl(testimonianza.media_path, 3600);
-                return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+            if (!testimonianza.approvata && percorsoPrivato) {
+                const urlLocale = await creaUrlLocaleMediaTestimonianza(percorsoPrivato, urlMediaPrivatiTestimonianze);
+                return { ...testimonianza, media_path: percorsoPrivato, media_url: urlLocale };
             }
-            const urlLocale = await creaUrlLocaleMediaTestimonianza(
-                testimonianza.media_path,
-                urlMediaPrivatiTestimonianze
-            );
-            return { ...testimonianza, media_url: urlLocale };
+            if (testimonianza.approvata) {
+                const { data: fileMedia, error: erroreMedia } = await supabaseClient.functions.invoke(
+                    "testimony-media", { body: { testimonyId: testimonianza.id } }
+                );
+                if (erroreMedia || !(fileMedia instanceof Blob)) return { ...testimonianza, media_url: null };
+                const urlLocale = URL.createObjectURL(fileMedia);
+                urlMediaPrivatiTestimonianze.add(urlLocale);
+                return { ...testimonianza, media_url: urlLocale };
+            }
+            return { ...testimonianza, media_path: null, media_url: null };
         } catch (errore) {
             return { ...testimonianza, media_url: null };
         }
