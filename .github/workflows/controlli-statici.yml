@@ -236,7 +236,7 @@ jobs:
                   errors.append("Controllo esportazione personale mancante o modificato: " + description)
 
           prayer_requirements = {
-              "sezione unica di preghiera e adorazione": r'<section id="preghiere">[\s\S]*?<h2>🙏 Preghiera e adorazione</h2>[\s\S]*?Giacomo 4,8',
+              "sezione unica di preghiera e adorazione": r'<section id="preghiere">[\s\S]*?<h2>🙏 Preghiera e adorazione guidata</h2>[\s\S]*?Giacomo 4,8',
               "percorso di lode e adorazione": r'<h4>Lode e adorazione</h4>',
               "percorso di ringraziamento": r'<h4>Ringraziamento</h4>',
               "percorso di perdono e affidamento": r'<h4>Perdono e affidamento</h4>',
