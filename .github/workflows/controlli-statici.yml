@@ -204,6 +204,8 @@ jobs:
 
           export_requirements = {
               "esportazione limitata all'account autenticato": r'\.from\("diario_spirituale"\)\s*\.select\("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata"\)\s*\.eq\("user_id", user\.id\)',
+              "richieste di preghiera esportate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
+              "richieste di preghiera incluse nella copia": r'RICHIESTE DI PREGHIERA|richiestePreghiera\.forEach',
               "esportazione con verifica della sessione corrente": r'erroreSessioneCorrente\s*\|\|\s*sessioneCorrente\?\.user\?\.id\s*!==\s*user\.id',
               "esportazione di intenzioni e testimonianze": r'elemento\.tipo\s*===\s*"intenzione"|elemento\.tipo\s*===\s*"testimonianza"'
           }
