@@ -500,8 +500,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </form>
 
     <p id="diario-message" role="status" aria-live="polite"></p>
-    <button id="esporta-diario" type="button" style="margin:8px 0 14px;padding:11px 18px;border:0;border-radius:22px;background:#eee5f4;color:#45205f;cursor:pointer;">⬇️ Scarica una copia del mio diario</button>
-    <p style="font-size:13px;color:#684d78;">La copia viene preparata sul tuo dispositivo e comprende soltanto i contenuti del tuo account.</p>
+    <button id="esporta-diario" type="button" style="margin:8px 0 14px;padding:11px 18px;border:0;border-radius:22px;background:#eee5f4;color:#45205f;cursor:pointer;">⬇️ Scarica una copia dei miei contenuti</button>
+    <p style="font-size:13px;color:#684d78;">La copia comprende riflessioni, intenzioni e testimonianze del tuo account. Viene preparata sul tuo dispositivo.</p>
     <div id="diario-elenco" aria-live="polite"></div>
     </section>
 
@@ -2151,7 +2151,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
     } finally {
         pulsante.dataset.invioInCorso = "false";
         pulsante.disabled = false;
-        pulsante.textContent = "⬇️ Scarica una copia del mio diario";
+        pulsante.textContent = "⬇️ Scarica una copia dei miei contenuti";
     }
 });
 
