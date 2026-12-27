@@ -286,7 +286,7 @@ jobs:
                   errors.append("Controllo allegati testimonianze mancante o modificato: " + description)
 
           adoration_audio_requirements = {
-              "quattro stanze audio con identificatori ammessi": r'data-room="lode"[\s\S]*?data-room="parola"[\s\S]*?data-room="preghiera"[\s\S]*?data-room="studio"',
+              "tre tipologie di stanza selezionabili": r'id="studio-biblico-tipo"[\s\S]*?value="adorazione"[\s\S]*?value="preghiera"[\s\S]*?value="studio_biblico"',
               "accesso audio autenticato tramite funzione token": r'functions\.invoke\("livekit-token", \{ body: \{ room: roomName \} \}\)',
               "endpoint audio validato come WebSocket sicuro": r'data\?\.serverUrl\.startsWith\("wss://"\)',
               "SDK audio caricato solo dopo richiesta esplicita": r'function caricaSdk\(\)[\s\S]*?script\.src = "https://cdn\.jsdelivr\.net/npm/livekit-client/dist/livekit-client\.umd\.min\.js"',
@@ -304,15 +304,19 @@ jobs:
                   errors.append("Controllo sicurezza audio mancante o modificato: " + description)
 
           community_study_requirements = {
-              "sezione studio biblico nella navigazione": r'<a href="#studio-biblico">',
+              "sezione Stanze nella navigazione": r'<a href="#studio-biblico">[\\s\\S]*?<span class="nav-label">Stanze</span>',
+              "sezione unica per gli incontri comunitari": r'<h2>🏠 Stanze della comunità</h2>',
+              "creazione stanza con scelta tra tre tipologie": r'id="studio-biblico-tipo"[\\s\\S]*?value="adorazione"[\\s\\S]*?value="preghiera"[\\s\\S]*?value="studio_biblico"',
+              "stanze personali guidate separate dagli incontri": r'Il silenzio personale[\\s\\S]*?usa la sezione <a href="#studio-biblico">Stanze</a>',
+              "
               "form per creare una stanza di studio": r'<form id="studio-biblico-crea-form">',
-              "riferimento biblico richiesto": r'id="studio-biblico-riferimento"[^>]*required',
+              "riferimento richiesto solo per lo studio biblico": r'campoRiferimento\.required=studio',
               "creazione riservata alla sessione autenticata": r'utenteSessioneAttivo!==user\.id',
               "elenco stanze aperte dal database": r'from\("studio_biblico_rooms"\)[\s\S]*?\.eq\("status","open"\)',
               "adesione dell'utente alla stanza": r'from\("studio_biblico_members"\)[\s\S]*?\.insert\(\{ room_id: studyRoomId, user_id: user\.id \}\)',
               "chiusura stanza riservata al creatore": r'\.update\(\{\s*status:\s*"closed"\s*\}\)\.eq\("id",\s*stanza\.id\)\.eq\("host_id",\s*user\.id\)',
               "richiesta token distinta per ogni stanza comunitaria": r'body: \{ room: roomName, studyRoomId \}',
-              "etichetta audio per lo studio comunitario": r'roomName === "studio_personale" \? "Studio biblico comunitario"',
+              "etichette audio distinte per le tre tipologie": r'roomType === "adorazione" \? "Adorazione e lode"[\s\S]*?roomType === "preghiera" \? "Preghiera insieme"[\s\S]*?"Studio biblico"',
               "collegamento da ogni versetto allo studio comunitario": r'preparaStudioComunitario\(riferimento, testo\)[\s\S]*?Crea uno studio su questo versetto',
               "prefill del riferimento biblico selezionato": r'campoRiferimento\.value = riferimento\.slice\(0, 120\)',
               "caricamento stanze anche per sessione già attiva": r'evento==="INITIAL_SESSION"\|\|evento==="SIGNED_IN"[\s\S]*?caricaStanze\(\)',
