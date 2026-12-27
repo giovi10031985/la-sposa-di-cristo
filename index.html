@@ -383,6 +383,18 @@ button[hidden] { display: none; }
                 <button id="timer-reset" type="button">Ricomincia</button>
             </div>
             <p id="timer-message" role="status" aria-live="polite">Cinque minuti da dedicare al Signore.</p>
+            <div style="margin-top:14px;padding:14px;background:#fff;border-radius:10px;">
+                <h4 style="margin-top:0;">Un piccolo cammino in cinque minuti</h4>
+                <p id="adorazione-guida" role="status" aria-live="polite">🕊️ <strong>Fermati.</strong> Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.</p>
+                <ul>
+                    <li><strong>Primo minuto – Fermati:</strong> lascia per un momento le preoccupazioni e mettiti davanti al Signore.</li>
+                    <li><strong>Secondo minuto – Affida:</strong> consegna a Dio ciò che ti pesa, senza paura e senza nascondere nulla.</li>
+                    <li><strong>Terzo minuto – Ascolta:</strong> rileggi lentamente il versetto e lascia spazio alla Parola.</li>
+                    <li><strong>Quarto minuto – Ringrazia:</strong> ricorda anche una piccola grazia ricevuta e rendi grazie.</li>
+                    <li><strong>Quinto minuto – Rimani:</strong> resta in silenzio e concludi con un semplice «Sia fatta la tua volontà».</li>
+                </ul>
+                <p style="margin-bottom:0;font-size:0.92rem;">Non è una formula da seguire perfettamente: se hai bisogno di più tempo in un passaggio, prenditelo liberamente.</p>
+            </div>
         </div>
     </article>
 
@@ -1264,7 +1276,8 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
     const pause = document.getElementById("timer-pause");
     const reset = document.getElementById("timer-reset");
     const message = document.getElementById("timer-message");
-    if (!display || !start || !pause || !reset || !message) return;
+    const guida = document.getElementById("adorazione-guida");
+    if (!display || !start || !pause || !reset || !message || !guida) return;
 
     const durata = 5 * 60;
     let rimanenti = durata;
@@ -1274,6 +1287,22 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         const minuti = Math.floor(rimanenti / 60);
         const secondi = rimanenti % 60;
         display.textContent = String(minuti).padStart(2, "0") + ":" + String(secondi).padStart(2, "0");
+    };
+
+    const aggiornaGuida = () => {
+        if (rimanenti > 240) {
+            guida.innerHTML = "🕊️ <strong>Fermati.</strong> Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.";
+        } else if (rimanenti > 180) {
+            guida.innerHTML = "🤍 <strong>Affida.</strong> Consegna al Signore ciò che ti pesa, con sincerità e fiducia.";
+        } else if (rimanenti > 120) {
+            guida.innerHTML = "📖 <strong>Ascolta.</strong> Rileggi lentamente il versetto e lascia spazio alla Parola.";
+        } else if (rimanenti > 60) {
+            guida.innerHTML = "🙏 <strong>Ringrazia.</strong> Ricorda una piccola grazia ricevuta e rendi grazie a Dio.";
+        } else if (rimanenti > 0) {
+            guida.innerHTML = "🕯️ <strong>Rimani.</strong> Resta in silenzio e concludi con: «Sia fatta la tua volontà».";
+        } else {
+            guida.innerHTML = "❤️ <strong>Porta con te questo momento.</strong> Che la pace del Signore accompagni la tua giornata.";
+        }
     };
 
     const ferma = () => {
@@ -1293,6 +1322,7 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         intervallo = setInterval(() => {
             rimanenti -= 1;
             mostraTempo();
+            aggiornaGuida();
             if (rimanenti <= 0) {
                 ferma();
                 message.textContent = "Il momento di quiete è terminato. Che la pace del Signore accompagni la tua giornata. ❤️";
@@ -1309,6 +1339,7 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         ferma();
         rimanenti = durata;
         mostraTempo();
+        aggiornaGuida();
         message.textContent = "Cinque minuti da dedicare al Signore.";
     });
 })();
