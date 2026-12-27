@@ -181,6 +181,60 @@ button[hidden] { display: none; }
 .bibbia-risultato-ricerca { padding:12px; border-bottom:1px solid #eadcf2; }
 @media (prefers-reduced-motion:no-preference) { .bibbia-versetto { transition:background-color .2s ease,border-color .2s ease,transform .2s ease; } .bibbia-versetto:hover { transform:translateY(-1px); } }
 
+
+/* Navigazione a sezioni: interfaccia compatta, pensata prima di tutto per telefono. */
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 5px;
+    padding: 8px max(10px, calc((100% - 980px) / 2));
+    background: rgba(69, 32, 95, .97);
+    box-shadow: 0 3px 12px rgba(38, 17, 52, .16);
+    backdrop-filter: blur(10px);
+}
+nav a {
+    display: flex;
+    min-width: 0;
+    min-height: 58px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin: 0;
+    padding: 5px 2px;
+    border-radius: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.15;
+    transition: background-color .18s ease, transform .18s ease;
+}
+nav a:hover, nav a[aria-current="page"] { background: rgba(255,255,255,.17); }
+nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 #f0d7ff; }
+.nav-emoji { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 11px; text-align: center; overflow-wrap: anywhere; }
+main > section[hidden] { display: none !important; }
+main > section.is-active { animation: sezione-entra .18s ease-out; }
+@keyframes sezione-entra { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) {
+    nav { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 7px 8px; }
+    nav a { min-height: 54px; }
+    .nav-emoji { font-size: 21px; }
+    .nav-label { font-size: 10px; }
+}
+@media (max-width: 360px) {
+    nav { gap: 2px; padding-inline: 5px; }
+    .nav-label { font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    nav a { transition: none; }
+    main > section.is-active { animation: none; }
+}
+
 </style>
 </head>
 
@@ -193,15 +247,15 @@ button[hidden] { display: none; }
 </header>
 
 <nav aria-label="Navigazione principale">
-    <a href="#home">Home</a>
-    <a href="#account">Accedi / Registrati</a>
-    <a href="#bibbia">Bibbia</a>
-    <a href="#diario">Il mio diario</a>
-    <a href="#community">Community</a>
-    <a href="#testimonianze">Testimonianze</a>
-    <a href="#preghiere">Preghiere</a>
-    <a href="#adorazione">Adorazione</a>
-    <a href="#privacy">Privacy</a>
+    <a href="#home" aria-current="page"><span class="nav-emoji" aria-hidden="true">🏠</span><span class="nav-label">Home</span></a>
+    <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
+    <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
+    <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
+    <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
+    <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
+    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
+    <a href="#adorazione"><span class="nav-emoji" aria-hidden="true">🕊️</span><span class="nav-label">Adorazione</span></a>
+    <a href="#privacy"><span class="nav-emoji" aria-hidden="true">🔒</span><span class="nav-label">Privacy</span></a>
 </nav>
 
 <main id="contenuto-principale">
@@ -2368,6 +2422,50 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     });
 })();
 
+</script>
+
+<script>
+// Navigazione tra le sezioni: ne mostra una alla volta, mantenendo i collegamenti diretti.
+(() => {
+    const sezioni = Array.from(document.querySelectorAll("main > section[id]"));
+    const collegamenti = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+    if (!sezioni.length || !collegamenti.length) return;
+
+    const mostraSezione = (id, portaInVista = false) => {
+        const attiva = sezioni.find((sezione) => sezione.id === id) || sezioni.find((sezione) => sezione.id === "home") || sezioni[0];
+        sezioni.forEach((sezione) => {
+            const selezionata = sezione === attiva;
+            sezione.hidden = !selezionata;
+            sezione.classList.toggle("is-active", selezionata);
+        });
+        collegamenti.forEach((link) => {
+            if (link.getAttribute("href") === "#" + attiva.id) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+        });
+        if (portaInVista) {
+            window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            const titolo = attiva.querySelector("h2");
+            if (titolo) {
+                titolo.setAttribute("tabindex", "-1");
+                titolo.focus({ preventScroll: true });
+            }
+        }
+    };
+
+    document.addEventListener("click", (evento) => {
+        const link = evento.target.closest('a[href^="#"]');
+        if (!link || link.classList.contains("skip-link")) return;
+        const id = decodeURIComponent(link.getAttribute("href").slice(1));
+        if (!sezioni.some((sezione) => sezione.id === id)) return;
+        evento.preventDefault();
+        if (window.location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+        mostraSezione(id, true);
+    });
+
+    window.addEventListener("popstate", () => mostraSezione(decodeURIComponent(window.location.hash.slice(1)), true));
+    window.addEventListener("hashchange", () => mostraSezione(decodeURIComponent(window.location.hash.slice(1)), true));
+    mostraSezione(decodeURIComponent(window.location.hash.slice(1)) || "home");
+})();
 </script>
 </body>
 </html>
