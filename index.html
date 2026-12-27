@@ -1219,6 +1219,7 @@ caricaRichiestePreghieraPubbliche();
     } else if (session) {
         aggiornaInterfacciaAccount(session.user);
         await caricaDiario();
+        await caricaCommunity();
         await caricaIntenzioni();
         await caricaTestimonianze();
         await aggiornaAreaModerazione();
@@ -1240,6 +1241,7 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     await caricaDiario();
     await caricaIntenzioni();
     await caricaTestimonianze();
+    await caricaCommunity();
     document.getElementById("moderazione-testimonianze").hidden = true;
     message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
 });
