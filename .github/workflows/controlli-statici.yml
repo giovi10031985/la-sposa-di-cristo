@@ -785,6 +785,19 @@ jobs:
                   if index_name not in fk_indexes:
                       errors.append("Indice di chiave esterna mancante: " + index_name)
 
+          # Le riletture non devono concedere TRUNCATE o privilegi DDL al client.
+          reread_privileges_path = Path("supabase/migrations/20261227223000_revoke_unneeded_diary_reread_privileges.sql")
+          if not reread_privileges_path.is_file():
+              errors.append("Migrazione di revoca dei privilegi superflui sulle riletture mancante")
+          else:
+              reread_privileges = reread_privileges_path.read_text(encoding="utf-8").lower()
+              if not re.search(
+                  r"revoke\s+truncate\s*,\s*references\s*,\s*trigger\s+on\s+table\s+public\.diario_riletture\s+from\s+authenticated",
+                  reread_privileges,
+                  re.IGNORECASE | re.DOTALL
+              ):
+                  errors.append("Le riletture devono revocare TRUNCATE, REFERENCES e TRIGGER agli utenti autenticati")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
