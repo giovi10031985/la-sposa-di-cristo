@@ -2852,6 +2852,13 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         return;
     }
 
+    const confermaAnonimato = document.getElementById("richiesta-preghiera-anonima");
+    if (!confermaAnonimato || !confermaAnonimato.checked) {
+        messaggio.textContent = "Per proteggere la privacy, conferma di non aver inserito nomi o dettagli identificativi.";
+        confermaAnonimato?.focus();
+        return;
+    }
+
     const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
     if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
         messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di inviare la richiesta.";
