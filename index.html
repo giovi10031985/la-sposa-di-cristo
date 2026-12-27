@@ -1686,6 +1686,7 @@ async function caricaTestimonianzeInAttesa() {
             await caricaTestimonianzeInAttesa();
             await caricaTestimonianze();
         });
+        scheda.append(titolo, testo);
         if (testimonianza.media_path) {
             const { data: fileFirmato, error: erroreFirma } = await supabaseClient
                 .storage.from("testimonianze-media")
@@ -1708,7 +1709,7 @@ async function caricaTestimonianzeInAttesa() {
                 }
             }
         }
-        scheda.append(titolo, testo, approva, creaPulsanteRifiuta("testimonianza", testimonianza.id, messaggio, async () => { await caricaTestimonianzeInAttesa(); await caricaTestimonianze(); }, testimonianza.media_path));
+        scheda.append(approva, creaPulsanteRifiuta("testimonianza", testimonianza.id, messaggio, async () => { await caricaTestimonianzeInAttesa(); await caricaTestimonianze(); }, testimonianza.media_path));
         elenco.appendChild(scheda);
     }
 }
