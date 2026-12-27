@@ -12,7 +12,8 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 - Intenzioni di preghiera personali.
 - Community con commenti e richieste di preghiera sottoposti a moderazione.
 - Testimonianze con revisione prima della pubblicazione.
-- Sezione Adorazione con meditazione guidata e timer.
+- Sezione Adorazione con meditazione guidata e timer di cinque minuti, che si mette automaticamente in pausa quando si cambia sezione o si lascia la pagina.
+- Presentazione delle future stanze comunitarie: Lode e Gloria, Ascolto della Parola e Preghiera comunitaria (ancora non attive).
 
 ## Tecnologie
 
@@ -23,7 +24,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 ## Verifiche e limiti noti
 
-- La navigazione principale mostra una sezione alla volta, con icone ed etichette; su schermi piccoli le voci si dispongono su più righe. I collegamenti interni aggiornano l'indirizzo e supportano la cronologia Indietro/Avanti. La compilazione e distribuzione GitHub Pages della modifica sono riuscite; resta da completare il collaudo visivo e funzionale su browser e telefono.
+- La navigazione principale mostra una sezione alla volta, con icone ed etichette; su schermi piccoli le voci si dispongono su più righe. I collegamenti interni aggiornano l'indirizzo, rispettano l'apertura in nuove schede e supportano la cronologia Indietro/Avanti. La compilazione e distribuzione GitHub Pages della modifica sono riuscite; resta da completare il collaudo visivo e funzionale su browser e telefono.
 
 - Le ultime modifiche alla sezione Bibbia includono un limite di attesa di 15 secondi per le richieste, controlli sui dati ricevuti e indicatori di caricamento accessibili. La distribuzione GitHub Pages delle modifiche al codice è stata completata con successo.
 - La presenza delle funzioni nel codice non sostituisce le prove reali: non è ancora stato completato un collaudo end-to-end da browser e telefono.
