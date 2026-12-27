@@ -512,6 +512,41 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Controllo autenticazione mancante o modificato: " + description)
 
+          account_deletion_requirements = {
+              "pannello eliminazione account riservato agli utenti autenticati": r'id="elimina-account-panel" class="elimina-account-panel" hidden',
+              "conferma password prima dell'eliminazione": r'id="elimina-account-password" type="password" autocomplete="current-password" required',
+              "frase esplicita di conferma": r'id="elimina-account-conferma" type="text"[^>]*required',
+              "ri-autenticazione con password corrente": r'auth\.signInWithPassword\(\{[\s\S]*?email: user\.email,[\s\S]*?password',
+              "invocazione della funzione server di eliminazione": r'functions\.invoke\("delete-account",\s*\{\s*body:\s*\{ confirmation:',
+              "nessuna eliminazione account dal browser": r'functions\.invoke\("delete-account"',
+              "messaggio che chiarisce l'irreversibilità": r'Questa operazione è irreversibile',
+          }
+          for description, pattern in account_deletion_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Flusso eliminazione account mancante o modificato: " + description)
+
+          delete_function_path = Path("supabase/functions/delete-account/index.ts")
+          if not delete_function_path.is_file():
+              errors.append("Edge Function di eliminazione account non trovata")
+          else:
+              delete_function = delete_function_path.read_text(encoding="utf-8")
+              delete_function_requirements = [
+                  'Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")',
+                  'await userClient.auth.getUser()',
+                  'body as { confirmation?: unknown }).confirmation !== confirmationPhrase',
+                  'nowSeconds - authTime > 600',
+                  'admin.storage.from(bucketName)',
+                  'await collectFiles(storage, user.id, files)',
+                  'storage.remove(files.slice(index, index + 1000))',
+                  'admin.auth.admin.deleteUser(user.id, false)',
+                  'Cache-Control": "no-store"',
+              ]
+              for phrase in delete_function_requirements:
+                  if phrase not in delete_function:
+                      errors.append("Protezione server eliminazione account mancante: " + phrase)
+              if "SUPABASE_SERVICE_ROLE_KEY" in html_source or "service_role" in html_source.lower():
+                  errors.append("La chiave privilegiata non deve comparire nel frontend")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
