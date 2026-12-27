@@ -1485,6 +1485,8 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
     });
 
     pause.addEventListener("click", () => {
+        aggiornaTempo();
+        if (rimanenti === 0) return;
         ferma();
         message.textContent = "Il timer è in pausa. Puoi riprendere quando vuoi.";
     });
