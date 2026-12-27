@@ -453,7 +453,9 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             <li>Le parole di sostegno non sostituiscono l'aiuto di professionisti quando è necessario.</li>
         </ul>
         <p style="font-size:14px;color:#684d78;margin-bottom:0;">
-            I contenuti inviati non diventano pubblici automaticamente: vengono prima revisionati.
+            Le riflessioni diventano visibili nella Community soltanto se l'autore seleziona
+            esplicitamente la condivisione nel Diario. Testimonianze, commenti e richieste
+            di preghiera vengono invece controllati prima della pubblicazione.
         </p>
     </aside>
     <div class="community-percorsi" aria-label="Altri spazi della comunità">
@@ -1636,7 +1638,7 @@ async function caricaRichiestePreghieraPubbliche() {
     });
 }
 
-// HOME: mostra una breve anteprima delle sole riflessioni rese pubbliche.
+// HOME: mostra una breve anteprima delle riflessioni personali dell'utente autenticato.
 function mostraRiflessioniHome(riflessioni, autenticato = true) {
     const elencoHome = document.getElementById("home-riflessioni-elenco");
     if (!elencoHome) return;
