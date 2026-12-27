@@ -1960,7 +1960,7 @@ function collegaInvioProtetto(formId, gestore) {
 collegaInvioProtetto("signup-form", async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById("signup-email").value;
+    const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
     const message = document.getElementById("auth-message");
 
@@ -1977,6 +1977,7 @@ collegaInvioProtetto("signup-form", async (e) => {
         return;
     }
 
+    document.getElementById("signup-password").value = "";
     if (data.session && data.user) {
         message.textContent = "Registrazione completata! Benvenuta nella famiglia Sposa di Cristo. ❤️";
     } else {
@@ -1988,7 +1989,7 @@ collegaInvioProtetto("signup-form", async (e) => {
 collegaInvioProtetto("login-form", async (e) => {
     e.preventDefault();
 
-    const email = document.getElementById("login-email").value;
+    const email = document.getElementById("login-email").value.trim();
     const password = document.getElementById("login-password").value;
     const message = document.getElementById("auth-message");
 
@@ -2000,6 +2001,7 @@ collegaInvioProtetto("login-form", async (e) => {
     if (error) {
         message.textContent = "Accesso non riuscito. Controlla email e password e riprova.";
     } else {
+        document.getElementById("login-password").value = "";
         message.textContent = "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
     }
 });
