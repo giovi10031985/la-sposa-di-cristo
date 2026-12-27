@@ -21,6 +21,13 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 - Hosting: GitHub Pages.
 - Testo biblico: Bibbia Martini (1769–1781), in pubblico dominio; dati strutturati di Giovanni Novelli – Parola Viva, con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Fonte e condizioni: https://parolaviva.art/opendata.
 
+## Verifiche e limiti noti
+
+- La compilazione e la distribuzione GitHub Pages dell'ultima modifica al timer di adorazione sono riuscite.
+- La presenza delle funzioni nel codice non sostituisce le prove reali: non è ancora stato completato un collaudo end-to-end da browser e telefono.
+- Il caricamento dei testi biblici dipende dal servizio esterno Parola Viva; la disponibilità dell'API deve essere verificata durante il collaudo.
+- Le funzioni audio non devono essere considerate operative finché configurazione, interfaccia e test descritti sotto non sono completati.
+
 ## Stato delle stanze audio
 
 Le stanze di lode, ascolto della Parola e preghiera comunitaria sono **in preparazione e non sono attive**. È presente una Edge Function Supabase per la generazione controllata dei token LiveKit, ma l'attivazione richiede la configurazione sicura dei segreti LiveKit, il completamento dell'interfaccia audio e prove reali di accesso, microfono e moderazione. Non inserire mai chiavi o segreti nel repository.
