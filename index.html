@@ -4112,7 +4112,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 (() => {
     if (!("serviceWorker" in navigator)) return;
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/la-sposa-di-cristo/service-worker.js", { scope: "/la-sposa-di-cristo/" })
+        navigator.serviceWorker.register("/la-sposa-di-cristo/service-worker.js", { scope: "/la-sposa-di-cristo/", updateViaCache: "none" })
             .catch((errore) => console.warn("La modalità offline non è disponibile in questo momento.", errore));
     }, { once: true });
 })();
