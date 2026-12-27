@@ -144,8 +144,24 @@ jobs:
           supabase_sdk = [src.split("@supabase/supabase-js@", 1)[1].split("/", 1)[0].split("?", 1)[0] for src in audit.script_sources if "@supabase/supabase-js@" in src]
           if not supabase_sdk or any(len(version.split(".")) != 3 or any(not part.isdigit() for part in version.split(".")) for version in supabase_sdk):
               errors.append("Il client Supabase deve usare una versione esatta (major.minor.patch) nel CDN")
+          auth_requirements = {
+              "conferma password in registrazione": 'id="signup-password-confirm"',
+              "modulo di aggiornamento password": 'id="password-update-form"',
+              "conferma della nuova password": 'id="conferma-nuova-password"',
+              "richiesta email di recupero": "resetPasswordForEmail",
+              "aggiornamento password tramite Supabase Auth": "updateUser({ password })",
+              "gestione del collegamento di recupero": 'evento === "PASSWORD_RECOVERY"',
+              "redirect di recupero verso GitHub Pages": 'https://giovi10031985.github.io/la-sposa-di-cristo/'
+          }
+          html_source = path.read_text(encoding="utf-8")
+          for description, required_text in auth_requirements.items():
+              if required_text not in html_source:
+                  errors.append("Funzionalità Account non trovata: " + description)
+          if "password !== conferma" not in html_source:
+              errors.append("Manca il controllo che confronta le due password prima del salvataggio")
+
           if errors:
-              print("\n".join(errors))
+              print("\\n".join(errors))
               sys.exit(1)
 
           Path("inline-scripts").mkdir(exist_ok=True)
