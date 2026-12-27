@@ -201,6 +201,12 @@ jobs:
                   errors.append("La versione della cache PWA deve essere aggiornata quando cambia la shell")
               if 'key !== CACHE_VERSION' not in service_worker or 'caches.delete(key)' not in service_worker:
                   errors.append("Il service worker deve eliminare le vecchie cache della shell")
+              if 'url.origin !== self.location.origin' not in service_worker:
+                  errors.append("Il service worker deve escludere richieste verso origini esterne")
+              if 'request.mode === "navigate"' not in service_worker:
+                  errors.append("La cache offline deve limitarsi alla navigazione della shell")
+              if "supabase" in service_worker.lower() or "authorization" in service_worker.lower():
+                  errors.append("Il service worker non deve intercettare o memorizzare dati di autenticazione/API")
 
           navigation_accessibility_requirements = {
               "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
