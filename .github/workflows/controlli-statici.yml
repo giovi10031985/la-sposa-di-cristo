@@ -41,6 +41,7 @@ jobs:
                   self.inline_scripts = []
                   self.script_sources = []
                   self.controls = []
+                  self.invalid_button_types = []
                   self.labels_for = set()
                   self.label_depth = 0
                   self.images_without_alt = []
@@ -67,6 +68,10 @@ jobs:
                           rel = set(attrs.get("rel", "").lower().split())
                           if not {"noopener", "noreferrer"} & rel:
                               self.blank_links_without_rel.append(href or "(senza href)")
+                  if tag == "button":
+                      button_type = attrs.get("type", "").lower()
+                      if button_type not in {"button", "submit", "reset"}:
+                          self.invalid_button_types.append(button_type or "(mancante)")
                   if tag == "label":
                       self.label_depth += 1
                       if attrs.get("for"):
@@ -128,6 +133,8 @@ jobs:
               errors.append(f"La navigazione principale deve avere una sola voce attiva iniziale (trovate: {audit.active_nav_links})")
           if unlabeled:
               errors.append("Campi senza etichetta accessibile: " + ", ".join(unlabeled))
+          if audit.invalid_button_types:
+              errors.append("Pulsanti con type mancante o non valido: " + ", ".join(audit.invalid_button_types))
           if audit.images_without_alt:
               errors.append("Immagini senza attributo alt: " + ", ".join(audit.images_without_alt))
           if audit.blank_links_without_rel:
