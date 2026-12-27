@@ -105,6 +105,11 @@ Deno.serve(async (req: Request) => {
   const user = authData?.user;
   if (authError || !user) return json(401, { error: "Sessione non valida. Accedi di nuovo." }, headers);
 
+  const { data: sessionActive, error: sessionError } = await userClient.rpc("is_current_session_active");
+  if (sessionError || sessionActive !== true) {
+    return json(401, { error: "Sessione terminata. Accedi nuovamente prima di eliminare l'account." }, headers);
+  }
+
   const authTime = getAuthTime(authorization);
   const nowSeconds = Math.floor(Date.now() / 1000);
   if (authTime === null || authTime > nowSeconds + 30 || nowSeconds - authTime > 600) {
