@@ -191,7 +191,10 @@ jobs:
               "richiesta email di recupero": "resetPasswordForEmail",
               "aggiornamento password tramite Supabase Auth": "updateUser({ password })",
               "gestione del collegamento di recupero": 'evento === "PASSWORD_RECOVERY"',
-              "redirect di recupero verso GitHub Pages": 'https://giovi10031985.github.io/la-sposa-di-cristo/'
+              "redirect di recupero verso GitHub Pages": 'https://giovi10031985.github.io/la-sposa-di-cristo/',
+              "istruzioni conferma email al primo accesso": 'id="signup-email-help"',
+              "avviso controllo cartella Spam": "controlla anche Spam o Posta indesiderata",
+              "gestione email non confermata": 'error.code === "email_not_confirmed"'
           }
           html_source = path.read_text(encoding="utf-8")
           import json
@@ -534,6 +537,9 @@ jobs:
               "conferma delle due password prima dell'aggiornamento": r'password\s*!==\s*conferma',
               "aggiornamento password tramite Supabase Auth": r'supabaseClient\.auth\.updateUser\(\{\s*password\s*\}\)',
               "messaggio di recupero che non rivela se l'account esiste": r"Se l'indirizzo è associato a un account, riceverai un'email",
+              "istruzioni di conferma email accessibili": r'id="signup-email-help"[^>]*>Usa un indirizzo email',
+              "istruzioni per controllare la cartella Spam": r'controlla anche Spam o Posta indesiderata',
+              "gestione specifica email non confermata": r'error\.code === "email_not_confirmed"',
               "protezione dei link esterni aperti in nuova scheda": r'target="_blank"\s+rel="noopener noreferrer"'
           }
           for description, pattern in auth_requirements.items():
