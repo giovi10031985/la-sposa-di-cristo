@@ -191,6 +191,16 @@ jobs:
               except (json.JSONDecodeError, OSError):
                   errors.append("Manifest PWA non è un JSON valido")
 
+          service_worker_path = Path("service-worker.js")
+          if not service_worker_path.is_file():
+              errors.append("Service worker PWA non trovato")
+          else:
+              service_worker = service_worker_path.read_text(encoding="utf-8")
+              if not re.search(r'const CACHE_VERSION = "la-sposa-shell-v[2-9][0-9]*";', service_worker):
+                  errors.append("La versione della cache PWA deve essere aggiornata quando cambia la shell")
+              if 'key !== CACHE_VERSION' not in service_worker or 'caches.delete(key)' not in service_worker:
+                  errors.append("Il service worker deve eliminare le vecchie cache della shell")
+
           import re
           navigation_accessibility_requirements = {
               "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
