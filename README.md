@@ -40,6 +40,11 @@ Il progetto usa Supabase Auth e Row Level Security per separare i contenuti pers
 
 **Prima di aprire il servizio a un pubblico più ampio**, completare l'informativa privacy con i dati reali del titolare, i recapiti, le basi giuridiche, i tempi di conservazione e le modalità di esercizio dei diritti. Effettuare inoltre un collaudo manuale completo con account reali.
 
+## Controlli automatici
+
+- A ogni modifica su `main` e a ogni pull request vengono verificati gli ID HTML duplicati, i collegamenti interni senza destinazione e la sintassi degli script JavaScript inline.
+- I controlli sono eseguiti da GitHub Actions nel workflow `Controlli statici`; non sostituiscono il collaudo visivo e funzionale su browser e telefono.
+
 ## Sviluppo
 
 Il frontend attuale è contenuto in `index.html`. Le modifiche pubblicate sul branch `main` vengono distribuite tramite GitHub Pages.
