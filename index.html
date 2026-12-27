@@ -4499,8 +4499,9 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 aggiornaStato("Accedi al tuo account per partecipare a questa stanza.");
                 pulsante.disabled = false; pannello.hidden = false; return;
             }
+            // RLS limita già la lettura alle proprie adesioni: non serve leggere user_id.
             const { data: existing, error: existingError } = await supabaseClient.from("studio_biblico_members")
-                .select("room_id").eq("room_id", studyRoomId).eq("user_id", user.id).maybeSingle();
+                .select("room_id").eq("room_id", studyRoomId).maybeSingle();
             if (existingError) {
                 aggiornaStato("Non è stato possibile verificare la tua partecipazione. Riprova.");
                 pulsante.disabled = false; pannello.hidden = false; return;
