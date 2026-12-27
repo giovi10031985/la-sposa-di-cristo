@@ -87,6 +87,10 @@ Deno.serve(async (req: Request) => {
 
   if (testimony.approvata !== true) {
     if (!userId) return json(401, { error: "Accedi per visualizzare questo allegato." }, responseHeaders);
+    const { data: sessionActive, error: sessionError } = await userClient.rpc("is_current_session_active");
+    if (sessionError || sessionActive !== true) {
+      return json(401, { error: "Sessione terminata. Accedi nuovamente per visualizzare questo allegato." }, responseHeaders);
+    }
     let authorized = testimony.user_id === userId;
     if (!authorized && userClient) {
       const { data: moderator, error: moderatorError } = await userClient.rpc("is_testimony_moderator");
