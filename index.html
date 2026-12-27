@@ -1138,6 +1138,12 @@ async function aggiornaAreaModerazione() {
     const idRichiesta = ++richiestaModerazioneAttiva;
     const pannello = document.getElementById("moderazione-testimonianze");
     pannello.hidden = true;
+    // Non lasciare nell'interfaccia elenchi di moderazione caricati in precedenza.
+    document.getElementById("testimonianze-in-attesa").replaceChildren();
+    document.getElementById("commenti-in-attesa").replaceChildren();
+    document.getElementById("richieste-preghiera-in-attesa").replaceChildren();
+    document.getElementById("commenti-moderazione-message").textContent = "";
+    document.getElementById("richieste-preghiera-moderazione-message").textContent = "";
     let verifica;
     try {
         verifica = await supabaseClient.rpc("is_testimony_moderator");
@@ -1674,6 +1680,13 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         richiestaPreghiereModerazioneAttiva++;
         aggiornaInterfacciaAccount(null);
         document.getElementById("moderazione-testimonianze").hidden = true;
+        // Invalida e svuota anche gli elenchi riservati della sessione terminata.
+        document.getElementById("testimonianze-in-attesa").replaceChildren();
+        document.getElementById("commenti-in-attesa").replaceChildren();
+        document.getElementById("richieste-preghiera-in-attesa").replaceChildren();
+        document.getElementById("moderazione-message").textContent = "";
+        document.getElementById("commenti-moderazione-message").textContent = "";
+        document.getElementById("richieste-preghiera-moderazione-message").textContent = "";
         // Svuota subito i contenuti personali, prima di qualsiasi nuova richiesta di rete.
         document.getElementById("diario-elenco").replaceChildren();
         document.getElementById("intenzioni-elenco").replaceChildren();
