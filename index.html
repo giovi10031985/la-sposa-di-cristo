@@ -1169,7 +1169,7 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
     const password = document.getElementById("signup-password").value;
     const message = document.getElementById("auth-message");
 
-    const { error } = await supabaseClient.auth.signUp({
+    const { data, error } = await supabaseClient.auth.signUp({
         email: email,
         password: password,
         options: {
@@ -1177,9 +1177,22 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
         }
     });
 
-    message.textContent = error
-        ? error.message
-        : "Registrazione completata! Se richiesto, controlla la tua email per confermare l'account.";
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    if (data.session && data.user) {
+        message.textContent = "Registrazione completata! Benvenuta nella famiglia Sposa di Cristo. ❤️";
+        aggiornaInterfacciaAccount(data.user);
+        await caricaDiario();
+        await caricaCommunity();
+        await caricaIntenzioni();
+        await caricaTestimonianze();
+        await aggiornaAreaModerazione();
+    } else {
+        message.textContent = "Registrazione completata! Controlla la tua email e conferma l'indirizzo per attivare l'accesso.";
+    }
 });
 
 // ACCESSO
