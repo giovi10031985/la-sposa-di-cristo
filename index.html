@@ -1120,6 +1120,16 @@ async function caricaTestimonianze() {
     });
 }
 
+// Ricontrolla l’identità della sessione prima di ogni azione di moderazione.
+async function verificaSessioneModeratore() {
+    try {
+        const { data, error } = await supabaseClient.auth.getUser();
+        return !error && Boolean(data?.user?.id) && data.user.id === utenteSessioneAttivo;
+    } catch (errore) {
+        return false;
+    }
+}
+
 // RIFIUTO SICURO: elimina soltanto contenuti ancora in attesa, solo per moderatori.
 function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
     const rifiuta = document.createElement("button");
@@ -1132,6 +1142,10 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
         rifiuta.dataset.inCorso = "true";
         rifiuta.disabled = true;
         try {
+            if (!(await verificaSessioneModeratore())) {
+                messaggio.textContent = "La sessione è cambiata o non è più valida. Accedi nuovamente prima di moderare.";
+                return;
+            }
             const risultatoRifiuto = await supabaseClient.rpc(
                 "reject_pending_community_item",
                 { p_kind: tipo, p_item_id: id }
@@ -1237,6 +1251,12 @@ async function caricaTestimonianzeInAttesa() {
             approva.disabled = true;
             let risultatoApprovazione;
             try {
+                if (!(await verificaSessioneModeratore())) {
+                    messaggio.textContent = "La sessione è cambiata o non è più valida. Accedi nuovamente prima di moderare.";
+                    approva.dataset.inCorso = "false";
+                    approva.disabled = false;
+                    return;
+                }
                 risultatoApprovazione = await supabaseClient
                     .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
             } catch (errore) {
@@ -1304,6 +1324,12 @@ async function caricaCommentiInAttesa() {
             approva.disabled = true;
             let risultatoApprovazione;
             try {
+                if (!(await verificaSessioneModeratore())) {
+                    messaggio.textContent = "La sessione è cambiata o non è più valida. Accedi nuovamente prima di moderare.";
+                    approva.dataset.inCorso = "false";
+                    approva.disabled = false;
+                    return;
+                }
                 risultatoApprovazione = await supabaseClient
                     .rpc("approve_community_comment", { p_comment_id: commento.id });
             } catch (errore) {
@@ -1371,6 +1397,12 @@ async function caricaRichiestePreghieraInAttesa() {
             approva.disabled = true;
             let risultatoApprovazione;
             try {
+                if (!(await verificaSessioneModeratore())) {
+                    messaggio.textContent = "La sessione è cambiata o non è più valida. Accedi nuovamente prima di moderare.";
+                    approva.dataset.inCorso = "false";
+                    approva.disabled = false;
+                    return;
+                }
                 risultatoApprovazione = await supabaseClient
                     .rpc("approve_prayer_request", { p_request_id: richiesta.id });
             } catch (errore) {
