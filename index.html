@@ -479,6 +479,7 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
         message.textContent = "❤️ La tua riflessione è stata salvata nel tuo diario!";
         document.getElementById("diario-form").reset();
         await caricaDiario();
+        await caricaCommunity();
     }
 });
 </script>
