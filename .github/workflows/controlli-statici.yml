@@ -345,6 +345,37 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Funzionalità studio biblico comunitario mancante o modificata: " + description)
 
+          diary_requirements = {
+              "riletture caricate soltanto per gli ID delle riflessioni dell'account": r'\.from\("diario_riletture"\)\s*\.select\("id,riflessione_id,contenuto,created_at"\)\s*\.in\("riflessione_id",\s*soleRiflessioni\.map',
+              "sessione verificata di nuovo dopo il caricamento delle riletture": r'Una lettura secondaria può terminare dopo un cambio account[\s\S]*?sessioneDopoRiletture\s*=\s*await supabaseClient\.auth\.getUser\(\)[\s\S]*?sessioneDopoRiletture\.data\?\.user\?\.id\s*!==\s*user\.id',
+              "riletture inserite con verifica dell'account attivo": r'\.from\("diario_riletture"\)\s*\.insert\(\{\s*riflessione_id:\s*riflessione\.id,\s*user_id:\s*user\.id,\s*contenuto',
+              "riletture rese nel DOM come testo semplice": r'testoRilettura\.textContent\s*=\s*rilettura\.contenuto',
+              "eliminazione limitata alla singola rilettura e al proprietario": r'\.from\("diario_riletture"\)\s*\.delete\(\)\s*\.eq\("id",\s*rilettura\.id\)\s*\.eq\("riflessione_id",\s*riflessione\.id\)\s*\.eq\("user_id",\s*user\.id\)',
+              "esportazione delle riletture successive": r'\.from\("diario_riletture"\)[\s\S]*?\.eq\("user_id",\s*user\.id\)[\s\S]*?RILETTURE SUCCESSIVE DEL DIARIO',
+              "limite e contatore accessibile delle riletture": r'campoRilettura\.maxLength\s*=\s*3000[\s\S]*?campoRilettura\.setAttribute\("aria-describedby",\s*idContatoreRilettura\)[\s\S]*?contatoreRilettura\.setAttribute\("aria-live",\s*"polite"\)'
+          }
+          for description, pattern in diary_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Controllo Diario mancante o modificato: " + description)
+
+          migration_path = Path("supabase/migrations/20261227165931_create_private_diary_reviews.sql")
+          if not migration_path.is_file():
+              errors.append("Migrazione delle riletture private non trovata")
+          else:
+              migration_source = migration_path.read_text(encoding="utf-8")
+              migration_requirements = {
+                  "tabella riletture collegata alla voce originale": r'create table if not exists public\.diario_riletture[\s\S]*?references public\.diario_spirituale\(id\) on delete cascade',
+                  "protezione RLS attiva": r'alter table public\.diario_riletture enable row level security',
+                  "lettura limitata al proprietario": r'for select[\s\S]*?auth\.uid\(\)[\s\S]*?d\.user_id = \(select auth\.uid\(\)\)',
+                  "inserimento limitato al proprietario": r'for insert[\s\S]*?auth\.uid\(\)[\s\S]*?d\.user_id = \(select auth\.uid\(\)\)',
+                  "cancellazione limitata al proprietario": r'for delete[\s\S]*?auth\.uid\(\)[\s\S]*?d\.user_id = \(select auth\.uid\(\)\)',
+                  "accesso anonimo revocato": r'revoke all on table public\.diario_riletture from anon, public',
+                  "scrittura limitata agli utenti autenticati": r'grant select, insert, delete on table public\.diario_riletture to authenticated'
+              }
+              for description, pattern in migration_requirements.items():
+                  if not re.search(pattern, migration_source, re.IGNORECASE | re.DOTALL):
+                      errors.append("Protezione database delle riletture mancante o modificata: " + description)
+
           unsafe_dom_patterns = [
               (r'\.innerHTML\s*=', "assegnazione innerHTML"),
               (r'\.outerHTML\s*=', "assegnazione outerHTML"),
