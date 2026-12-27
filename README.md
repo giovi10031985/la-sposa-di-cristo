@@ -23,7 +23,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 ## Verifiche e limiti noti
 
-- La compilazione e la distribuzione GitHub Pages dell'ultima modifica al timer di adorazione sono riuscite.
+- Le ultime modifiche alla sezione Bibbia includono un limite di attesa di 15 secondi per le richieste, controlli sui dati ricevuti e indicatori di caricamento accessibili. La distribuzione GitHub Pages delle modifiche al codice è stata completata con successo.
 - La presenza delle funzioni nel codice non sostituisce le prove reali: non è ancora stato completato un collaudo end-to-end da browser e telefono.
 - Il caricamento dei testi biblici dipende dal servizio esterno Parola Viva; la disponibilità dell'API deve essere verificata durante il collaudo.
 - Le funzioni audio non devono essere considerate operative finché configurazione, interfaccia e test descritti sotto non sono completati.
