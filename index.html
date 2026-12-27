@@ -3656,7 +3656,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         finally{submit.disabled=false;}
     });
     document.addEventListener("click",(evento)=>{const origin=evento.target instanceof Element?evento.target:evento.target?.parentElement;if(origin?.closest('a[href="#studio-biblico"]'))void caricaStanze();});
-    supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="SIGNED_IN")void caricaStanze();if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));message.textContent="La sessione è terminata."; }});
+    supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="INITIAL_SESSION"||evento==="SIGNED_IN")window.setTimeout(()=>void caricaStanze(),0);if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));message.textContent="La sessione è terminata."; }});
     if(location.hash==="#studio-biblico")void caricaStanze();
 })();
 </script>
