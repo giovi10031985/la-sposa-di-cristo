@@ -561,6 +561,41 @@ async function caricaDiario() {
             scheda.appendChild(ritira);
         }
 
+        const eliminaRiflessione = document.createElement("button");
+        eliminaRiflessione.type = "button";
+        eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
+        eliminaRiflessione.setAttribute("aria-label", "Elimina definitivamente questo contenuto dal diario");
+        eliminaRiflessione.style.cssText = "margin:12px 0 0 8px;padding:10px 16px;border:1px solid #d8c8df;border-radius:20px;background:#fff;color:#5a315f;cursor:pointer;";
+        eliminaRiflessione.addEventListener("click", async () => {
+            const conferma = window.confirm(
+                riflessione.pubblicato
+                    ? "Vuoi eliminare definitivamente questo contenuto? Verrà rimosso anche dalla Community."
+                    : "Vuoi eliminare definitivamente questo contenuto dal tuo diario?"
+            );
+            if (!conferma) return;
+
+            eliminaRiflessione.disabled = true;
+            eliminaRiflessione.textContent = "Eliminazione...";
+            const { error: deleteError } = await supabaseClient
+                .from("diario_spirituale")
+                .delete()
+                .eq("id", riflessione.id)
+                .eq("user_id", user.id);
+
+            if (deleteError) {
+                eliminaRiflessione.disabled = false;
+                eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
+                message.textContent = "Non è stato possibile eliminare il contenuto. Riprova.";
+                return;
+            }
+
+            message.textContent = "Il contenuto è stato eliminato dal tuo diario.";
+            await caricaDiario();
+            await caricaCommunity();
+            await caricaTestimonianze();
+        });
+        scheda.appendChild(eliminaRiflessione);
+
         elenco.appendChild(scheda);
     });
 }
