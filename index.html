@@ -3631,7 +3631,9 @@ collegaInvioProtetto("password-update-form", async (e) => {
     }
     const { error } = await supabaseClient.auth.updateUser({ password });
     if (error) {
-        message.textContent = "Non è stato possibile aggiornare la password. Riprova.";
+        message.textContent = error.code === "weak_password"
+            ? "La password scelta non è abbastanza sicura o risulta compromessa. Scegline una diversa e più robusta."
+            : "Non è stato possibile aggiornare la password. Riprova.";
         return;
     }
     document.getElementById("nuova-password").value = "";
