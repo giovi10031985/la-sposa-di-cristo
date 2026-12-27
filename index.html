@@ -81,6 +81,10 @@ footer {
     text-decoration: none;
     margin-top: 10px;
 }
+
+button[hidden] { display: none; }
+
+#logout-button { margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 20px; background: #6b477e; color: white; cursor: pointer; }
 </style>
 </head>
 
@@ -123,7 +127,9 @@ footer {
         <button type="submit">Accedi</button>
     </form>
 
-    <p id="auth-message"></p>
+    <p id="auth-message" role="status" aria-live="polite"></p>
+    <p id="account-status" role="status"></p>
+    <button id="logout-button" type="button" hidden>Esci dal tuo account</button>
 </section>
     <section id="diario">
     <h2>📖 Il mio cammino con Dio</h2>
@@ -279,7 +285,21 @@ async function caricaDiario() {
     });
 }
 
-    // REGISTRAZIONE
+    function aggiornaInterfacciaAccount(user) {
+    const registrazione = document.getElementById("signup-form");
+    const accesso = document.getElementById("login-form");
+    const stato = document.getElementById("account-status");
+    const uscita = document.getElementById("logout-button");
+
+    registrazione.hidden = Boolean(user);
+    accesso.hidden = Boolean(user);
+    uscita.hidden = !user;
+    stato.textContent = user
+        ? "Sei entrata con: " + user.email
+        : "Non hai ancora effettuato l’accesso.";
+}
+
+// REGISTRAZIONE
 document.getElementById("signup-form").addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -317,6 +337,8 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         message.textContent = error.message;
     } else {
         message.textContent = "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        aggiornaInterfacciaAccount(user);
         await caricaDiario();
     }
 });
@@ -328,9 +350,26 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         document.getElementById("diario-message").textContent =
             "Non riesco a verificare l'accesso: " + error.message;
     } else if (session) {
+        aggiornaInterfacciaAccount(session.user);
         await caricaDiario();
+    } else {
+        aggiornaInterfacciaAccount(null);
     }
 })();
+
+document.getElementById("logout-button").addEventListener("click", async () => {
+    const message = document.getElementById("auth-message");
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        message.textContent = "Non riesco a terminare la sessione: " + error.message;
+        return;
+    }
+
+    aggiornaInterfacciaAccount(null);
+    await caricaDiario();
+    message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
+});
 
     // SALVA NEL DIARIO SPIRITUALE
 document.getElementById("diario-form").addEventListener("submit", async (e) => {
