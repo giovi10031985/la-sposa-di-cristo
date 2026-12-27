@@ -355,12 +355,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
     <div class="nav-group-label">IL MIO CAMMINO</div>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
-    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
     <div class="nav-group-label">INSIEME NELLA FEDE</div>
     <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🚪</span><span class="nav-label">Stanze</span></a>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
-    <a href="#adorazione"><span class="nav-emoji" aria-hidden="true">🕊️</span><span class="nav-label">Adorazione guidata</span></a>
+    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera</span></a>
     <div class="nav-group-label nav-group-secondary">RISERVATEZZA</div>
     <a href="#privacy"><span class="nav-emoji" aria-hidden="true">🔒</span><span class="nav-label">Privacy</span></a>
 </nav>
@@ -526,7 +525,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         «Dove sono due o tre riuniti nel mio nome, io sono in mezzo a loro».
         <strong>Matteo 18,20</strong>
     </blockquote>
-    <p>Un solo spazio per gli incontri creati dalla comunità. Scegli tra adorazione, preghiera e studio biblico, oppure entra in una stanza già aperta. L'adorazione guidata personale resta nella sua sezione dedicata.</p>
+    <p>Un solo spazio per gli incontri creati dalla comunità. Scegli tra adorazione, preghiera e studio biblico, oppure entra in una stanza già aperta. Il momento personale guidato, con silenzio, meditazione e preghiera, si trova qui nella sezione Preghiera.</p>
     <p><strong>Come funzionano gli incontri:</strong> in ogni stanza puoi ascoltare e partecipare anche in silenzio. L'audio è facoltativo e il microfono resta spento quando entri: lo attivi solo se vuoi parlare o cantare. Lo studio biblico mostra anche il riferimento alle Scritture.</p>
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
         <h3>➕ Crea una stanza</h3>
@@ -757,10 +756,10 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 </section>
 
 <section id="preghiere">
-    <h2>🙏 La preghiera</h2>
+    <h2>🙏 Preghiera e adorazione</h2>
     <blockquote class="versetto-guida-bibbia">
-        «Pregate incessantemente».
-        <strong>1 Tessalonicesi 5,17</strong>
+        «Avvicinatevi a Dio, ed egli si avvicinerà a voi».
+        <strong>Giacomo 4,8</strong>
     </blockquote>
     <p>
         La preghiera è un incontro con Dio: puoi lodarlo, ringraziarlo,
@@ -776,7 +775,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
                 <span aria-hidden="true">🙌</span>
                 <h4>Lode e adorazione</h4>
                 <p>Riconosci la grandezza di Dio. Puoi iniziare dicendo: «Signore, Tu sei buono e la tua misericordia dura per sempre».</p>
-                <a href="#adorazione">Vai all'Adorazione</a>
+                <a href="#preghiere">Vai al momento guidato</a>
             </article>
             <article class="home-passo">
                 <span aria-hidden="true">🤍</span>
@@ -805,6 +804,54 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p><em>Padre nostro, che sei nei cieli, sia santificato il tuo nome, venga il tuo regno, sia fatta la tua volontà, come in cielo così in terra. Dacci oggi il nostro pane quotidiano, rimetti a noi i nostri debiti come anche noi li rimettiamo ai nostri debitori, e non abbandonarci alla tentazione, ma liberaci dal male. Amen.</em></p>
         <p>Puoi soffermarti su una frase e portarla nella preghiera della giornata.</p>
     </article>
+
+    <hr>
+    <h3>🕊️ Un momento personale guidato</h3>
+
+<p>
+        Fermati alla presenza del Signore. Non servono parole perfette:
+        puoi offrirgli il tuo tempo, il tuo silenzio e il tuo cuore.
+    </p>
+
+    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
+        <h3>🤍 Silenzio e meditazione</h3>
+        <p>Ritagliati qualche minuto. Respira con calma, metti da parte le distrazioni e rileggi lentamente:</p>
+        <blockquote style="margin:15px 0;padding-left:15px;border-left:3px solid #9b65b5;">
+            «Fermatevi! Sappiate che io sono Dio.»
+            <br><strong>Salmo 46:11</strong>
+        </blockquote>
+        <p>Puoi restare in silenzio, ascoltare la Parola e presentare al Signore ciò che porti dentro.</p>
+        <div style="text-align:center;background:#f1e8f7;border-radius:12px;padding:16px;">
+            <p style="margin:0 0 8px;">Un momento di quiete</p>
+            <strong id="adorazione-timer" role="timer" aria-label="Tempo rimanente per il momento di quiete" style="font-size:2rem;font-variant-numeric:tabular-nums;" aria-live="off">05:00</strong>
+            <div style="margin-top:12px;">
+                <button id="timer-start" type="button">Inizia</button>
+                <button id="timer-pause" type="button" disabled>Pausa</button>
+                <button id="timer-reset" type="button">Ricomincia</button>
+            </div>
+            <p id="timer-message" role="status" aria-live="polite">Cinque minuti da dedicare al Signore.</p>
+            <div style="margin-top:14px;padding:14px;background:#fff;border-radius:10px;">
+                <h4 style="margin-top:0;">Un piccolo cammino in cinque minuti</h4>
+                <p id="adorazione-guida" role="status" aria-live="polite">🕊️ <strong>Fermati.</strong> Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.</p>
+                <ul>
+                    <li><strong>Primo minuto – Fermati:</strong> lascia per un momento le preoccupazioni e mettiti davanti al Signore.</li>
+                    <li><strong>Secondo minuto – Affida:</strong> consegna a Dio ciò che ti pesa, senza paura e senza nascondere nulla.</li>
+                    <li><strong>Terzo minuto – Ascolta:</strong> rileggi lentamente il versetto e lascia spazio alla Parola.</li>
+                    <li><strong>Quarto minuto – Ringrazia:</strong> ricorda anche una piccola grazia ricevuta e rendi grazie.</li>
+                    <li><strong>Quinto minuto – Rimani:</strong> resta in silenzio e concludi con un semplice «Sia fatta la tua volontà».</li>
+                </ul>
+                <p style="margin-bottom:0;font-size:0.92rem;">Non è una formula da seguire perfettamente: se hai bisogno di più tempo in un passaggio, prenditelo liberamente.</p>
+            </div>
+        </div>
+    </article>
+
+    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
+        <h3>🙏 Preghiera</h3>
+        <p>Puoi iniziare con parole semplici:</p>
+        <p><em>Signore Gesù, eccomi davanti a Te. Tu conosci ciò che vivo, le mie gioie e le mie fatiche. Insegnami ad ascoltare la tua Parola, a riconoscere la tua presenza e ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
+        <p>Se desideri custodire una richiesta personale, puoi scriverla nella sezione <a href="#preghiere">Le mie intenzioni di preghiera</a>.</p>
+    </article>
+
 
     <hr>
     <h2>🙏 Le mie intenzioni di preghiera</h2>
@@ -852,57 +899,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 </section>
 
 
-<section id="adorazione">
-    <h2>🕊️ Adorazione personale guidata</h2>
-    <blockquote class="versetto-guida-bibbia">
-        «Avvicinatevi a Dio, ed egli si avvicinerà a voi».
-        <strong>Giacomo 4,8</strong>
-    </blockquote>
-    <p>
-        Fermati alla presenza del Signore. Non servono parole perfette:
-        puoi offrirgli il tuo tempo, il tuo silenzio e il tuo cuore.
-    </p>
 
-    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🤍 Silenzio e meditazione</h3>
-        <p>Ritagliati qualche minuto. Respira con calma, metti da parte le distrazioni e rileggi lentamente:</p>
-        <blockquote style="margin:15px 0;padding-left:15px;border-left:3px solid #9b65b5;">
-            «Fermatevi! Sappiate che io sono Dio.»
-            <br><strong>Salmo 46:11</strong>
-        </blockquote>
-        <p>Puoi restare in silenzio, ascoltare la Parola e presentare al Signore ciò che porti dentro.</p>
-        <div style="text-align:center;background:#f1e8f7;border-radius:12px;padding:16px;">
-            <p style="margin:0 0 8px;">Un momento di quiete</p>
-            <strong id="adorazione-timer" role="timer" aria-label="Tempo rimanente per il momento di quiete" style="font-size:2rem;font-variant-numeric:tabular-nums;" aria-live="off">05:00</strong>
-            <div style="margin-top:12px;">
-                <button id="timer-start" type="button">Inizia</button>
-                <button id="timer-pause" type="button" disabled>Pausa</button>
-                <button id="timer-reset" type="button">Ricomincia</button>
-            </div>
-            <p id="timer-message" role="status" aria-live="polite">Cinque minuti da dedicare al Signore.</p>
-            <div style="margin-top:14px;padding:14px;background:#fff;border-radius:10px;">
-                <h4 style="margin-top:0;">Un piccolo cammino in cinque minuti</h4>
-                <p id="adorazione-guida" role="status" aria-live="polite">🕊️ <strong>Fermati.</strong> Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.</p>
-                <ul>
-                    <li><strong>Primo minuto – Fermati:</strong> lascia per un momento le preoccupazioni e mettiti davanti al Signore.</li>
-                    <li><strong>Secondo minuto – Affida:</strong> consegna a Dio ciò che ti pesa, senza paura e senza nascondere nulla.</li>
-                    <li><strong>Terzo minuto – Ascolta:</strong> rileggi lentamente il versetto e lascia spazio alla Parola.</li>
-                    <li><strong>Quarto minuto – Ringrazia:</strong> ricorda anche una piccola grazia ricevuta e rendi grazie.</li>
-                    <li><strong>Quinto minuto – Rimani:</strong> resta in silenzio e concludi con un semplice «Sia fatta la tua volontà».</li>
-                </ul>
-                <p style="margin-bottom:0;font-size:0.92rem;">Non è una formula da seguire perfettamente: se hai bisogno di più tempo in un passaggio, prenditelo liberamente.</p>
-            </div>
-        </div>
-    </article>
-
-    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🙏 Preghiera</h3>
-        <p>Puoi iniziare con parole semplici:</p>
-        <p><em>Signore Gesù, eccomi davanti a Te. Tu conosci ciò che vivo, le mie gioie e le mie fatiche. Insegnami ad ascoltare la tua Parola, a riconoscere la tua presenza e ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
-        <p>Se desideri custodire una richiesta personale, puoi scriverla nella sezione <a href="#preghiere">Le mie intenzioni di preghiera</a>.</p>
-    </article>
-
-</section>
 
 <section id="privacy">
     <h2>🔐 La tua privacy e i tuoi contenuti</h2>
@@ -3518,15 +3515,15 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     });
 
     window.addEventListener("hashchange", () => {
-        if (window.location.hash !== "#adorazione") {
-            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni all'Adorazione.");
+        if (window.location.hash !== "#preghiere") {
+            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni alla Preghiera.");
         }
     });
 
     document.addEventListener("click", (evento) => {
         const origine = evento.target instanceof Element ? evento.target : evento.target.parentElement;
         const link = origine && origine.closest('a[href^="#"]');
-        if (link && link.getAttribute("href") !== "#adorazione") {
+        if (link && link.getAttribute("href") !== "#preghiere") {
             mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni all'Adorazione.");
         }
     });
