@@ -2018,11 +2018,7 @@ async function caricaMieiCommenti() {
 
     let risultato;
     try {
-        risultato = await supabaseClient
-            .from("community_comments")
-            .select("id, parent_reflection_id, content, created_at, approved")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
+        risultato = await supabaseClient.rpc("list_my_community_comments");
     } catch (errore) {
         if (idRichiesta === richiestaMieiCommentiAttiva && utenteSessioneAttivo === user.id) {
             elenco.textContent = "Connessione non disponibile: non riesco a caricare i tuoi commenti.";
@@ -2069,8 +2065,7 @@ async function caricaMieiCommenti() {
                 const { error: erroreEliminazione } = await supabaseClient
                     .from("community_comments")
                     .delete()
-                    .eq("id", commento.id)
-                    .eq("user_id", user.id);
+                    .eq("id", commento.id);
                 if (erroreEliminazione) {
                     elimina.disabled = false;
                     elimina.dataset.inCorso = "false";
@@ -2433,10 +2428,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
         // Includiamo anche i commenti scritti dall'utente, senza esportare
         // contenuti appartenenti ad altri account.
         const { data: commentiPersonali, error: erroreCommenti } = await supabaseClient
-            .from("community_comments")
-            .select("content, created_at, approved")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: true });
+            .rpc("list_my_community_comments");
 
         if (erroreCommenti) {
             messaggio.textContent = "Non è stato possibile preparare la copia completa. Riprova.";
