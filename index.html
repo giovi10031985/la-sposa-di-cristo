@@ -1074,23 +1074,46 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
 }
 
 // AREA DI REVISIONE: VISIBILE SOLO AGLI ACCOUNT AUTORIZZATI DAL DATABASE
+let richiestaModerazioneAttiva = 0;
 async function aggiornaAreaModerazione() {
+    const idRichiesta = ++richiestaModerazioneAttiva;
     const pannello = document.getElementById("moderazione-testimonianze");
     pannello.hidden = true;
-    const { data: autorizzato, error } = await supabaseClient.rpc("is_testimony_moderator");
+    let verifica;
+    try {
+        verifica = await supabaseClient.rpc("is_testimony_moderator");
+    } catch (errore) {
+        if (idRichiesta === richiestaModerazioneAttiva) {
+            document.getElementById("moderazione-message").textContent = "Non è stato possibile verificare i permessi di moderazione. Riprova.";
+        }
+        return;
+    }
+    if (idRichiesta !== richiestaModerazioneAttiva) return;
+    const { data: autorizzato, error } = verifica;
     if (error || autorizzato !== true) return;
     pannello.hidden = false;
-    await caricaTestimonianzeInAttesa();
-    await caricaCommentiInAttesa();
-    await caricaRichiestePreghieraInAttesa();
+    await Promise.allSettled([
+        caricaTestimonianzeInAttesa(),
+        caricaCommentiInAttesa(),
+        caricaRichiestePreghieraInAttesa()
+    ]);
 }
 
+let richiestaTestimonianzeModerazioneAttiva = 0;
 async function caricaTestimonianzeInAttesa() {
+    const idRichiesta = ++richiestaTestimonianzeModerazioneAttiva;
     const elenco = document.getElementById("testimonianze-in-attesa");
     const messaggio = document.getElementById("moderazione-message");
     elenco.replaceChildren();
-    const { data: inAttesa, error } = await supabaseClient.rpc("list_pending_testimonies");
-
+    let risultato;
+    try {
+        risultato = await supabaseClient.rpc("list_pending_testimonies");
+    } catch (errore) {
+        if (idRichiesta === richiestaTestimonianzeModerazioneAttiva) messaggio.textContent = "Non riesco a caricare le testimonianze in attesa.";
+        return;
+    }
+    if (idRichiesta !== richiestaTestimonianzeModerazioneAttiva) return;
+    const { data: inAttesa, error } = risultato;
     if (error) {
         messaggio.textContent = "Non riesco a caricare le testimonianze in attesa.";
         return;
@@ -1140,12 +1163,21 @@ async function caricaTestimonianzeInAttesa() {
     });
 }
 
+let richiestaCommentiModerazioneAttiva = 0;
 async function caricaCommentiInAttesa() {
+    const idRichiesta = ++richiestaCommentiModerazioneAttiva;
     const elenco = document.getElementById("commenti-in-attesa");
     const messaggio = document.getElementById("commenti-moderazione-message");
     elenco.replaceChildren();
-    const { data: commenti, error } = await supabaseClient.rpc("list_pending_community_comments");
-
+    let risultato;
+    try {
+        risultato = await supabaseClient.rpc("list_pending_community_comments");
+    } catch (errore) {
+        if (idRichiesta === richiestaCommentiModerazioneAttiva) messaggio.textContent = "Non riesco a caricare i commenti in attesa.";
+        return;
+    }
+    if (idRichiesta !== richiestaCommentiModerazioneAttiva) return;
+    const { data: commenti, error } = risultato;
     if (error) {
         messaggio.textContent = "Non riesco a caricare i commenti in attesa.";
         return;
@@ -1194,12 +1226,21 @@ async function caricaCommentiInAttesa() {
     });
 }
 
+let richiestaPreghiereModerazioneAttiva = 0;
 async function caricaRichiestePreghieraInAttesa() {
+    const idRichiesta = ++richiestaPreghiereModerazioneAttiva;
     const elenco = document.getElementById("richieste-preghiera-in-attesa");
     const messaggio = document.getElementById("richieste-preghiera-moderazione-message");
     elenco.replaceChildren();
-    const { data: richieste, error } = await supabaseClient.rpc("list_pending_prayer_requests");
-
+    let risultato;
+    try {
+        risultato = await supabaseClient.rpc("list_pending_prayer_requests");
+    } catch (errore) {
+        if (idRichiesta === richiestaPreghiereModerazioneAttiva) messaggio.textContent = "Non riesco a caricare le richieste di preghiera in attesa.";
+        return;
+    }
+    if (idRichiesta !== richiestaPreghiereModerazioneAttiva) return;
+    const { data: richieste, error } = risultato;
     if (error) {
         messaggio.textContent = "Non riesco a caricare le richieste di preghiera in attesa.";
         return;
