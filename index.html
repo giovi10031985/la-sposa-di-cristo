@@ -300,27 +300,27 @@ button[hidden] { display: none; }
 
         <label for="titolo">Titolo della riflessione</label>
         <input id="titolo" type="text"
-            placeholder="Titolo della riflessione" maxlength="120" required>
+            placeholder="Titolo della riflessione" maxlength="120" aria-describedby="titolo-contatore" required>
         <small id="titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="versetto">Versetto biblico</label>
         <input id="versetto" type="text"
-            placeholder="Versetto biblico" maxlength="300">
+            placeholder="Versetto biblico" maxlength="300" aria-describedby="versetto-contatore">
         <small id="versetto-contatore" class="contatore-caratteri">0/300 caratteri</small>
 
         <label for="riferimento">Riferimento biblico</label>
         <input id="riferimento" type="text"
-            placeholder="Riferimento biblico" maxlength="120">
+            placeholder="Riferimento biblico" maxlength="120" aria-describedby="riferimento-contatore">
         <small id="riferimento-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="meditazione">La mia meditazione</label>
-        <textarea id="meditazione" maxlength="5000"
+        <textarea id="meditazione" maxlength="5000" aria-describedby="meditazione-contatore"
             placeholder="Scrivi qui la tua meditazione..."
             rows="5"></textarea>
         <small id="meditazione-contatore" class="contatore-caratteri">0/5000 caratteri</small>
 
         <label for="preghiera">La mia preghiera</label>
-        <textarea id="preghiera" maxlength="3000"
+        <textarea id="preghiera" maxlength="3000" aria-describedby="preghiera-contatore"
             placeholder="Scrivi qui la tua preghiera..."
             rows="5"></textarea>
         <small id="preghiera-contatore" class="contatore-caratteri">0/3000 caratteri</small>
@@ -389,7 +389,7 @@ button[hidden] { display: none; }
         <input id="testimonianza-titolo" type="text" maxlength="120"
             placeholder="Dio non mi ha lasciata sola" required>
         <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
-        <textarea id="testimonianza-contenuto" rows="6" maxlength="5000"
+        <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
         <button type="submit">🤍 Invia la testimonianza per la revisione</button>
@@ -427,7 +427,7 @@ button[hidden] { display: none; }
         <label for="intenzione-contenuto"><strong>Che cosa desideri affidare al Signore?</strong></label>
         <textarea id="intenzione-contenuto" rows="4"
             placeholder="Scrivi qui la tua intenzione di preghiera..."
-            maxlength="3000" required></textarea>
+            maxlength="3000" aria-describedby="intenzione-contatore" required></textarea>
         <small id="intenzione-contatore" aria-live="off">0/3000 caratteri</small>
         <button type="submit">🙏 Salva la mia intenzione</button>
     </form>
@@ -442,7 +442,7 @@ button[hidden] { display: none; }
     <p><strong>Per proteggere te e gli altri, non inserire nomi completi, indirizzi, numeri di telefono, diagnosi o dettagli che permettano di identificare qualcuno.</strong></p>
     <form id="richiesta-preghiera-form" method="post">
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
-        <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
+        <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" aria-describedby="richiesta-preghiera-contatore" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
         <small id="richiesta-preghiera-contatore" aria-live="off">0/1500 caratteri</small>
         <button type="submit">🙏 Invia la richiesta per la revisione</button>
     </form>
