@@ -203,6 +203,14 @@ jobs:
                   errors.append("Il service worker deve eliminare le vecchie cache della shell")
               if 'url.origin !== self.location.origin' not in service_worker:
                   errors.append("Il service worker deve escludere richieste verso origini esterne")
+              if 'response.type === "basic"' not in service_worker or '!response.redirected' not in service_worker:
+                  errors.append("La cache deve accettare soltanto risposte HTML dirette della stessa origine")
+              if 'contentType.toLowerCase().includes("text/html")' not in service_worker:
+                  errors.append("La cache deve limitarsi a risposte HTML")
+              if not re.search(r'no-store\|private', service_worker):
+                  errors.append("La cache deve rispettare le direttive no-store e private")
+              if 'await caches.open(CACHE_VERSION)' not in service_worker:
+                  errors.append("La scrittura della cache deve essere attesa prima di terminare la richiesta")
               if 'request.mode === "navigate"' not in service_worker:
                   errors.append("La cache offline deve limitarsi alla navigazione della shell")
               if "supabase" in service_worker.lower() or "authorization" in service_worker.lower():
