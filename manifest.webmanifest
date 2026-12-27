@@ -1,0 +1,21 @@
+{
+  "id": "/la-sposa-di-cristo/",
+  "name": "La Sposa di Cristo",
+  "short_name": "La Sposa",
+  "description": "Uno spazio cristiano per la Parola di Dio, la preghiera e la condivisione.",
+  "lang": "it",
+  "start_url": "/la-sposa-di-cristo/",
+  "scope": "/la-sposa-di-cristo/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f3fc",
+  "theme_color": "#5b287d",
+  "icons": [
+    {
+      "src": "/la-sposa-di-cristo/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
