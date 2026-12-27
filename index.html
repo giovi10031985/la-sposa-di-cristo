@@ -621,9 +621,18 @@ button[hidden] { display: none; }
             const campoVersetto = document.getElementById("versetto");
             const campoRiferimento = document.getElementById("riferimento");
             const campoTitolo = document.getElementById("titolo");
-            if (campoVersetto) campoVersetto.value = testo;
-            if (campoRiferimento) campoRiferimento.value = riferimento;
-            if (campoTitolo && !campoTitolo.value.trim()) campoTitolo.value = "Riflessione su " + riferimento;
+            if (campoVersetto) {
+                campoVersetto.value = testo;
+                campoVersetto.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            if (campoRiferimento) {
+                campoRiferimento.value = riferimento;
+                campoRiferimento.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            if (campoTitolo && !campoTitolo.value.trim()) {
+                campoTitolo.value = "Riflessione su " + riferimento;
+                campoTitolo.dispatchEvent(new Event("input", { bubbles: true }));
+            }
             const diario = document.getElementById("diario");
             if (diario) diario.scrollIntoView({ behavior: "smooth", block: "start" });
             const campoMeditazione = document.getElementById("meditazione");
@@ -723,9 +732,18 @@ button[hidden] { display: none; }
                         const campoVersetto = document.getElementById("versetto");
                         const campoRiferimento = document.getElementById("riferimento");
                         const campoTitolo = document.getElementById("titolo");
-                        if (campoVersetto) campoVersetto.value = risultato.testo || "";
-                        if (campoRiferimento) campoRiferimento.value = risultato.riferimento || "";
-                        if (campoTitolo && !campoTitolo.value.trim()) campoTitolo.value = "Riflessione su " + (risultato.riferimento || "un versetto");
+                        if (campoVersetto) {
+                            campoVersetto.value = risultato.testo || "";
+                            campoVersetto.dispatchEvent(new Event("input", { bubbles: true }));
+                        }
+                        if (campoRiferimento) {
+                            campoRiferimento.value = risultato.riferimento || "";
+                            campoRiferimento.dispatchEvent(new Event("input", { bubbles: true }));
+                        }
+                        if (campoTitolo && !campoTitolo.value.trim()) {
+                            campoTitolo.value = "Riflessione su " + (risultato.riferimento || "un versetto");
+                            campoTitolo.dispatchEvent(new Event("input", { bubbles: true }));
+                        }
                         document.getElementById("diario").scrollIntoView({ behavior: "smooth", block: "start" });
                         document.getElementById("meditazione")?.focus({ preventScroll: true });
                     });
