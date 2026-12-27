@@ -3888,6 +3888,18 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             scheda.dataset.tipoStanza=tipo;
             const etichetta=tipo==="adorazione"?"🕊️ Adorazione e lode":tipo==="preghiera"?"🙏 Preghiera insieme":"📖 Studio biblico";
             const categoria=document.createElement("p");categoria.textContent=etichetta;categoria.style.cssText="font-weight:700;color:#76518b;margin:0 0 6px;";
+            const versettiTipoStanza={
+                adorazione:{testo:"Servite il Signore con letizia.",riferimento:"Salmo 100,2"},
+                preghiera:{testo:"Chiedete e vi sarà dato; cercate e troverete; bussate e vi sarà aperto.",riferimento:"Matteo 7,7"},
+                studio_biblico:{testo:"Se rimanete fedeli alla mia parola, sarete davvero miei discepoli; conoscerete la verità e la verità vi farà liberi.",riferimento:"Giovanni 8,31-32"}
+            };
+            const guida=versettiTipoStanza[tipo]||versettiTipoStanza.studio_biblico;
+            const versettoStanza=document.createElement("blockquote");
+            versettoStanza.className="versetto-guida-bibbia";
+            versettoStanza.style.cssText="margin:8px 0 14px;padding:10px 12px;font-size:1rem;";
+            const testoVersetto=document.createElement("span");testoVersetto.textContent="«"+guida.testo+"»";
+            const fonteVersetto=document.createElement("strong");fonteVersetto.textContent=guida.riferimento;
+            versettoStanza.append(testoVersetto,fonteVersetto);
             const h=document.createElement("h4");h.textContent=stanza.title;
             const rif=document.createElement("p");rif.textContent="📖 "+stanza.bible_reference;
             rif.hidden=tipo!=="studio_biblico";
@@ -3896,7 +3908,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
             const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
             const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent=tipo==="adorazione"?"Entra nell'adorazione":tipo==="preghiera"?"Entra nella preghiera":"Entra nello studio biblico";
-            scheda.append(categoria,h,rif,desc,partecipazione);
+            scheda.append(categoria,versettoStanza,h,rif,desc,partecipazione);
             if(tipo==="studio_biblico"&&stanza.study_notes){
                 const noteBox=document.createElement("section");noteBox.style.cssText="background:#f7f2fa;border-radius:10px;padding:12px;margin:12px 0;";
                 const noteTitle=document.createElement("h5");noteTitle.textContent="Approfondimento di chi guida";
