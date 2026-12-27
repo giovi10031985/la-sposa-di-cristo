@@ -1291,17 +1291,17 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
 
     const aggiornaGuida = () => {
         if (rimanenti > 240) {
-            guida.innerHTML = "🕊️ <strong>Fermati.</strong> Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.";
+            guida.textContent = "🕊️ Fermati. Fai silenzio, respira con calma e ricorda che sei alla presenza di Dio.";
         } else if (rimanenti > 180) {
-            guida.innerHTML = "🤍 <strong>Affida.</strong> Consegna al Signore ciò che ti pesa, con sincerità e fiducia.";
+            guida.textContent = "🤍 Affida. Consegna al Signore ciò che ti pesa, con sincerità e fiducia.";
         } else if (rimanenti > 120) {
-            guida.innerHTML = "📖 <strong>Ascolta.</strong> Rileggi lentamente il versetto e lascia spazio alla Parola.";
+            guida.textContent = "📖 Ascolta. Rileggi lentamente il versetto e lascia spazio alla Parola.";
         } else if (rimanenti > 60) {
-            guida.innerHTML = "🙏 <strong>Ringrazia.</strong> Ricorda una piccola grazia ricevuta e rendi grazie a Dio.";
+            guida.textContent = "🙏 Ringrazia. Ricorda una piccola grazia ricevuta e rendi grazie a Dio.";
         } else if (rimanenti > 0) {
-            guida.innerHTML = "🕯️ <strong>Rimani.</strong> Resta in silenzio e concludi con: «Sia fatta la tua volontà».";
+            guida.textContent = "🕯️ Rimani. Resta in silenzio e concludi con: «Sia fatta la tua volontà».";
         } else {
-            guida.innerHTML = "❤️ <strong>Porta con te questo momento.</strong> Che la pace del Signore accompagni la tua giornata.";
+            guida.textContent = "❤️ Porta con te questo momento. Che la pace del Signore accompagni la tua giornata.";
         }
     };
 
