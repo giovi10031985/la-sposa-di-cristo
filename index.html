@@ -765,6 +765,10 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             La riflessione resta privata se non selezioni questa casella.
             Se la condividi, sarà visibile a chi visita la Community.
         </p>
+        <label id="pubblicato-conferma-label" hidden style="display:none;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#fff8e9;border-radius:10px;">
+            <input id="pubblicato-conferma" type="checkbox">
+            <span>Prima di pubblicare, confermo di aver riletto il testo e di non aver inserito nomi, recapiti, informazioni sanitarie o dettagli che possano identificare me o altre persone. Ho il diritto e il consenso necessari per condividere eventuali informazioni riferite ad altri.</span>
+        </label>
 
         <button type="submit">💾 Salva nel mio diario</button>
     </form>
@@ -887,7 +891,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <div id="moderazione-testimonianze" hidden style="background:#f4eef8;border:1px solid #d9c5e5;border-radius:12px;padding:18px;margin-top:22px;">
         <h3>🛡️ Area riservata di revisione</h3>
         <p>Qui puoi leggere i contenuti in attesa, approvarli oppure rifiutarli ed eliminarli. Il rifiuto è definitivo e richiede conferma.</p>
-        <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga indirizzi, recapiti, dati sensibili o informazioni private di altre persone e che sia adatto alla condivisione pubblica.</p>
+        <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga nomi completi, recapiti, indirizzi, dati sanitari, dettagli su minori, luoghi facilmente riconoscibili o informazioni private di terze persone. Verifica anche che eventuali foto e video non rivelino targhe, documenti, schermate, geolocalizzazione o persone senza consenso. Se hai dubbi, non approvare: rifiuta il contenuto e chiedi una nuova versione priva di dati identificativi.</p>
         <p id="moderazione-message" role="status" aria-live="polite"></p>
         <div id="testimonianze-in-attesa"></div>
         <hr>
@@ -1010,7 +1014,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <small id="richiesta-preghiera-contatore" aria-live="off">0/1500 caratteri</small>
         <label for="richiesta-preghiera-anonima" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="richiesta-preghiera-anonima" type="checkbox" required>
-            <span>Confermo di non aver inserito nomi o dettagli che possano identificare me o altre persone.</span>
+            <span>Confermo di non aver inserito nomi, recapiti, informazioni sanitarie o dettagli che possano identificare me o altre persone.</span>
         </label>
         <button type="submit">🙏 Invia la richiesta per la revisione</button>
     </form>
@@ -3087,18 +3091,32 @@ async function caricaCommunity() {
             campoCommento.addEventListener("input", () => {
                 contatoreCommento.textContent = campoCommento.value.length + "/2000 caratteri";
             });
+            const confermaPrivacyCommentoLabel = document.createElement("label");
+            confermaPrivacyCommentoLabel.style.cssText = "display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px;background:#fff8e9;border-radius:9px;";
+            const confermaPrivacyCommento = document.createElement("input");
+            confermaPrivacyCommento.type = "checkbox";
+            confermaPrivacyCommento.required = true;
+            confermaPrivacyCommento.setAttribute("aria-label", "Confermo di non aver inserito dati personali o informazioni private");
+            const testoConfermaPrivacyCommento = document.createElement("span");
+            testoConfermaPrivacyCommento.textContent = "Confermo di non aver inserito nomi, recapiti, informazioni sanitarie o dettagli che possano identificare me o altre persone.";
+            confermaPrivacyCommentoLabel.append(confermaPrivacyCommento, testoConfermaPrivacyCommento);
             const inviaCommento = document.createElement("button");
             inviaCommento.type = "submit";
             inviaCommento.textContent = "Invia per la revisione";
             const statoCommento = document.createElement("p");
             statoCommento.setAttribute("role", "status");
-            formCommento.append(etichettaCommento, campoCommento, contatoreCommento, inviaCommento, statoCommento);
+            formCommento.append(etichettaCommento, campoCommento, contatoreCommento, confermaPrivacyCommentoLabel, inviaCommento, statoCommento);
             formCommento.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 if (formCommento.dataset.invioInCorso === "true") return;
                 const testoCommento = campoCommento.value.trim();
                 if (!testoCommento) {
                     statoCommento.textContent = "Scrivi un commento prima di inviarlo.";
+                    return;
+                }
+                if (!confermaPrivacyCommento.checked) {
+                    statoCommento.textContent = "Conferma di non aver inserito dati personali o informazioni private.";
+                    confermaPrivacyCommento.focus();
                     return;
                 }
                 formCommento.dataset.invioInCorso = "true";
@@ -3784,6 +3802,22 @@ function applicaFiltriDiario() {
 document.getElementById("diario-cerca")?.addEventListener("input", applicaFiltriDiario);
 document.getElementById("diario-categoria")?.addEventListener("change", applicaFiltriDiario);
 
+// La conferma privacy compare soltanto quando si sceglie la condivisione pubblica.
+const selettorePubblicazione = document.getElementById("pubblicato");
+const etichettaConfermaPubblicazione = document.getElementById("pubblicato-conferma-label");
+const checkboxConfermaPubblicazione = document.getElementById("pubblicato-conferma");
+selettorePubblicazione?.addEventListener("change", () => {
+    const condivisioneAttiva = selettorePubblicazione.checked;
+    if (etichettaConfermaPubblicazione) {
+        etichettaConfermaPubblicazione.hidden = !condivisioneAttiva;
+        etichettaConfermaPubblicazione.style.display = condivisioneAttiva ? "flex" : "none";
+    }
+    if (checkboxConfermaPubblicazione) {
+        checkboxConfermaPubblicazione.required = condivisioneAttiva;
+        if (!condivisioneAttiva) checkboxConfermaPubblicazione.checked = false;
+    }
+});
+
 // SALVA NEL DIARIO SPIRITUALE
 collegaInvioProtetto("diario-form", async (e) => {
     e.preventDefault();
@@ -3804,6 +3838,14 @@ collegaInvioProtetto("diario-form", async (e) => {
         return;
     }
 
+    const condivisioneAttiva = document.getElementById("pubblicato").checked;
+    const confermaPubblicazione = document.getElementById("pubblicato-conferma");
+    if (condivisioneAttiva && (!confermaPubblicazione || !confermaPubblicazione.checked)) {
+        message.textContent = "Prima di condividere, conferma di aver controllato che la riflessione non contenga dati personali o informazioni private.";
+        confermaPubblicazione?.focus();
+        return;
+    }
+
     const { error } = await supabaseClient
         .from("diario_spirituale")
         .insert({
@@ -3813,7 +3855,7 @@ collegaInvioProtetto("diario-form", async (e) => {
             riferimento_biblico: document.getElementById("riferimento").value,
             meditazione: document.getElementById("meditazione").value,
             preghiera: document.getElementById("preghiera").value,
-            pubblicato: document.getElementById("pubblicato").checked,
+            pubblicato: condivisioneAttiva,
             tipo: "riflessione"
         });
 
