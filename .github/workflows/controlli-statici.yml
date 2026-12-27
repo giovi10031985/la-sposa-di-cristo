@@ -28,6 +28,7 @@ jobs:
           from html.parser import HTMLParser
           from pathlib import Path
           import sys
+          import re
 
           class Audit(HTMLParser):
               def __init__(self):
@@ -35,6 +36,7 @@ jobs:
                   self.ids = []
                   self.fragments = []
                   self.inline_scripts = []
+                  self.script_sources = []
                   self.controls = []
                   self.labels_for = set()
                   self.label_depth = 0
@@ -69,8 +71,11 @@ jobs:
                       })
                   if tag == "img" and "alt" not in attrs:
                       self.images_without_alt.append(attrs.get("src", "(immagine senza src)"))
-                  if tag == "script" and "src" not in attrs:
-                      self._script = []
+                  if tag == "script":
+                      if attrs.get("src"):
+                          self.script_sources.append(attrs["src"])
+                      else:
+                          self._script = []
 
               def handle_data(self, data):
                   if self._script is not None:
@@ -111,6 +116,9 @@ jobs:
               errors.append("Link target=_blank senza protezione rel: " + ", ".join(audit.blank_links_without_rel))
           if not audit.inline_scripts:
               errors.append("Nessuno script JavaScript inline trovato")
+          supabase_sdk = [src for src in audit.script_sources if "@supabase/supabase-js@" in src]
+          if not supabase_sdk or any(not re.search(r"@supabase/supabase-js@\\d+\\.\\d+\\.\\d+", src) for src in supabase_sdk):
+              errors.append("Il client Supabase deve usare una versione esatta (major.minor.patch) nel CDN")
           if errors:
               print("\n".join(errors))
               sys.exit(1)
