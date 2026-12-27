@@ -651,7 +651,7 @@ button[hidden] { display: none; }
         } catch (errore) {
             if (richiesta !== richiestaVisualizzazione) return;
             risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
-            mostraMessaggio("La Bibbia non è raggiungibile in questo momento. " + errore.message);
+            mostraMessaggio("La Bibbia non è raggiungibile in questo momento. Controlla la connessione e riprova più tardi.");
         } finally {
             if (idCaricamento === richiestaCapitoloAttiva) pulsanteCarica.disabled = false;
         }
@@ -730,7 +730,7 @@ button[hidden] { display: none; }
         } catch (errore) {
             if (richiesta !== richiestaVisualizzazione) return;
             risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
-            mostraMessaggio("Errore durante la ricerca: " + errore.message);
+            mostraMessaggio("La ricerca biblica non è riuscita. Controlla la connessione e riprova più tardi.");
         } finally {
             if (idRicerca === richiestaRicercaAttiva) pulsante.disabled = false;
         }
@@ -771,7 +771,7 @@ button[hidden] { display: none; }
             selettoreLibro.disabled = true;
             selettoreCapitolo.disabled = true;
             pulsanteCarica.disabled = true;
-            mostraMessaggio("Non riesco a caricare l'indice biblico. " + errore.message);
+            mostraMessaggio("Non riesco a caricare l'indice biblico in questo momento. Controlla la connessione e riprova.");
             risultati.replaceChildren(creaParagrafo("La sezione Bibbia è pronta, ma il servizio dei testi non risponde. Riprova più tardi."));
         }
     }
@@ -903,7 +903,7 @@ async function caricaDiario() {
                 if (updateError) {
                     ritira.disabled = false;
                     ritira.textContent = "🔒 Ritira dalla Community";
-                    message.textContent = "Non sono riuscita a ritirare la riflessione: " + updateError.message;
+                    message.textContent = "Non è stato possibile ritirare la riflessione. Verifica la connessione e riprova.";
                     return;
                 }
 
