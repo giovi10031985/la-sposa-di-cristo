@@ -1463,20 +1463,43 @@ async function caricaDiario() {
     const mappaRiletture = new Map();
     let erroreCaricamentoRiletture = false;
     if (soleRiflessioni.length) {
-        const { data: riletture, error: erroreRiletture } = await supabaseClient
-            .from("diario_riletture")
-            .select("id,riflessione_id,contenuto,created_at")
-            .in("riflessione_id", soleRiflessioni.map(voce => voce.id))
-            .order("created_at", { ascending: true });
-        if (erroreRiletture) {
+        try {
+            const { data: riletture, error: erroreRiletture } = await supabaseClient
+                .from("diario_riletture")
+                .select("id,riflessione_id,contenuto,created_at")
+                .in("riflessione_id", soleRiflessioni.map(voce => voce.id))
+                .order("created_at", { ascending: true });
+            if (erroreRiletture) {
+                erroreCaricamentoRiletture = true;
+            } else {
+                (riletture || []).forEach(voce => {
+                    if (!mappaRiletture.has(voce.riflessione_id)) mappaRiletture.set(voce.riflessione_id, []);
+                    mappaRiletture.get(voce.riflessione_id).push(voce);
+                });
+            }
+        } catch (errore) {
             erroreCaricamentoRiletture = true;
-        } else {
-            (riletture || []).forEach(voce => {
-                if (!mappaRiletture.has(voce.riflessione_id)) mappaRiletture.set(voce.riflessione_id, []);
-                mappaRiletture.get(voce.riflessione_id).push(voce);
-            });
         }
     }
+
+    // Una lettura secondaria può terminare dopo un cambio account o logout:
+    // non mostrare mai le riflessioni della sessione precedente.
+    if (idRichiesta !== richiestaDiarioAttiva || utenteSessioneAttivo !== user.id) return;
+    let sessioneDopoRiletture;
+    try {
+        sessioneDopoRiletture = await supabaseClient.auth.getUser();
+    } catch (errore) {
+        elenco.replaceChildren();
+        message.textContent = "Non riesco a verificare la sessione. Accedi nuovamente per visualizzare il diario.";
+        return;
+    }
+    if (idRichiesta !== richiestaDiarioAttiva || utenteSessioneAttivo !== user.id) return;
+    if (sessioneDopoRiletture.error || sessioneDopoRiletture.data?.user?.id !== user.id) {
+        elenco.replaceChildren();
+        message.textContent = "La sessione è cambiata. Accedi nuovamente per visualizzare il diario.";
+        return;
+    }
+
     mostraRiflessioniHome(soleRiflessioni, true);
 
     if (soleRiflessioni.length === 0) {
