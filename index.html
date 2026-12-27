@@ -915,17 +915,22 @@ async function caricaCommunity() {
 
         if (utente) {
             const formCommento = document.createElement("form");
+            const etichettaCommento = document.createElement("label");
             const campoCommento = document.createElement("textarea");
+            campoCommento.id = "commento-" + riflessione.id;
+            etichettaCommento.htmlFor = campoCommento.id;
+            etichettaCommento.textContent = "Scrivi un commento (massimo 2000 caratteri)";
             campoCommento.rows = 3;
             campoCommento.maxLength = 2000;
             campoCommento.required = true;
+            campoCommento.setAttribute("aria-label", "Scrivi un commento rispettoso");
             campoCommento.placeholder = "Scrivi una risposta rispettosa...";
             const inviaCommento = document.createElement("button");
             inviaCommento.type = "submit";
             inviaCommento.textContent = "Invia per la revisione";
             const statoCommento = document.createElement("p");
             statoCommento.setAttribute("role", "status");
-            formCommento.append(campoCommento, inviaCommento, statoCommento);
+            formCommento.append(etichettaCommento, campoCommento, inviaCommento, statoCommento);
             formCommento.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const testoCommento = campoCommento.value.trim();
