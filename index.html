@@ -930,9 +930,14 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     };
 
     function preparaStudioComunitario(riferimento, testo) {
+        const tipoCampo = document.getElementById("studio-biblico-tipo");
         const campoTitolo = document.getElementById("studio-biblico-titolo");
         const campoRiferimento = document.getElementById("studio-biblico-riferimento");
         const campoDescrizione = document.getElementById("studio-biblico-descrizione");
+        if (tipoCampo) {
+            tipoCampo.value = "studio_biblico";
+            tipoCampo.dispatchEvent(new Event("change", { bubbles: true }));
+        }
         if (campoTitolo) campoTitolo.value = ("Studio su " + riferimento).slice(0, 100);
         if (campoRiferimento) campoRiferimento.value = riferimento.slice(0, 120);
         if (campoDescrizione) campoDescrizione.value = ("Versetto da approfondire insieme: " + testo).slice(0, 1000);
