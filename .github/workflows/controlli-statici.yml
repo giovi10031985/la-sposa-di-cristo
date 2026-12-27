@@ -404,6 +404,7 @@ jobs:
                   'testimony.approvata !== true',
                   'testimony.user_id === userId',
                   'userClient.rpc("is_testimony_moderator")',
+                  'userClient.rpc("is_current_session_active")',
                   'admin.storage.from(bucketName).download(testimony.media_path)',
                   'headers(origin, "application/octet-stream")',
                   'testimony.approvata !== true',
@@ -642,6 +643,7 @@ jobs:
               delete_function_requirements = [
                   'Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")',
                   'await userClient.auth.getUser()',
+                  'userClient.rpc("is_current_session_active")',
                   'body as { confirmation?: unknown }).confirmation !== confirmationPhrase',
                   'nowSeconds - authTime > 600',
                   'admin.storage.from(bucketName)',
@@ -739,11 +741,29 @@ jobs:
                   if "revoke select on table public.studio_biblico_members" not in limited_migration or "grant select (room_id, joined_at) on table public.studio_biblico_members" not in limited_migration:
                       errors.append("Le adesioni devono esporre soltanto room_id e joined_at, mai user_id")
 
+          session_migration_path = Path("supabase/migrations/20261227182000_enforce_active_auth_sessions.sql")
+          if not session_migration_path.is_file():
+              errors.append("Migrazione per la verifica delle sessioni attive non trovata")
+          else:
+              session_migration = session_migration_path.read_text(encoding="utf-8").lower()
+              for phrase in (
+                  "create or replace function public.is_current_session_active()",
+                  "auth.jwt() ->> 'session_id'",
+                  "from auth.sessions s",
+                  "s.user_id = (select auth.uid())",
+                  "revoke all on function public.is_current_session_active() from public, anon, authenticated",
+                  "grant execute on function public.is_current_session_active() to authenticated",
+              ):
+                  if phrase not in session_migration:
+                      errors.append("Verifica sessioni attive incompleta: " + phrase)
+
           livekit_path = Path("supabase/functions/livekit-token/index.ts")
           if livekit_path.is_file():
               livekit_source = livekit_path.read_text(encoding="utf-8")
               if '.rpc("list_open_study_rooms", { p_room_id: body.studyRoomId as string })' not in livekit_source:
                   errors.append("LiveKit deve verificare l'accesso tramite RPC senza leggere host_id")
+              if 'supabase.rpc("is_current_session_active")' not in livekit_source:
+                  errors.append("LiveKit deve rifiutare i token quando la sessione è stata revocata")
               if "studyRoom.is_host === true" not in livekit_source:
                   errors.append("LiveKit deve determinare il proprietario senza esporre host_id")
               if "identity: crypto.randomUUID()" not in livekit_source or "identity: user.id" in livekit_source:
