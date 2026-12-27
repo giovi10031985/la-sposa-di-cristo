@@ -187,6 +187,7 @@ button[hidden] { display: none; }
 @keyframes luce-pulse { 0%,100% { opacity: .45; transform: scale(.85) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(18deg); } }
 .versetto-home { max-width: 650px; margin: 22px auto; padding: 16px 20px; border-left: 3px solid #9b65b5; background: #fbf8fd; text-align: left; border-radius: 0 12px 12px 0; }
 .versetto-home strong { display: block; margin-top: 10px; color: #713b91; }
+.versetto-home small { display:block; margin-top:8px; color:#684d78; font-size:.85rem; font-weight:400; }
 .home-azioni { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
 .button-secondario { background: #eee5f4; color: #45205f; }
 .password-control { display:flex; align-items:stretch; gap:8px; width:100%; }
@@ -373,6 +374,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         nella preghiera e condividere, con libertà e rispetto, le riflessioni
         che possono edificare anche gli altri.
     </p>
+    <blockquote id="versetto-benvenuto-personale" class="versetto-home" hidden aria-live="polite">
+        <span id="versetto-benvenuto-testo"></span>
+        <strong id="versetto-benvenuto-riferimento"></strong>
+        <small>Una Parola per accompagnare il tuo cammino.</small>
+    </blockquote>
     <blockquote class="versetto-home">
         «Vi do un comandamento nuovo: che vi amiate gli uni gli altri.
         Come io vi ho amati, anche voi amatevi gli uni gli altri.»
@@ -2584,6 +2590,50 @@ async function caricaCommunity() {
         : "Non hai ancora effettuato l’accesso.";
 }
 
+// Versetto personale di benvenuto: cambia a ogni nuovo accesso e resta stabile durante la stessa sessione.
+const versettiBenvenuto = [
+    { testo: "Il Signore è il mio pastore: non manco di nulla.", riferimento: "Salmo 23,1" },
+    { testo: "Non temere, perché io sono con te; non smarrirti, perché io sono il tuo Dio.", riferimento: "Isaia 41,10" },
+    { testo: "Venite a me, voi tutti che siete stanchi e oppressi, e io vi darò ristoro.", riferimento: "Matteo 11,28" },
+    { testo: "Il Signore è vicino a chi ha il cuore spezzato.", riferimento: "Salmo 34,19" },
+    { testo: "La tua parola è lampada per i miei passi, luce sul mio cammino.", riferimento: "Salmo 119,105" },
+    { testo: "Non angustiatevi per nulla, ma in ogni circostanza fate presenti a Dio le vostre richieste.", riferimento: "Filippesi 4,6" },
+    { testo: "Tutto posso in colui che mi dà la forza.", riferimento: "Filippesi 4,13" },
+    { testo: "Il Signore è mia luce e mia salvezza: di chi avrò timore?", riferimento: "Salmo 27,1" },
+    { testo: "Affida al Signore la tua via, confida in lui ed egli agirà.", riferimento: "Salmo 37,5" },
+    { testo: "La pace di Dio, che supera ogni intelligenza, custodirà i vostri cuori.", riferimento: "Filippesi 4,7" },
+    { testo: "Io sono con voi tutti i giorni, fino alla fine del mondo.", riferimento: "Matteo 28,20" },
+    { testo: "Il Signore ti benedica e ti custodisca.", riferimento: "Numeri 6,24" }
+];
+function mostraVersettoPersonale(user, nuovoAccesso = false) {
+    const contenitore = document.getElementById("versetto-benvenuto-personale");
+    const testo = document.getElementById("versetto-benvenuto-testo");
+    const riferimento = document.getElementById("versetto-benvenuto-riferimento");
+    if (!contenitore || !testo || !riferimento || !user?.id) return;
+    const chiave = "sposa-versetto-benvenuto-" + user.id;
+    let indice = -1;
+    try {
+        const precedente = localStorage.getItem(chiave);
+        const valido = Number.isInteger(Number(precedente)) && Number(precedente) >= 0 && Number(precedente) < versettiBenvenuto.length;
+        if (!nuovoAccesso && valido) indice = Number(precedente);
+        else {
+            const candidati = versettiBenvenuto.map((_, i) => i).filter(i => !valido || i !== Number(precedente));
+            indice = candidati[Math.floor(Math.random() * candidati.length)];
+            localStorage.setItem(chiave, String(indice));
+        }
+    } catch (_) {
+        indice = Math.floor(Math.random() * versettiBenvenuto.length);
+    }
+    const versetto = versettiBenvenuto[indice];
+    testo.textContent = "«" + versetto.testo + "»";
+    riferimento.textContent = versetto.riferimento;
+    contenitore.hidden = false;
+}
+function nascondiVersettoPersonale() {
+    const contenitore = document.getElementById("versetto-benvenuto-personale");
+    if (contenitore) contenitore.hidden = true;
+}
+
 // Sincronizza l’interfaccia anche quando la sessione cambia in un’altra scheda.
 let utenteSessioneAttivo = null;
 let codaAggiornamentoSessione = Promise.resolve();
@@ -2604,6 +2654,7 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         if (utenteSessioneAttivo === sessione.user.id) return;
         utenteSessioneAttivo = sessione.user.id;
         aggiornaInterfacciaAccount(sessione.user);
+        mostraVersettoPersonale(sessione.user, true);
         // Le query vengono avviate dopo il callback, senza trattenere il lock Auth.
         window.setTimeout(() => {
             codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
@@ -2633,6 +2684,7 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         // Invalida subito anche eventuali caricamenti Community avviati nella sessione precedente.
         richiestaCommunityAttiva++;
         aggiornaInterfacciaAccount(null);
+        nascondiVersettoPersonale();
         mostraRiflessioniHome([], false);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Invalida e svuota anche gli elenchi riservati della sessione terminata.
@@ -2994,6 +3046,7 @@ caricaRichiestePreghieraPubbliche();
         } else if (session) {
             utenteSessioneAttivo = session.user.id;
             aggiornaInterfacciaAccount(session.user);
+            mostraVersettoPersonale(session.user, false);
             await caricaDiario();
             await caricaCommunity();
             await caricaIntenzioni();
@@ -3002,6 +3055,7 @@ caricaRichiestePreghieraPubbliche();
             await aggiornaAreaModerazione();
         } else {
             aggiornaInterfacciaAccount(null);
+            nascondiVersettoPersonale();
         }
     } catch (errore) {
         messaggio.textContent = "Connessione non disponibile: non è stato possibile ripristinare la sessione. Riprova a ricaricare la pagina.";
