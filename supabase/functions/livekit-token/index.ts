@@ -69,6 +69,11 @@ Deno.serve(async (req: Request) => {
     return json(401, { error: "Sessione non valida. Accedi di nuovo." }, headers);
   }
 
+  const { data: sessionActive, error: sessionError } = await supabase.rpc("is_current_session_active");
+  if (sessionError || sessionActive !== true) {
+    return json(401, { error: "Sessione terminata. Accedi nuovamente per entrare nella stanza." }, headers);
+  }
+
   let body: { room?: unknown; studyRoomId?: unknown } | null;
   try {
     body = await req.json();
