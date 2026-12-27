@@ -206,6 +206,8 @@ jobs:
               "esportazione limitata all'account autenticato": r'\.from\("diario_spirituale"\)\s*\.select\("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata"\)\s*\.eq\("user_id", user\.id\)',
               "richieste di preghiera esportate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
               "richieste di preghiera incluse nella copia": r'RICHIESTE DI PREGHIERA|richiestePreghiera\.forEach',
+              "commenti esportati solo per il proprietario": r'\.from\("community_comments"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
+              "commenti personali inclusi nella copia": r'I MIEI COMMENTI NELLA COMMUNITY|commentiPersonali\.forEach',
               "richieste personali caricate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("id, content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
               "cancellazione richiesta vincolata a id e proprietario": r'\.from\("community_prayer_requests"\)\s*\.delete\(\)\s*\.eq\("id", richiesta\.id\)\s*\.eq\("user_id", user\.id\)',
               "elenco personale richieste presente": r'id="mie-richieste-preghiera-elenco"',
