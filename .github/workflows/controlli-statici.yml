@@ -251,6 +251,8 @@ jobs:
               "pulsante per registrare un video dalla fotocamera": r'id="testimonianza-registra-video" type="button"[\s\S]*?Registra un video',
               "pulsante per scegliere dalla galleria": r'id="testimonianza-scegli-galleria" type="button"[\s\S]*?Scegli dalla galleria',
               "fotocamera richiamata soltanto dopo un clic esplicito": r'selettoreMediaTestimonianza\.setAttribute\("capture", "environment"\)[\s\S]*?selettoreMediaTestimonianza\.click\(\)',
+              "pulsante foto limitato ai formati immagine e con acquisizione diretta": r'testimonianza-scatta-foto[\s\S]*?apriSelettoreMedia\("image/jpeg,image/png,image/webp", true\)',
+              "pulsante video limitato ai formati video e con acquisizione diretta": r'testimonianza-registra-video[\s\S]*?apriSelettoreMedia\("video/mp4,video/webm", true\)',
               "galleria senza forzare la fotocamera": r'apriSelettoreMedia\("image/jpeg,image/png,image/webp,video/mp4,video/webm", false\)',
               "nome dell'allegato comunicato con stato accessibile": r'id="testimonianza-media-selezionato" role="status" aria-live="polite',
               "limiti di formato e dimensione lato client": r'tipiMediaConsentiti[\s\S]*?8 \* 1024 \* 1024[\s\S]*?25 \* 1024 \* 1024',
