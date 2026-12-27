@@ -247,12 +247,12 @@ jobs:
 
           testimony_media_requirements = {
               "campo facoltativo per allegare immagine o video": r'id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"',
-              "pulsante per aprire la fotocamera e scattare una foto": r'id="testimonianza-scatta-foto" type="button"[\\s\\S]*?Scatta una foto',
-              "pulsante per registrare un video dalla fotocamera": r'id="testimonianza-registra-video" type="button"[\\s\\S]*?Registra un video',
-              "pulsante per scegliere dalla galleria": r'id="testimonianza-scegli-galleria" type="button"[\\s\\S]*?Scegli dalla galleria',
-              "fotocamera richiamata soltanto dopo un clic esplicito": r'selettoreMediaTestimonianza\\.setAttribute\\("capture", "environment"\\)[\\s\\S]*?selettoreMediaTestimonianza\\.click\\(\\)',
-              "galleria senza forzare la fotocamera": r'apriSelettoreMedia\\("image/jpeg,image/png,image/webp,video/mp4,video/webm", false\\)',
-              "nome dell'allegato comunicato con stato accessibile": r'id="testimonianza-media-selezionato" role="status" aria-live="polite"
+              "pulsante per aprire la fotocamera e scattare una foto": r'id="testimonianza-scatta-foto" type="button"[\s\S]*?Scatta una foto',
+              "pulsante per registrare un video dalla fotocamera": r'id="testimonianza-registra-video" type="button"[\s\S]*?Registra un video',
+              "pulsante per scegliere dalla galleria": r'id="testimonianza-scegli-galleria" type="button"[\s\S]*?Scegli dalla galleria',
+              "fotocamera richiamata soltanto dopo un clic esplicito": r'selettoreMediaTestimonianza\.setAttribute\("capture", "environment"\)[\s\S]*?selettoreMediaTestimonianza\.click\(\)',
+              "galleria senza forzare la fotocamera": r'apriSelettoreMedia\("image/jpeg,image/png,image/webp,video/mp4,video/webm", false\)',
+              "nome dell'allegato comunicato con stato accessibile": r'id="testimonianza-media-selezionato" role="status" aria-live="polite",
               "limiti di formato e dimensione lato client": r'tipiMediaConsentiti[\s\S]*?8 \* 1024 \* 1024[\s\S]*?25 \* 1024 \* 1024',
               "caricamento in bucket privato dedicato": r'storage\.from\("testimonianze-media"\)[\s\S]*?\.upload\(percorsoMedia',
               "allegato collegato alla testimonianza solo dopo il caricamento": r'media_path: percorsoMedia,[\s\S]*?media_type: tipoMedia',
