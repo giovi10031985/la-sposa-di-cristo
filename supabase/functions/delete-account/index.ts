@@ -34,7 +34,7 @@ function getAuthTime(authorization: string): number | null {
 }
 
 async function collectFiles(
-  storage: ReturnType<ReturnType<typeof createClient>["storage"]["from"]>,
+  storage: any,
   folder: string,
   collected: string[],
   visited = new Set<string>(),
