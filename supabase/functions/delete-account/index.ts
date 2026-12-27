@@ -83,8 +83,16 @@ Deno.serve(async (req: Request) => {
   if (!authorization?.startsWith("Bearer ")) return json(401, { error: "Accedi di nuovo per continuare." }, headers);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const publishableKeysRaw = Deno.env.get("SUPABASE_PUBLISHABLE_KEYS");
+  const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  let anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  let serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  try {
+    if (!anonKey && publishableKeysRaw) anonKey = JSON.parse(publishableKeysRaw).default;
+    if (!serviceRoleKey && secretKeysRaw) serviceRoleKey = JSON.parse(secretKeysRaw).default;
+  } catch {
+    return json(503, { error: "Chiavi server non configurate correttamente." }, headers);
+  }
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     return json(503, { error: "Eliminazione account non configurata sul server." }, headers);
   }
