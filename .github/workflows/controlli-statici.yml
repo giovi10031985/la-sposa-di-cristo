@@ -452,7 +452,10 @@ jobs:
               "uscita manuale dalla stanza": r'id="adorazione-esci" disabled',
               "chiusura stanza quando si cambia sezione": r'window\.addEventListener\("hashchange"[, \s\S]*?disconnetti\("Collegamento chiuso perché hai cambiato sezione',
               "chiusura stanza al logout": r"evento === \"SIGNED_OUT\" && stanzaAttiva[\s\S]*?disconnetti\(\"Collegamento chiuso perché sei uscito dall'account",
-              "nessuna registrazione automatica dichiarata": r'Le voci non vengono registrate automaticamente'
+              "nessuna registrazione automatica dichiarata": r'Le voci non vengono registrate automaticamente',
+              "avviso che la voce è udibile agli altri": r'la tua voce è udibile agli altri partecipanti presenti',
+              "assenza di elenco pubblico dei nomi": r'Non viene mostrato un elenco pubblico con i nomi o gli account',
+              "avviso che la stanza non è privata": r'questo non rende privata la conversazione'
           }
           for description, pattern in adoration_audio_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
