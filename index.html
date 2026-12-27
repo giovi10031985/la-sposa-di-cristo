@@ -1135,7 +1135,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
     document.body.appendChild(collegamento);
     collegamento.click();
     collegamento.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     messaggio.textContent = "La copia del tuo diario è stata preparata. Custodiscila in un luogo sicuro. ❤️";
     pulsante.disabled = false;
