@@ -223,6 +223,16 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Controllo esportazione personale mancante o modificato: " + description)
 
+          unsafe_dom_patterns = [
+              (r'\.innerHTML\s*=', "assegnazione innerHTML"),
+              (r'\.outerHTML\s*=', "assegnazione outerHTML"),
+              (r'insertAdjacentHTML\s*\(', "insertAdjacentHTML"),
+              (r'document\.write\s*\(', "document.write")
+          ]
+          for pattern, description in unsafe_dom_patterns:
+              if re.search(pattern, html_source, re.IGNORECASE):
+                  errors.append("Possibile inserimento DOM non sicuro: " + description)
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
