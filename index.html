@@ -1511,15 +1511,18 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         if (utenteSessioneAttivo === sessione.user.id) return;
         utenteSessioneAttivo = sessione.user.id;
         aggiornaInterfacciaAccount(sessione.user);
-        codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
-            await caricaDiario();
-            await caricaIntenzioni();
-            await caricaTestimonianze();
-            await aggiornaAreaModerazione();
-            await caricaCommunity();
-        }).catch(() => {
-            document.getElementById("auth-message").textContent = "Accesso effettuato, ma alcuni contenuti non si sono aggiornati. Riprova tra poco.";
-        });
+        // Le query vengono avviate dopo il callback, senza trattenere il lock Auth.
+        window.setTimeout(() => {
+            codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
+                await caricaDiario();
+                await caricaIntenzioni();
+                await caricaTestimonianze();
+                await aggiornaAreaModerazione();
+                await caricaCommunity();
+            }).catch(() => {
+                document.getElementById("auth-message").textContent = "Accesso effettuato, ma alcuni contenuti non si sono aggiornati. Riprova tra poco.";
+            });
+        }, 0);
         return;
     }
 
@@ -1527,16 +1530,18 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         utenteSessioneAttivo = null;
         aggiornaInterfacciaAccount(null);
         document.getElementById("moderazione-testimonianze").hidden = true;
-        codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
-            const esiti = await Promise.allSettled([
-                caricaDiario(), caricaIntenzioni(), caricaTestimonianze(), caricaCommunity()
-            ]);
-            if (esiti.some((esito) => esito.status === "rejected")) {
-                document.getElementById("auth-message").textContent = "Sessione terminata. Alcuni elenchi non si sono aggiornati: ricarica la pagina.";
-            }
-        }).catch(() => {
-            document.getElementById("auth-message").textContent = "Sessione terminata. Ricarica la pagina per aggiornare i contenuti.";
-        });
+        window.setTimeout(() => {
+            codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
+                const esiti = await Promise.allSettled([
+                    caricaDiario(), caricaIntenzioni(), caricaTestimonianze(), caricaCommunity()
+                ]);
+                if (esiti.some((esito) => esito.status === "rejected")) {
+                    document.getElementById("auth-message").textContent = "Sessione terminata. Alcuni elenchi non si sono aggiornati: ricarica la pagina.";
+                }
+            }).catch(() => {
+                document.getElementById("auth-message").textContent = "Sessione terminata. Ricarica la pagina per aggiornare i contenuti.";
+            });
+        }, 0);
     }
 });
 
