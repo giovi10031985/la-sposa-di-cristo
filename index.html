@@ -3486,9 +3486,9 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const { data: { user }, error: erroreUtente } = await supabaseClient.auth.getUser();
             if (erroreUtente || !user) throw new Error("Per entrare devi prima accedere al tuo account.");
             if (utenteSessioneAttivo !== user.id) throw new Error("La sessione non è aggiornata. Accedi nuovamente.");
-            const richiestaToken = { room: roomName };
-            if (studyRoomId) richiestaToken.studyRoomId = studyRoomId;
-            const { data, error } = await supabaseClient.functions.invoke("livekit-token", { body: richiestaToken });
+            const { data, error } = studyRoomId
+                ? await supabaseClient.functions.invoke("livekit-token", { body: { room: roomName, studyRoomId } })
+                : await supabaseClient.functions.invoke("livekit-token", { body: { room: roomName } });
             if (error) {
                 const messaggio = typeof data?.error === "string" ? data.error : "Non è stato possibile autorizzare l'accesso.";
                 throw new Error(messaggio);
