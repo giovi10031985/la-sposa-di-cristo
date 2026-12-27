@@ -1894,7 +1894,7 @@ collegaInvioProtetto("signup-form", async (e) => {
     });
 
     if (error) {
-        message.textContent = error.message;
+        message.textContent = "Non è stato possibile completare l’operazione. Controlla i dati inseriti e riprova.";
         return;
     }
 
@@ -2012,7 +2012,7 @@ collegaInvioProtetto("diario-form", async (e) => {
         });
 
     if (error) {
-        message.textContent = "Errore nel salvataggio: " + error.message;
+        message.textContent = "Non è stato possibile salvare la riflessione. Verifica la connessione e riprova.";
     } else {
         message.textContent = "❤️ La tua riflessione è stata salvata nel tuo diario!";
         document.getElementById("diario-form").reset();
@@ -2051,7 +2051,7 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
         });
 
     if (error) {
-        messaggio.textContent = "Non riesco a inviare la testimonianza: " + error.message;
+        messaggio.textContent = "Non è stato possibile inviare la testimonianza. Verifica la connessione e riprova.";
         return;
     }
 
@@ -2088,7 +2088,7 @@ collegaInvioProtetto("intenzione-form", async (e) => {
         });
 
     if (error) {
-        messaggio.textContent = "Non sono riuscita a salvare l'intenzione: " + error.message;
+        messaggio.textContent = "Non è stato possibile salvare l’intenzione. Verifica la connessione e riprova.";
         return;
     }
 
