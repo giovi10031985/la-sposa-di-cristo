@@ -12,7 +12,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 - Bibbia Martini: indice dei 73 libri del canone cattolico, lettura dei capitoli e ricerca di versetti.
 - Diario spirituale personale, con possibilità di mantenere private le riflessioni o condividerle volontariamente.
 - Intenzioni di preghiera personali e richieste inviate alla Community, con elenco privato delle richieste inviate, stato della revisione, cancellazione delle proprie richieste ed esportazione personale.
-- Community con commenti e richieste di preghiera sottoposti a moderazione.
+- Community con commenti sottoposti a moderazione, elenco privato dei commenti inviati dal proprio account, stato della revisione e possibilità di cancellare i propri commenti; richieste di preghiera sottoposte a moderazione con gestione personale analoga.
 - Testimonianze con revisione prima della pubblicazione.
 - Sezione Adorazione con meditazione guidata e timer di cinque minuti, che si mette automaticamente in pausa quando si cambia sezione o si lascia la pagina.
 - Presentazione delle future stanze comunitarie: Lode e Gloria, Ascolto della Parola e Preghiera comunitaria (ancora non attive).
