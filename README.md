@@ -39,9 +39,9 @@ Le stanze di lode, ascolto della Parola e preghiera comunitaria sono **in prepar
 
 ## Privacy e sicurezza
 
-Il progetto usa Supabase Auth e Row Level Security per separare i contenuti personali da quelli pubblici e limitare le operazioni di moderazione. Le riflessioni sono pubblicate solo con scelta esplicita dell'autore.
+Il progetto usa Supabase Auth e Row Level Security per separare i contenuti personali da quelli pubblici e limitare le operazioni di moderazione. Le riflessioni sono pubblicate solo con scelta esplicita dell'autore. Le funzioni di moderazione `SECURITY DEFINER` restano eseguibili solo da utenti autenticati e verificano nel database l'appartenenza al gruppo dei moderatori; i controlli Supabase le segnalano comunque perché sono funzioni privilegiate esposte tramite RPC. Le tabelle del gruppo moderatori sono nello schema privato, con RLS attiva e senza accesso diretto ai ruoli pubblici.
 
-**Prima di aprire il servizio a un pubblico più ampio**, completare l'informativa privacy con i dati reali del titolare, i recapiti, le basi giuridiche, i tempi di conservazione e le modalità di esercizio dei diritti. Effettuare inoltre un collaudo manuale completo con account reali.
+**Prima di aprire il servizio a un pubblico più ampio**, completare l'informativa privacy con i dati reali del titolare, i recapiti, le basi giuridiche, i tempi di conservazione e le modalità di esercizio dei diritti. Effettuare inoltre un collaudo manuale completo con account reali. Attivare anche la protezione Supabase contro password compromesse nelle impostazioni Auth: il controllo del progetto la segnala ancora come disattivata.
 
 ## Controlli automatici
 
