@@ -172,6 +172,14 @@ jobs:
                   errors.append("Funzionalità Account non trovata: " + description)
           if "password !== conferma" not in html_source:
               errors.append("Manca il controllo che confronta le due password prima del salvataggio")
+          password_toggle_behavior = [
+              'campo.type = mostra ? "text" : "password"',
+              'pulsante.setAttribute("aria-pressed", String(mostra))',
+              'mostra ? "Nascondi password" : "Mostra password"'
+          ]
+          for behavior in password_toggle_behavior:
+              if behavior not in html_source:
+                  errors.append("Comportamento mostra/nascondi password mancante: " + behavior)
 
           if errors:
               print("\n".join(errors))
