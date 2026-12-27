@@ -236,7 +236,7 @@ jobs:
                   errors.append("Controllo esportazione personale mancante o modificato: " + description)
 
           prayer_requirements = {
-              "sezione dedicata alla preghiera": r'<section id="preghiere">[\s\S]*?<h2>🙏 La preghiera</h2>',
+              "sezione unica di preghiera e adorazione": r'<section id="preghiere">[\s\S]*?<h2>🙏 Preghiera e adorazione</h2>[\s\S]*?Giacomo 4,8',
               "percorso di lode e adorazione": r'<h4>Lode e adorazione</h4>',
               "percorso di ringraziamento": r'<h4>Ringraziamento</h4>',
               "percorso di perdono e affidamento": r'<h4>Perdono e affidamento</h4>',
@@ -307,8 +307,8 @@ jobs:
               "sezione Stanze nella navigazione": r'<a href="#studio-biblico">[\s\S]*?<span class="nav-label">Stanze</span>',
               "sezione unica per gli incontri comunitari": r'<h2>🏠 Stanze della comunità</h2>',
               "creazione stanza con scelta tra tre tipologie": r'id="studio-biblico-tipo"[\s\S]*?value="adorazione"[\s\S]*?value="preghiera"[\s\S]*?value="studio_biblico',
-              "sezione di adorazione personale esplicitamente guidata": r'<h2>🕊️ Adorazione personale guidata</h2>',
-              "menu distingue l'adorazione guidata dalle stanze": r'<a href="#adorazione">[\s\S]*?Adorazione guidata</span>',
+              "percorso personale guidato integrato nella preghiera": r'<h3>🕊️ Un momento personale guidato</h3>[\s\S]*?adorazione-timer[\s\S]*?adorazione-guida',
+              "menu presenta una sola voce Preghiera": r'<a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera</span></a>',
               "form per creare una stanza": r'<form id="studio-biblico-crea-form">',
               "riferimento richiesto solo per lo studio biblico": r'campoRiferimento\.required=studio',
               "salvataggio del tipo di stanza scelto": r'room_type:tipo',
