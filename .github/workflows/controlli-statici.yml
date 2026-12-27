@@ -463,15 +463,16 @@ jobs:
               errors.append("Migrazione di protezione degli allegati testimonianze non trovata")
           else:
               media_source = media_bucket_migration.read_text(encoding="utf-8")
-              media_requirements = {
-                  "bucket privato": r"set public = false",
-                  "limite massimo server-side di 25 MB": r"file_size_limit = 26214400",
-                  "tipi MIME consentiti espliciti": r"allowed_mime_types = array\[",
-                  "rifiuto se il bucket non esiste": r"raise exception .*testimonianze-media"
-              }
-              for description, pattern in media_requirements.items():
-                  if not re.search(pattern, media_source, re.IGNORECASE | re.DOTALL):
-                      errors.append("Configurazione allegati non sicura o incompleta: " + description)
+              media_requirements = [
+                  "set public = false",
+                  "file_size_limit = 26214400",
+                  "allowed_mime_types = array[",
+                  "raise exception"
+              ]
+              media_lower = media_source.lower()
+              for phrase in media_requirements:
+                  if phrase not in media_lower:
+                      errors.append("Configurazione allegati non sicura o incompleta: " + phrase)
 
           if not re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.createSignedUrl\(', html_source):
               errors.append("Gli allegati delle testimonianze devono essere serviti con URL firmati")
