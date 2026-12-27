@@ -194,8 +194,8 @@ jobs:
                   errors.append("Comportamento mostra/nascondi password mancante: " + behavior)
 
           privacy_requirements = {
-              "diario personale filtrato per account": r'\.from\("diario_spirituale"\)\s*\.select\("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato"\)\s*\.eq\("user_id", user\.id\)\s*\.eq\("tipo", "riflessione"\)',
-              "intenzioni personali filtrate per account e tipologia": r'\.from\("diario_spirituale"\)\s*\.select\("id, contenuto, created_at"\)\s*\.eq\("user_id", user\.id\)\s*\.eq\("tipo", "intenzione"\)',
+              "diario personale caricato tramite funzione limitata al proprietario": r'\.rpc\("list_my_reflections"\)',
+              "intenzioni personali caricate tramite funzione limitata al proprietario": r'\.rpc\("list_my_intentions"\)',
               "community limitata alle riflessioni pubblicate": r'\.from\("diario_spirituale"\)\s*\.select\("id, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at"\)\s*\.eq\("tipo", "riflessione"\)\s*\.eq\("pubblicato", true\)'
           }
           for description, pattern in privacy_requirements.items():
@@ -203,17 +203,17 @@ jobs:
                   errors.append("Controllo privacy frontend mancante o modificato: " + description)
 
           export_requirements = {
-              "esportazione limitata all'account autenticato": r'\.from\("diario_spirituale"\)\s*\.select\("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata"\)\s*\.eq\("user_id", user\.id\)',
+              "esportazione limitata all'account autenticato": r'\.rpc\("export_my_diary"\)',
               "richieste di preghiera esportate solo tramite funzione proprietario": r'\.rpc\("list_my_prayer_requests"\)',
               "richieste di preghiera incluse nella copia": r'RICHIESTE DI PREGHIERA|richiestePreghiera\.forEach',
-              "commenti esportati solo per il proprietario": r'\.from\("community_comments"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
+              "commenti esportati solo per il proprietario": r'\.rpc\("list_my_community_comments"\)',
               "commenti personali inclusi nella copia": r'I MIEI COMMENTI NELLA COMMUNITY|commentiPersonali\.forEach',
               "richieste personali caricate tramite funzione limitata al proprietario": r'\.rpc\("list_my_prayer_requests"\)',
               "cancellazione richiesta tramite funzione che verifica il proprietario": r'\.rpc\("delete_my_prayer_request",\s*\{\s*p_request_id:\s*richiesta\.id\s*\}\)',
               "elenco personale richieste presente": r'id="mie-richieste-preghiera-elenco"',
               "conferma prima di cancellare una richiesta": r'confirm\("Vuoi eliminare definitivamente questa richiesta di preghiera\?"\)',
-              "commenti personali caricati solo per il proprietario": r'\.from\("community_comments"\)\s*\.select\("id, parent_reflection_id, content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
-              "cancellazione commento vincolata a id e proprietario": r'\.from\("community_comments"\)\s*\.delete\(\)\s*\.eq\("id", commento\.id\)\s*\.eq\("user_id", user\.id\)',
+              "commenti personali caricati solo per il proprietario": r'\.rpc\("list_my_community_comments"\)',
+              "cancellazione commento vincolata a id e protetta da RLS": r'\.from\("community_comments"\)\s*\.delete\(\)\s*\.eq\("id", commento\.id\)',
               "elenco personale commenti presente": r'id="miei-commenti-elenco"',
               "conferma prima di cancellare un commento": r'confirm\("Vuoi eliminare definitivamente questo commento\?"\)',
               "esportazione con verifica della sessione corrente": r'erroreSessioneCorrente\s*\|\|\s*sessioneCorrente\?\.user\?\.id\s*!==\s*user\.id',
