@@ -1591,32 +1591,44 @@ async function caricaCommunity() {
             formCommento.append(etichettaCommento, campoCommento, inviaCommento, statoCommento);
             formCommento.addEventListener("submit", async (e) => {
                 e.preventDefault();
+                if (formCommento.dataset.invioInCorso === "true") return;
                 const testoCommento = campoCommento.value.trim();
-                if (!testoCommento) return;
+                if (!testoCommento) {
+                    statoCommento.textContent = "Scrivi un commento prima di inviarlo.";
+                    return;
+                }
+                formCommento.dataset.invioInCorso = "true";
                 inviaCommento.disabled = true;
-                let erroreInvio = null;
                 try {
-                    const risultatoInvio = await supabaseClient
+                    // Ricontrolla l'identità: il modulo potrebbe essere rimasto sullo
+                    // schermo mentre l'utente effettuava logout o cambiava account.
+                    const { data: sessioneCorrente, error: erroreSessione } =
+                        await supabaseClient.auth.getUser();
+                    if (erroreSessione || sessioneCorrente?.user?.id !== utente.id ||
+                        utenteSessioneAttivo !== utente.id) {
+                        statoCommento.textContent = "La sessione è cambiata. Accedi di nuovo per inviare un commento.";
+                        return;
+                    }
+
+                    const { error: erroreInvio } = await supabaseClient
                         .from("community_comments")
                         .insert({
                             parent_reflection_id: riflessione.id,
                             user_id: utente.id,
                             content: testoCommento
                         });
-                    erroreInvio = risultatoInvio.error;
+                    if (erroreInvio) {
+                        statoCommento.textContent = "Non è stato possibile inviare il commento. Riprova.";
+                        return;
+                    }
+                    campoCommento.value = "";
+                    statoCommento.textContent = "Grazie! Il commento sarà visibile dopo la revisione. ❤️";
                 } catch (errore) {
                     statoCommento.textContent = "Connessione non disponibile. Il commento non è stato inviato: riprova.";
+                } finally {
+                    formCommento.dataset.invioInCorso = "false";
                     inviaCommento.disabled = false;
-                    return;
                 }
-                if (erroreInvio) {
-                    statoCommento.textContent = "Non è stato possibile inviare il commento. Riprova.";
-                    inviaCommento.disabled = false;
-                    return;
-                }
-                campoCommento.value = "";
-                statoCommento.textContent = "Grazie! Il commento sarà visibile dopo la revisione. ❤️";
-                inviaCommento.disabled = false;
             });
             areaCommenti.appendChild(formCommento);
         } else {
