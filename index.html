@@ -1802,12 +1802,9 @@ async function caricaMieRichiestePreghiera() {
                     elenco.textContent = "La sessione è cambiata. Accedi nuovamente prima di eliminare la richiesta.";
                     return;
                 }
-                const { error: erroreEliminazione } = await supabaseClient
-                    .from("community_prayer_requests")
-                    .delete()
-                    .eq("id", richiesta.id)
-                    .eq("user_id", user.id);
-                if (erroreEliminazione) {
+                const { data: eliminata, error: erroreEliminazione } = await supabaseClient
+                    .rpc("delete_my_prayer_request", { p_request_id: richiesta.id });
+                if (erroreEliminazione || eliminata !== true) {
                     elimina.disabled = false;
                     elimina.dataset.inCorso = "false";
                     elimina.textContent = "🗑️ Elimina la mia richiesta";
@@ -2352,10 +2349,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
         // Le richieste di preghiera hanno una tabella dedicata: includiamo
         // soltanto quelle create dall'account che sta richiedendo l'esportazione.
         const { data: richiestePreghiera, error: erroreRichieste } = await supabaseClient
-            .from("community_prayer_requests")
-            .select("content, created_at, approved")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: true });
+            .rpc("list_my_prayer_requests");
 
         if (erroreRichieste) {
             messaggio.textContent = "Non è stato possibile preparare la copia completa. Riprova.";
