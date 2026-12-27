@@ -404,9 +404,18 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <form id="password-update-form" method="post" hidden>
         <h3>🔐 Scegli una nuova password</h3>
         <label for="nuova-password">Nuova password</label>
-        <input id="nuova-password" type="password" autocomplete="new-password"
-            minlength="6" aria-describedby="nuova-password-help" required>
+        <div class="password-control">
+            <input id="nuova-password" type="password" autocomplete="new-password"
+                minlength="6" aria-describedby="nuova-password-help" required>
+            <button type="button" class="password-toggle" data-password-target="nuova-password" aria-controls="nuova-password" aria-pressed="false">Mostra password</button>
+        </div>
         <small id="nuova-password-help">Usa almeno 6 caratteri.</small>
+        <label for="conferma-nuova-password">Conferma la nuova password</label>
+        <div class="password-control">
+            <input id="conferma-nuova-password" type="password" autocomplete="new-password"
+                minlength="6" required>
+            <button type="button" class="password-toggle" data-password-target="conferma-nuova-password" aria-controls="conferma-nuova-password" aria-pressed="false">Mostra password</button>
+        </div>
         <button type="submit">Salva la nuova password</button>
     </form>
 
@@ -2285,13 +2294,20 @@ document.getElementById("richiedi-reset-password").addEventListener("click", asy
 collegaInvioProtetto("password-update-form", async (e) => {
     e.preventDefault();
     const password = document.getElementById("nuova-password").value;
+    const conferma = document.getElementById("conferma-nuova-password").value;
     const message = document.getElementById("auth-message");
+    if (password !== conferma) {
+        message.textContent = "Le due password non coincidono. Controllale e riprova.";
+        document.getElementById("conferma-nuova-password").focus();
+        return;
+    }
     const { error } = await supabaseClient.auth.updateUser({ password });
     if (error) {
         message.textContent = "Non è stato possibile aggiornare la password. Riprova.";
         return;
     }
     document.getElementById("nuova-password").value = "";
+    document.getElementById("conferma-nuova-password").value = "";
     document.getElementById("password-update-form").hidden = true;
     message.textContent = "Password aggiornata correttamente. Puoi continuare a usare il tuo account.";
 });
