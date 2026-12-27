@@ -576,6 +576,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         </div>
         <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-label="Allegato della testimonianza" aria-describedby="testimonianza-media-aiuto testimonianza-media-selezionato" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
         <small id="testimonianza-media-selezionato" role="status" aria-live="polite" style="display:block;margin:6px 0;"></small>
+        <div id="testimonianza-media-anteprima" aria-label="Anteprima dell’allegato selezionato" style="display:none;margin:10px 0;max-width:100%;"></div>
         <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. I primi due pulsanti aprono la fotocamera se il dispositivo e il browser lo consentono; il terzo apre la galleria. Il file resta riservato fino all'approvazione. Le immagini vengono rielaborate per rimuovere i metadati; per i video controlla e rimuovi eventuali dati di posizione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
         <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="testimonianza-consenso" type="checkbox" required>
@@ -2874,6 +2875,16 @@ collegaInvioProtetto("diario-form", async (e) => {
 // APRE FOTOCAMERA O GALLERIA SOLO DOPO UNA SCELTA ESPLICITA
 const selettoreMediaTestimonianza = document.getElementById("testimonianza-media");
 const statoMediaTestimonianza = document.getElementById("testimonianza-media-selezionato");
+const anteprimaMediaTestimonianza = document.getElementById("testimonianza-media-anteprima");
+let urlAnteprimaMediaTestimonianza = null;
+const pulisciAnteprimaMediaTestimonianza = () => {
+    if (urlAnteprimaMediaTestimonianza) URL.revokeObjectURL(urlAnteprimaMediaTestimonianza);
+    urlAnteprimaMediaTestimonianza = null;
+    if (anteprimaMediaTestimonianza) {
+        anteprimaMediaTestimonianza.replaceChildren();
+        anteprimaMediaTestimonianza.style.display = "none";
+    }
+};
 if (selettoreMediaTestimonianza) {
     const apriSelettoreMedia = (accetta, usaFotocamera) => {
         selettoreMediaTestimonianza.value = "";
@@ -2896,14 +2907,34 @@ if (selettoreMediaTestimonianza) {
     });
     selettoreMediaTestimonianza.addEventListener("change", () => {
         const file = selettoreMediaTestimonianza.files?.[0];
+        pulisciAnteprimaMediaTestimonianza();
         if (statoMediaTestimonianza) {
             statoMediaTestimonianza.textContent = file
-                ? "Allegato selezionato: " + file.name + ". Potrai inviarlo insieme alla testimonianza."
+                ? "Allegato selezionato: " + file.name + ". Controlla l’anteprima prima dell’invio."
                 : "";
+        }
+        if (file && anteprimaMediaTestimonianza && (file.type.startsWith("image/") || file.type.startsWith("video/"))) {
+            urlAnteprimaMediaTestimonianza = URL.createObjectURL(file);
+            let elementoAnteprima;
+            if (file.type.startsWith("image/")) {
+                elementoAnteprima = document.createElement("img");
+                elementoAnteprima.alt = "Anteprima della foto selezionata";
+                elementoAnteprima.style.cssText = "display:block;max-width:100%;max-height:320px;object-fit:contain;border-radius:10px;";
+            } else {
+                elementoAnteprima = document.createElement("video");
+                elementoAnteprima.controls = true;
+                elementoAnteprima.preload = "metadata";
+                elementoAnteprima.playsInline = true;
+                elementoAnteprima.style.cssText = "display:block;width:100%;max-height:320px;border-radius:10px;";
+            }
+            elementoAnteprima.src = urlAnteprimaMediaTestimonianza;
+            anteprimaMediaTestimonianza.replaceChildren(elementoAnteprima);
+            anteprimaMediaTestimonianza.style.display = "block";
         }
     });
     document.getElementById("testimonianza-form")?.addEventListener("reset", () => {
         if (statoMediaTestimonianza) statoMediaTestimonianza.textContent = "";
+        pulisciAnteprimaMediaTestimonianza();
         selettoreMediaTestimonianza.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
         selettoreMediaTestimonianza.removeAttribute("capture");
     });
