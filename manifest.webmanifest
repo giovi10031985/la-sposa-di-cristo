@@ -17,5 +17,39 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "lifestyle",
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "Apri la Bibbia",
+      "short_name": "Bibbia",
+      "description": "Leggi la Parola di Dio",
+      "url": "/la-sposa-di-cristo/#bibbia"
+    },
+    {
+      "name": "Il mio diario",
+      "short_name": "Diario",
+      "description": "Raccogli le tue riflessioni personali",
+      "url": "/la-sposa-di-cristo/#diario"
+    },
+    {
+      "name": "Preghiere",
+      "short_name": "Preghiere",
+      "description": "Entra nello spazio delle preghiere",
+      "url": "/la-sposa-di-cristo/#preghiere"
+    },
+    {
+      "name": "Adorazione",
+      "short_name": "Adorazione",
+      "description": "Dedica un momento al Signore",
+      "url": "/la-sposa-di-cristo/#adorazione"
+    }
   ]
 }
