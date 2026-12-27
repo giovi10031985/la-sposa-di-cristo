@@ -245,6 +245,21 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Controllo della sezione Preghiera mancante o modificato: " + description)
 
+          testimony_media_requirements = {
+              "campo facoltativo per allegare immagine o video": r'id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"',
+              "limiti di formato e dimensione lato client": r'tipiMediaConsentiti[\\s\\S]*?8 \\* 1024 \\* 1024[\\s\\S]*?25 \\* 1024 \\* 1024',
+              "caricamento in bucket privato dedicato": r'storage\\.from\\("testimonianze-media"\\)[\\s\\S]*?\\.upload\\(percorsoMedia',
+              "allegato collegato alla testimonianza solo dopo il caricamento": r'media_path: percorsoMedia,[\\s\\S]*?media_type: tipoMedia',
+              "pulizia dell'allegato se il salvataggio della testimonianza fallisce": r'if \\(error\\) \\{[\\s\\S]*?storage\\.from\\("testimonianze-media"\\)\\.remove\\(\\[percorsoMedia\\]\\)',
+              "media pubblici serviti tramite URL firmati": r'createSignedUrl\\(testimonianza\\.media_path, 3600\\)',
+              "video pubblici senza riproduzione automatica": r'video\\.controls = true;[\\s\\S]*?video\\.preload = "metadata";[\\s\\S]*?video\\.playsInline = true',
+              "allegati visibili al moderatore prima dell'approvazione": r'list_pending_testimonies[\\s\\S]*?testimonianza\\.media_path[\\s\\S]*?createSignedUrl',
+              "consenso esplicito alla pubblicazione anche dell'allegato": r'acconsento alla pubblicazione del testo e dell\'eventuale immagine o video[\\s\\S]*?testimonianza-consenso'
+          }
+          for description, pattern in testimony_media_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Controllo allegati testimonianze mancante o modificato: " + description)
+
           unsafe_dom_patterns = [
               (r'\.innerHTML\s*=', "assegnazione innerHTML"),
               (r'\.outerHTML\s*=', "assegnazione outerHTML"),
