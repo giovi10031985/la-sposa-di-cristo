@@ -6,7 +6,9 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 ## Funzioni presenti
 
-- Home con bacheca delle riflessioni che gli utenti scelgono esplicitamente di pubblicare.
+- Home con guida ai primi passi per visitatori e utenti registrati, collegamenti diretti a Bibbia, Community e account e anteprima privata delle ultime riflessioni personali.
+- Accesso e registrazione con comando facoltativo per mostrare o nascondere la password.
+- Spazi Community e Testimonianze con indicazioni sui passaggi successivi quando non sono ancora presenti contenuti.
 - Bibbia Martini: indice dei 73 libri del canone cattolico, lettura dei capitoli e ricerca di versetti.
 - Diario spirituale personale, con possibilità di mantenere private le riflessioni o condividerle volontariamente.
 - Intenzioni di preghiera personali.
