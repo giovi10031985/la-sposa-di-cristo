@@ -277,6 +277,18 @@ jobs:
                   errors.append("Funzionalità Account non trovata: " + description)
           if "password !== conferma" not in html_source:
               errors.append("Manca il controllo che confronta le due password prima del salvataggio")
+          password_minimum_requirements = {
+              "password di registrazione con almeno 8 caratteri": r'<input[^>]*id="signup-password"[^>]*minlength="8"',
+              "conferma password di registrazione con almeno 8 caratteri": r'<input[^>]*id="signup-password-confirm"[^>]*minlength="8"',
+              "nuova password di recupero con almeno 8 caratteri": r'<input[^>]*id="nuova-password"[^>]*minlength="8"',
+              "conferma nuova password con almeno 8 caratteri": r'<input[^>]*id="conferma-nuova-password"[^>]*minlength="8"',
+              "istruzioni password di registrazione coerenti": r'id="signup-password-help"[^>]*>Usa almeno 8 caratteri',
+              "istruzioni nuova password coerenti": r'id="nuova-password-help"[^>]*>Usa almeno 8 caratteri'
+          }
+          for description, pattern in password_minimum_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Requisito minimo password mancante: " + description)
+
           password_toggle_behavior = [
               'campo.type = mostra ? "text" : "password"',
               'pulsante.setAttribute("aria-pressed", String(mostra))',
