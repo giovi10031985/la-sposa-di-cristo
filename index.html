@@ -1244,12 +1244,14 @@ async function caricaTestimonianzeInAttesa() {
                     .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
             } catch (errore) {
                 messaggio.textContent = "Connessione non disponibile: la testimonianza non è stata approvata. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
             const { data: riuscita, error: erroreApprovazione } = risultatoApprovazione;
             if (erroreApprovazione || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare questa testimonianza. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
@@ -1309,12 +1311,14 @@ async function caricaCommentiInAttesa() {
                     .rpc("approve_community_comment", { p_comment_id: commento.id });
             } catch (errore) {
                 messaggio.textContent = "Connessione non disponibile: il commento non è stato approvato. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
             const { data: riuscita, error: errore } = risultatoApprovazione;
             if (errore || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare il commento. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
@@ -1374,12 +1378,14 @@ async function caricaRichiestePreghieraInAttesa() {
                     .rpc("approve_prayer_request", { p_request_id: richiesta.id });
             } catch (errore) {
                 messaggio.textContent = "Connessione non disponibile: la richiesta non è stata approvata. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
             const { data: riuscita, error: errore } = risultatoApprovazione;
             if (errore || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare la richiesta. Riprova.";
+                approva.dataset.inCorso = "false";
                 approva.disabled = false;
                 return;
             }
