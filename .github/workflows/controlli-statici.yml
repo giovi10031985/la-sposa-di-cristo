@@ -445,7 +445,7 @@ jobs:
               "tre tipologie di stanza selezionabili": r'id="studio-biblico-tipo"[\s\S]*?value="adorazione"[\s\S]*?value="preghiera"[\s\S]*?value="studio_biblico"',
               "accesso audio autenticato tramite funzione token": r'functions\.invoke\("livekit-token", \{ body: \{ room: roomName \} \}\)',
               "endpoint audio validato come WebSocket sicuro": r'data\?\.serverUrl\.startsWith\("wss://"\)',
-              "SDK audio caricato solo dopo richiesta esplicita con versione fissata": r'function caricaSdk\(\)[\s\S]*?script\.src = "https://cdn\.jsdelivr\.net/npm/livekit-client@2\\.26\\.3/dist/livekit-client\.umd\.min\.js"',
+              "SDK audio caricato solo dopo richiesta esplicita con versione fissata": r'function caricaSdk\(\)[\s\S]*?script\.src = "https://cdn\.jsdelivr\.net/npm/livekit-client@2\.26\.3/dist/livekit-client\.umd\.min\.js"',
               "connessione con token temporaneo": r'await stanza\.connect\(data\.serverUrl, data\.token\)',
               "microfono disattivato all'ingresso": r"microfono è spento all'ingresso",
               "microfono attivato soltanto con clic esplicito": r'microfono\.addEventListener\("click"[, \s\S]*?setMicrophoneEnabled\(!microfonoAttivo\)',
