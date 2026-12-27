@@ -232,6 +232,11 @@ button[hidden] { display: none; }
         <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga indirizzi, recapiti, dati sensibili o informazioni private di altre persone e che sia adatto alla condivisione pubblica.</p>
         <p id="moderazione-message" role="status" aria-live="polite"></p>
         <div id="testimonianze-in-attesa"></div>
+        <hr>
+        <h3>💬 Commenti in attesa di revisione</h3>
+        <p>Per mantenere uno spazio rispettoso, anche i commenti vengono controllati prima di essere mostrati.</p>
+        <p id="commenti-moderazione-message" role="status" aria-live="polite"></p>
+        <div id="commenti-in-attesa"></div>
     </div>
 </section>
 
@@ -510,6 +515,7 @@ async function aggiornaAreaModerazione() {
     if (error || autorizzato !== true) return;
     pannello.hidden = false;
     await caricaTestimonianzeInAttesa();
+    await caricaCommentiInAttesa();
 }
 
 async function caricaTestimonianzeInAttesa() {
@@ -558,6 +564,51 @@ async function caricaTestimonianzeInAttesa() {
     });
 }
 
+async function caricaCommentiInAttesa() {
+    const elenco = document.getElementById("commenti-in-attesa");
+    const messaggio = document.getElementById("commenti-moderazione-message");
+    const { data: commenti, error } = await supabaseClient.rpc("list_pending_community_comments");
+
+    if (error) {
+        messaggio.textContent = "Non riesco a caricare i commenti in attesa.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!commenti || commenti.length === 0) {
+        elenco.textContent = "Non ci sono commenti da revisionare. ❤️";
+        return;
+    }
+
+    commenti.forEach((commento) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
+        const testo = document.createElement("p");
+        testo.textContent = commento.content || "";
+        const data = document.createElement("small");
+        data.textContent = new Date(commento.created_at).toLocaleDateString("it-IT");
+        const approva = document.createElement("button");
+        approva.type = "button";
+        approva.textContent = "Approva commento";
+        approva.addEventListener("click", async () => {
+            if (!window.confirm("Vuoi rendere visibile questo commento nella Community?")) return;
+            approva.disabled = true;
+            const { data: riuscita, error: errore } = await supabaseClient
+                .rpc("approve_community_comment", { p_comment_id: commento.id });
+            if (errore || riuscita !== true) {
+                messaggio.textContent = "Non è stato possibile approvare il commento. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            messaggio.textContent = "Commento approvato.";
+            await caricaCommentiInAttesa();
+            await caricaCommunity();
+        });
+        scheda.append(testo, data, approva);
+        elenco.appendChild(scheda);
+    });
+}
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
     const elenco = document.getElementById("community-elenco");
@@ -580,6 +631,14 @@ async function caricaCommunity() {
         elenco.appendChild(vuoto);
         return;
     }
+
+    const { data: commentiApprovati } = await supabaseClient
+        .from("community_comments")
+        .select("id, parent_reflection_id, content, created_at")
+        .in("parent_reflection_id", riflessioni.map((r) => r.id))
+        .order("created_at", { ascending: true });
+    const { data: sessionData } = await supabaseClient.auth.getUser();
+    const utente = sessionData?.user || null;
 
     riflessioni.forEach((riflessione) => {
         const scheda = document.createElement("article");
@@ -610,6 +669,70 @@ async function caricaCommunity() {
             scheda.appendChild(data);
         }
 
+        const areaCommenti = document.createElement("div");
+        areaCommenti.style.cssText = "margin-top:16px;padding-top:12px;border-top:1px solid #eadcf2;";
+        const titoloCommenti = document.createElement("h4");
+        titoloCommenti.textContent = "💬 Risposte della Community";
+        areaCommenti.appendChild(titoloCommenti);
+
+        const commentiRiflessione = (commentiApprovati || []).filter(
+            (commento) => commento.parent_reflection_id === riflessione.id
+        );
+        if (commentiRiflessione.length === 0) {
+            const nessunCommento = document.createElement("p");
+            nessunCommento.textContent = "Nessun commento ancora.";
+            areaCommenti.appendChild(nessunCommento);
+        } else {
+            commentiRiflessione.forEach((commento) => {
+                const riga = document.createElement("p");
+                riga.style.cssText = "background:#fff;border-radius:8px;padding:10px;";
+                riga.textContent = commento.content;
+                areaCommenti.appendChild(riga);
+            });
+        }
+
+        if (utente) {
+            const formCommento = document.createElement("form");
+            const campoCommento = document.createElement("textarea");
+            campoCommento.rows = 3;
+            campoCommento.maxLength = 2000;
+            campoCommento.required = true;
+            campoCommento.placeholder = "Scrivi una risposta rispettosa...";
+            const inviaCommento = document.createElement("button");
+            inviaCommento.type = "submit";
+            inviaCommento.textContent = "Invia per la revisione";
+            const statoCommento = document.createElement("p");
+            statoCommento.setAttribute("role", "status");
+            formCommento.append(campoCommento, inviaCommento, statoCommento);
+            formCommento.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const testoCommento = campoCommento.value.trim();
+                if (!testoCommento) return;
+                inviaCommento.disabled = true;
+                const { error: erroreInvio } = await supabaseClient
+                    .from("community_comments")
+                    .insert({
+                        parent_reflection_id: riflessione.id,
+                        user_id: utente.id,
+                        content: testoCommento
+                    });
+                if (erroreInvio) {
+                    statoCommento.textContent = "Non è stato possibile inviare il commento. Riprova.";
+                    inviaCommento.disabled = false;
+                    return;
+                }
+                campoCommento.value = "";
+                statoCommento.textContent = "Grazie! Il commento sarà visibile dopo la revisione. ❤️";
+                inviaCommento.disabled = false;
+            });
+            areaCommenti.appendChild(formCommento);
+        } else {
+            const invito = document.createElement("p");
+            invito.textContent = "Accedi al tuo account per lasciare una risposta.";
+            areaCommenti.appendChild(invito);
+        }
+
+        scheda.appendChild(areaCommenti);
         elenco.appendChild(scheda);
     });
 }
