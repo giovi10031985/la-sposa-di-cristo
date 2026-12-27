@@ -130,7 +130,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const token = new AccessToken(apiKey, apiSecret, {
-      identity: user.id,
+      identity: crypto.randomUUID(),
       name: "Partecipante",
       ttl: 600,
     });
