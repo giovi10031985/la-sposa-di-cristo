@@ -167,6 +167,9 @@ nav a {
     section { padding: 18px; }
 }
 
+.community-percorsi { display:flex; flex-wrap:wrap; gap:10px; margin:18px 0; }
+.community-percorsi a { display:inline-flex; align-items:center; min-height:44px; padding:9px 14px; border:1px solid #d9c5e5; border-radius:12px; background:#fbf8fd; color:#542b70; font-weight:600; text-decoration:none; }
+.community-percorsi a:focus-visible { outline:3px solid #d18a28; outline-offset:3px; }
 /* Navigazione adattiva: laterale su schermi grandi, compatta su telefono. */
 nav[aria-label="Navigazione principale"] .nav-brand {
     display: block;
@@ -542,6 +545,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             I contenuti inviati non diventano pubblici automaticamente: vengono prima revisionati.
         </p>
     </aside>
+    <div class="community-percorsi" aria-label="Altri spazi della comunità">
+        <a href="#testimonianze">✨ Leggi le testimonianze</a>
+        <a href="#preghiere">🙏 Condividi una richiesta di preghiera</a>
+    </div>
+    <h3>🌿 Riflessioni condivise</h3>
+    <p>Qui trovi i pensieri e le riflessioni che le persone hanno scelto di pubblicare. Le testimonianze hanno invece uno spazio dedicato, così ogni esperienza mantiene il proprio significato.</p>
     <div id="community-elenco" aria-live="polite">
         <p>Caricamento delle riflessioni condivise...</p>
     </div>
