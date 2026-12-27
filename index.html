@@ -580,9 +580,18 @@ button[hidden] { display: none; }
     };
 
     async function leggiJson(url) {
-        const risposta = await fetch(url, { headers: { "Accept": "application/json" } });
-        if (!risposta.ok) throw new Error("Servizio non disponibile (" + risposta.status + ").");
-        return risposta.json();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        try {
+            const risposta = await fetch(url, {
+                headers: { "Accept": "application/json" },
+                signal: controller.signal
+            });
+            if (!risposta.ok) throw new Error("Servizio non disponibile (" + risposta.status + ").");
+            return await risposta.json();
+        } finally {
+            clearTimeout(timeout);
+        }
     }
 
     function preparaCapitoli(libro) {
