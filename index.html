@@ -164,7 +164,8 @@ button[hidden] { display: none; }
 .home-bacheca { margin-top: 24px; padding-top: 18px; border-top: 1px solid #eadcf2; text-align: left; }
 .home-riflessione { background: #fbf8fd; border: 1px solid #eadcf2; border-radius: 12px; padding: 15px; margin: 12px 0; }
 .home-riflessione h4 { margin: 0 0 8px; color: #713b91; }
-.home-riflessione p { white-space: pre-wrap; }
+ .home-riflessione p { white-space: pre-wrap; }
+.contatore-caratteri { display:block; margin:-9px 0 12px; color:#725d7d; font-size:12px; text-align:right; }
 @media (prefers-reduced-motion: reduce) { .mani-preghiera, .luce-emblema { animation: none; } }
 
 
@@ -300,24 +301,29 @@ button[hidden] { display: none; }
         <label for="titolo">Titolo della riflessione</label>
         <input id="titolo" type="text"
             placeholder="Titolo della riflessione" maxlength="120" required>
+        <small id="titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="versetto">Versetto biblico</label>
         <input id="versetto" type="text"
             placeholder="Versetto biblico" maxlength="300">
+        <small id="versetto-contatore" class="contatore-caratteri">0/300 caratteri</small>
 
         <label for="riferimento">Riferimento biblico</label>
         <input id="riferimento" type="text"
             placeholder="Riferimento biblico" maxlength="120">
+        <small id="riferimento-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="meditazione">La mia meditazione</label>
         <textarea id="meditazione" maxlength="5000"
             placeholder="Scrivi qui la tua meditazione..."
             rows="5"></textarea>
+        <small id="meditazione-contatore" class="contatore-caratteri">0/5000 caratteri</small>
 
         <label for="preghiera">La mia preghiera</label>
         <textarea id="preghiera" maxlength="3000"
             placeholder="Scrivi qui la tua preghiera..."
             rows="5"></textarea>
+        <small id="preghiera-contatore" class="contatore-caratteri">0/3000 caratteri</small>
 
         <label style="display:block;margin:15px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="pubblicato" type="checkbox">
@@ -1903,19 +1909,25 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
 
 // CONTATORI DI CARATTERI: aiutano a rispettare i limiti dei moduli.
 [
+    ["titolo", "titolo-contatore"],
+    ["versetto", "versetto-contatore"],
+    ["riferimento", "riferimento-contatore"],
+    ["meditazione", "meditazione-contatore"],
+    ["preghiera", "preghiera-contatore"],
     ["testimonianza-contenuto", "testimonianza-contatore"],
     ["intenzione-contenuto", "intenzione-contatore"],
     ["richiesta-preghiera-contenuto", "richiesta-preghiera-contatore"]
 ].forEach(([campoId, contatoreId]) => {
     const campo = document.getElementById(campoId);
     const contatore = document.getElementById(contatoreId);
+    if (!campo || !contatore) return;
     const aggiorna = () => {
         contatore.textContent = campo.value.length + "/" + campo.maxLength + " caratteri";
     };
     campo.addEventListener("input", aggiorna);
     if (campo.form) {
         campo.form.addEventListener("reset", () => {
-            contatore.textContent = "0/" + campo.maxLength + " caratteri";
+            window.setTimeout(aggiorna, 0);
         });
     }
     aggiorna();
