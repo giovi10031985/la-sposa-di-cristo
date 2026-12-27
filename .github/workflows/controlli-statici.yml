@@ -804,7 +804,7 @@ jobs:
           else:
               maintain_privileges = maintain_privileges_path.read_text(encoding="utf-8").lower()
               if not re.search(
-                  r"revoke\\s+maintain\\s+on\\s+table\\s+public\\.diario_riletture\\s+from\\s+authenticated",
+                  r"revoke\s+maintain\s+on\s+table\s+public\.diario_riletture\s+from\s+authenticated",
                   maintain_privileges,
                   re.IGNORECASE | re.DOTALL
               ):
