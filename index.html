@@ -580,6 +580,34 @@ async function caricaIntenzioni() {
             data.textContent = new Date(intenzione.created_at).toLocaleString("it-IT");
             scheda.appendChild(data);
         }
+
+        const elimina = document.createElement("button");
+        elimina.type = "button";
+        elimina.textContent = "🗑️ Elimina questa intenzione";
+        elimina.setAttribute("aria-label", "Elimina questa intenzione di preghiera");
+        elimina.style.marginTop = "12px";
+        elimina.addEventListener("click", async () => {
+            if (!confirm("Vuoi eliminare definitivamente questa intenzione di preghiera?")) return;
+
+            elimina.disabled = true;
+            messaggio.textContent = "Eliminazione in corso...";
+            const { error: deleteError } = await supabaseClient
+                .from("diario_spirituale")
+                .delete()
+                .eq("id", intenzione.id)
+                .eq("user_id", user.id)
+                .eq("tipo", "intenzione");
+
+            if (deleteError) {
+                messaggio.textContent = "Non è stato possibile eliminare l'intenzione. Riprova.";
+                elimina.disabled = false;
+                return;
+            }
+
+            messaggio.textContent = "L'intenzione è stata eliminata dal tuo spazio personale.";
+            await caricaIntenzioni();
+        });
+        scheda.appendChild(elimina);
         elenco.appendChild(scheda);
     });
 }
