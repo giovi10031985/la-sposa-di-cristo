@@ -3333,8 +3333,21 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         }
     };
 
-    window.addEventListener("popstate", () => mostraSezione(leggiIdHash(), true));
-    window.addEventListener("hashchange", () => mostraSezione(leggiIdHash(), true));
+    const gestisciNavigazioneStorico = () => {
+        const id = leggiIdHash();
+        if (id === "contenuto-principale") {
+            const contenuto = document.getElementById("contenuto-principale");
+            if (contenuto) {
+                contenuto.setAttribute("tabindex", "-1");
+                contenuto.focus({ preventScroll: true });
+            }
+            return;
+        }
+        mostraSezione(id, true);
+    };
+
+    window.addEventListener("popstate", gestisciNavigazioneStorico);
+    window.addEventListener("hashchange", gestisciNavigazioneStorico);
     mostraSezione(leggiIdHash() || "home");
 })();
 </script>
