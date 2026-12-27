@@ -369,7 +369,9 @@ jobs:
               "caricamento in bucket privato dedicato": r'storage\.from\("testimonianze-media"\)[\s\S]*?\.upload\(percorsoMedia',
               "allegato collegato alla testimonianza solo dopo il caricamento": r'media_path: percorsoMedia,[\s\S]*?media_type: tipoMedia',
               "pulizia dell'allegato se il salvataggio della testimonianza fallisce": r'if \(error\) \{[\s\S]*?storage\.from\("testimonianze-media"\)\.remove\(\[percorsoMedia\]\)',
-              "media pubblici serviti tramite URL firmati": r'createSignedUrl\(testimonianza\.media_path, 3600\)',
+              "media pubblici serviti senza esporre il percorso Storage": r'functions\.invoke\(\s*"testimony-media",\s*\{\s*body:\s*\{\s*testimonyId:\s*testimonianza\.id\s*\}\s*\}\s*\)',
+              "testimonianze caricate senza selezionare media_path": r'\.select\("id, titolo, contenuto, created_at, approvata, media_type"\)',
+              "percorsi degli allegati in attesa ottenuti da RPC personale": r'\.rpc\("list_my_pending_testimony_media"\)',
               "video pubblici senza riproduzione automatica": r'video\.controls = true;[\s\S]*?video\.preload = "metadata";[\s\S]*?video\.playsInline = true',
               "consenso esplicito alla pubblicazione anche dell'allegato": r'acconsento alla pubblicazione del testo e dell\'eventuale immagine o video[\s\S]*?testimonianza-consenso',
               "rielaborazione delle immagini per rimuovere i metadati": r'createImageBitmap\(fileAllegato\)[\s\S]*?tela\.toBlob\(resolve, fileAllegato\.type, 0\.92\)[\s\S]*?fileDaCaricare = immaginePulita',
@@ -377,6 +379,46 @@ jobs:
           }
           if '.rpc("list_pending_testimonies")' not in html_source or "urlMediaPrivatiModerazione" not in html_source or "creaUrlLocaleMediaTestimonianza(" not in html_source:
               errors.append("Gli allegati in attesa devono essere caricati localmente nella sessione del moderatore")
+
+          testimony_edge_path = Path("supabase/functions/testimony-media/index.ts")
+          if not testimony_edge_path.is_file():
+              errors.append("Endpoint protetto per gli allegati delle testimonianze non trovato")
+          else:
+              testimony_edge = testimony_edge_path.read_text(encoding="utf-8")
+              for phrase in (
+                  '.eq("tipo", "testimonianza")',
+                  'testimony.approvata !== true',
+                  'testimony.user_id === userId',
+                  'userClient.rpc("is_testimony_moderator")',
+                  'admin.storage.from(bucketName).download(testimony.media_path)',
+                  '"Cache-Control": "private, no-store, max-age=0"',
+              ):
+                  if phrase not in testimony_edge:
+                      errors.append("Endpoint media testimonianze incompleto: " + phrase)
+
+          testimony_privacy_migration = Path("supabase/migrations/20261227181000_hide_testimony_storage_paths.sql")
+          if not testimony_privacy_migration.is_file():
+              errors.append("Migrazione per nascondere i percorsi degli allegati non trovata")
+          else:
+              migration_text = testimony_privacy_migration.read_text(encoding="utf-8").lower()
+              for phrase in (
+                  "revoke select (media_path) on table public.diario_spirituale",
+                  "create or replace function public.list_my_pending_testimony_media()",
+                  "d.user_id = (select auth.uid())",
+                  "grant execute on function public.list_my_pending_testimony_media() to authenticated",
+              ):
+                  if phrase not in migration_text:
+                      errors.append("Migrazione privacy allegati incompleta: " + phrase)
+
+          storage_privacy_migration = Path("supabase/migrations/20261227181500_hide_testimony_storage_listing.sql")
+          if not storage_privacy_migration.is_file():
+              errors.append("Migrazione per bloccare l'elenco pubblico degli allegati non trovata")
+          else:
+              storage_text = storage_privacy_migration.read_text(encoding="utf-8").lower()
+              if 'drop policy if exists "testimonianze_media_read_approved_public" on storage.objects' not in storage_text:
+                  errors.append("La lettura anonima diretta degli oggetti Storage deve essere disattivata")
+              if "or public.is_testimony_moderator()" not in storage_text:
+                  errors.append("La lettura diretta Storage deve restare limitata a proprietari e moderatori")
 
           for description, pattern in testimony_media_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
