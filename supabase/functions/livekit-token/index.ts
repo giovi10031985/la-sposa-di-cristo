@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     return json(401, { error: "Sessione non valida. Accedi di nuovo." }, headers);
   }
 
-  let body: { room?: unknown } | null;
+  let body: { room?: unknown; studyRoomId?: unknown } | null;
   try {
     body = await req.json();
   } catch {
@@ -84,8 +84,37 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body) ||
-      typeof body.room !== "string" || !Object.hasOwn(rooms, body.room)) {
+      typeof body.room !== "string" ||
+      !(Object.hasOwn(rooms, body.room) ||
+        (body.room === "studio_personale" && typeof body.studyRoomId === "string" &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.studyRoomId)))) {
     return json(400, { error: "Stanza non riconosciuta." }, headers);
+  }
+
+  let roomName = rooms[body.room];
+  let isStudyHost = false;
+  if (body.room === "studio_personale") {
+    const { data: studyRoom, error: roomError } = await supabase
+      .from("studio_biblico_rooms")
+      .select("id, host_id, status")
+      .eq("id", body.studyRoomId as string)
+      .maybeSingle();
+    if (roomError || !studyRoom || studyRoom.status !== "open") {
+      return json(403, { error: "Questa stanza di studio non è disponibile." }, headers);
+    }
+    isStudyHost = studyRoom.host_id === user.id;
+    if (!isStudyHost) {
+      const { data: membership, error: membershipError } = await supabase
+        .from("studio_biblico_members")
+        .select("room_id")
+        .eq("room_id", studyRoom.id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (membershipError || !membership) {
+        return json(403, { error: "Prima devi unirti a questa stanza di studio." }, headers);
+      }
+    }
+    roomName = "studio-biblico-" + studyRoom.id;
   }
 
   const livekitUrl = Deno.env.get("LIVEKIT_URL");
@@ -118,8 +147,8 @@ Deno.serve(async (req: Request) => {
 
     token.addGrant({
       roomJoin: true,
-      room: rooms[body.room],
-      roomAdmin: isModerator === true,
+      room: roomName,
+      roomAdmin: isModerator === true || isStudyHost,
       canPublish: true,
       canPublishSources: ["microphone"],
       canSubscribe: true,
@@ -131,9 +160,9 @@ Deno.serve(async (req: Request) => {
     return json(200, {
       token: jwt,
       serverUrl: livekitUrl,
-      room: rooms[body.room],
+      room: roomName,
       expiresIn: 600,
-      moderator: isModerator === true,
+      moderator: isModerator === true || isStudyHost,
     }, headers);
   } catch {
     return json(500, { error: "Non è stato possibile preparare l'accesso alla stanza." }, headers);
