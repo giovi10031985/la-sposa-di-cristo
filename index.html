@@ -551,6 +551,7 @@ button[hidden] { display: none; }
     let libriBiblici = [];
     let capitoloCorrente = null;
     const selezionati = new Set();
+    let richiestaVisualizzazione = 0;
 
     const mostraMessaggio = (testo) => { messaggio.textContent = testo; };
     const creaParagrafo = (testo) => {
@@ -612,6 +613,7 @@ button[hidden] { display: none; }
     }
 
     async function caricaCapitolo() {
+        const richiesta = ++richiestaVisualizzazione;
         const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
         const numero = Number(selettoreCapitolo.value);
         if (!libro || !Number.isInteger(numero) || numero < 1 || numero > libro.c) {
@@ -623,6 +625,7 @@ button[hidden] { display: none; }
         risultati.replaceChildren();
         try {
             const capitolo = await leggiJson(API_BIBBIA + "/bibbia/" + encodeURIComponent(libro.s) + "/" + numero + ".json");
+            if (richiesta !== richiestaVisualizzazione) return;
             if (!Array.isArray(capitolo.v) || capitolo.v.length === 0) throw new Error("Il capitolo non contiene versetti leggibili.");
             capitoloCorrente = { libro, numero, dati: capitolo };
             const titolo = document.createElement("h3");
@@ -631,6 +634,7 @@ button[hidden] { display: none; }
             capitolo.v.forEach((v) => aggiungiVersetto(risultati, v.n, libro.m + " " + numero + "," + v.n, v.t));
             mostraMessaggio(capitolo.v.length + " versetti caricati. Scegli un versetto per inserirlo nella tua riflessione.");
         } catch (errore) {
+            if (richiesta !== richiestaVisualizzazione) return;
             risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
             mostraMessaggio("La Bibbia non è raggiungibile in questo momento. " + errore.message);
         } finally {
@@ -640,6 +644,7 @@ button[hidden] { display: none; }
 
     pulsanteCarica.addEventListener("click", caricaCapitolo);
     selettoreLibro.addEventListener("change", () => {
+        richiestaVisualizzazione += 1;
         const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
         if (libro) preparaCapitoli(libro);
         else {
@@ -650,6 +655,7 @@ button[hidden] { display: none; }
 
     moduloRicerca.addEventListener("submit", async (evento) => {
         evento.preventDefault();
+        const richiesta = ++richiestaVisualizzazione;
         const query = document.getElementById("bibbia-ricerca").value.trim();
         if (query.length < 2) {
             mostraMessaggio("Inserisci almeno due caratteri per cercare.");
@@ -661,6 +667,7 @@ button[hidden] { display: none; }
         mostraMessaggio("Cerco nella Scrittura...");
         try {
             const dati = await leggiJson(API_BIBBIA + "/cerca?q=" + encodeURIComponent(query) + "&limit=30&format=full");
+            if (richiesta !== richiestaVisualizzazione) return;
             const elenco = Array.isArray(dati.risultati) ? dati.risultati : [];
             if (elenco.length === 0) {
                 risultati.appendChild(creaParagrafo("Non ho trovato versetti con queste parole. Prova con un termine diverso."));
@@ -693,6 +700,7 @@ button[hidden] { display: none; }
             }
             mostraMessaggio("Risultati trovati: " + (dati.totale ?? elenco.length) + ". Mostro al massimo 30 versetti.");
         } catch (errore) {
+            if (richiesta !== richiestaVisualizzazione) return;
             risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
             mostraMessaggio("Errore durante la ricerca: " + errore.message);
         } finally {
