@@ -40,6 +40,20 @@ nav {
     text-align: center;
 }
 
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 1000;
+    padding: 10px 14px;
+    background: white;
+    color: #45205f;
+    border: 2px solid #45205f;
+    border-radius: 8px;
+}
+.skip-link:focus {
+    top: 12px;
+}
 nav a {
     color: white;
     text-decoration: none;
@@ -126,13 +140,14 @@ button[hidden] { display: none; }
 </head>
 
 <body>
+<a class="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
 
 <header>
     <h1>❤️ La Sposa di Cristo ❤️</h1>
     <p>Uniti nella fede, nell'amore e nella Parola di Dio.</p>
 </header>
 
-<nav>
+<nav aria-label="Navigazione principale">
     <a href="#home">Home</a>
     <a href="#community">Community</a>
     <a href="#testimonianze">Testimonianze</a>
@@ -141,7 +156,7 @@ button[hidden] { display: none; }
     <a href="#privacy">Privacy</a>
 </nav>
 
-<main>
+<main id="contenuto-principale">
 <section id="account">
     <h2>❤️ Entra nella famiglia Sposa di Cristo</h2>
     <p>Registrati per iniziare il tuo cammino spirituale.</p>
@@ -215,8 +230,8 @@ button[hidden] { display: none; }
         <button type="submit">💾 Salva nel mio diario</button>
     </form>
 
-    <p id="diario-message"></p>
-    <div id="diario-elenco"></div>
+    <p id="diario-message" role="status" aria-live="polite"></p>
+    <div id="diario-elenco" aria-live="polite"></div>
     </section>
 <section id="home">
     <h2>Benvenuti nella nostra famiglia</h2>
