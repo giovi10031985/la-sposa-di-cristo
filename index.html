@@ -233,6 +233,8 @@ button[hidden] { display: none; }
     </form>
 
     <p id="diario-message" role="status" aria-live="polite"></p>
+    <button id="esporta-diario" type="button" style="margin:8px 0 14px;padding:11px 18px;border:0;border-radius:22px;background:#eee5f4;color:#45205f;cursor:pointer;">⬇️ Scarica una copia del mio diario</button>
+    <p style="font-size:13px;color:#684d78;">La copia viene preparata sul tuo dispositivo e comprende soltanto i contenuti del tuo account.</p>
     <div id="diario-elenco" aria-live="polite"></div>
     </section>
 <section id="home">
@@ -1069,6 +1071,76 @@ async function caricaCommunity() {
         ? "Sei entrata con: " + user.email
         : "Non hai ancora effettuato l’accesso.";
 }
+
+// ESPORTAZIONE PERSONALE: crea una copia locale dei contenuti dell'account.
+document.getElementById("esporta-diario").addEventListener("click", async () => {
+    const pulsante = document.getElementById("esporta-diario");
+    const messaggio = document.getElementById("diario-message");
+    const { data: { user }, error: erroreUtente } = await supabaseClient.auth.getUser();
+
+    if (erroreUtente || !user) {
+        messaggio.textContent = "Accedi per scaricare una copia del tuo diario.";
+        return;
+    }
+
+    pulsante.disabled = true;
+    pulsante.textContent = "Preparazione della copia...";
+    const { data: contenuti, error } = await supabaseClient
+        .from("diario_spirituale")
+        .select("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: true });
+
+    if (error) {
+        messaggio.textContent = "Non è stato possibile preparare la copia. Riprova.";
+        pulsante.disabled = false;
+        pulsante.textContent = "⬇️ Scarica una copia del mio diario";
+        return;
+    }
+
+    if (!contenuti || contenuti.length === 0) {
+        messaggio.textContent = "Il tuo diario è ancora vuoto: non c'è nulla da esportare.";
+        pulsante.disabled = false;
+        pulsante.textContent = "⬇️ Scarica una copia del mio diario";
+        return;
+    }
+
+    const righe = [
+        "LA SPOSA DI CRISTO — COPIA PERSONALE",
+        "Esportata il " + new Date().toLocaleString("it-IT"),
+        "Questa copia è stata generata sul tuo dispositivo.",
+        ""
+    ];
+
+    contenuti.forEach((elemento, indice) => {
+        righe.push("========================================");
+        righe.push((indice + 1) + ". " + (elemento.titolo || (elemento.tipo === "intenzione" ? "Intenzione di preghiera" : elemento.tipo === "testimonianza" ? "Testimonianza" : "Riflessione")));
+        righe.push("Tipo: " + (elemento.tipo || "contenuto"));
+        if (elemento.created_at) righe.push("Data: " + new Date(elemento.created_at).toLocaleString("it-IT"));
+        if (elemento.versetto) righe.push("Versetto: " + elemento.versetto);
+        if (elemento.riferimento_biblico) righe.push("Riferimento biblico: " + elemento.riferimento_biblico);
+        if (elemento.meditazione) righe.push("\nMeditazione:\n" + elemento.meditazione);
+        if (elemento.preghiera) righe.push("\nPreghiera:\n" + elemento.preghiera);
+        if (elemento.contenuto) righe.push("\nContenuto:\n" + elemento.contenuto);
+        if (elemento.tipo === "riflessione") righe.push("Condivisa nella Community: " + (elemento.pubblicato ? "sì" : "no"));
+        if (elemento.tipo === "testimonianza") righe.push("Approvata: " + (elemento.approvata ? "sì" : "in attesa"));
+        righe.push("");
+    });
+
+    const file = new Blob(["\uFEFF" + righe.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(file);
+    const collegamento = document.createElement("a");
+    collegamento.href = url;
+    collegamento.download = "la-sposa-di-cristo-diario-" + new Date().toISOString().slice(0, 10) + ".txt";
+    document.body.appendChild(collegamento);
+    collegamento.click();
+    collegamento.remove();
+    URL.revokeObjectURL(url);
+
+    messaggio.textContent = "La copia del tuo diario è stata preparata. Custodiscila in un luogo sicuro. ❤️";
+    pulsante.disabled = false;
+    pulsante.textContent = "⬇️ Scarica una copia del mio diario";
+});
 
 // CONTATORI DI CARATTERI: aiutano a rispettare i limiti dei moduli.
 [
