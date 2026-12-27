@@ -4535,7 +4535,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:tipo==="studio_biblico"?riferimento:"Non previsto",description:descrizione,study_notes:approfondimento,study_sources:fonti,room_type:tipo}).select("id").single();
             if(error||!stanza)throw error||new Error("Stanza non creata.");
             const {error:membershipError}=await supabaseClient.from("studio_biblico_members").insert({room_id:stanza.id,user_id:user.id});
-            if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id).eq("host_id",user.id);throw membershipError;}
+            if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id);throw membershipError;}
             form.reset();aggiornaCampiTipo();message.textContent="La tua stanza è stata creata. Ora puoi entrare e accogliere gli altri partecipanti.";await caricaStanze();
         }catch(error){message.textContent="Non è stato possibile creare la stanza. Controlla i campi e riprova.";}
         finally{submit.disabled=false;}
