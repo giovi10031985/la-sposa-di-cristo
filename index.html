@@ -483,8 +483,10 @@ async function caricaDiario() {
 
     const { data: riflessioni, error } = await supabaseClient
         .from("diario_spirituale")
-        .select("*")
-        .eq("user_id", user.id);
+        .select("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato")
+        .eq("user_id", user.id)
+        .eq("tipo", "riflessione")
+        .order("created_at", { ascending: false });
 
     if (error) {
         message.textContent = "Non riesco a caricare il diario: " + error.message;
@@ -493,16 +495,12 @@ async function caricaDiario() {
 
     elenco.replaceChildren();
 
-    const soleRiflessioni = (riflessioni || []).filter(r => r.tipo !== "intenzione");
+    const soleRiflessioni = riflessioni || [];
 
     if (soleRiflessioni.length === 0) {
         message.textContent = "Il tuo diario è ancora vuoto. Puoi salvare qui la tua prima riflessione. ❤️";
         return;
     }
-
-    soleRiflessioni.sort((a, b) =>
-        new Date(b.created_at || 0) - new Date(a.created_at || 0)
-    );
 
     message.textContent = "Le tue riflessioni salvate ❤️";
 
