@@ -4500,7 +4500,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 scheda.appendChild(noteBox);
             }
             scheda.append(host,data,document.createElement("br"),entra);
-            if(stanza.host_id===user.id){
+            if(stanza.is_host===true){
                 const chiudi=document.createElement("button");chiudi.type="button";chiudi.textContent="Chiudi stanza";chiudi.style.marginLeft="8px";
                 chiudi.addEventListener("click",async()=>{chiudi.disabled=true;const {error:e}=await supabaseClient.from("studio_biblico_rooms").update({status:"closed"}).eq("id",stanza.id);if(e){message.textContent="Non è stato possibile chiudere la stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa.";await caricaStanze();}});
                 scheda.appendChild(chiudi);
@@ -4517,7 +4517,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 editor.append(labelNote,inputNote,inputNote._studioContatore,labelFonti,inputFonti,inputFonti._studioContatore,salva,annulla);
                 modifica.addEventListener("click",()=>{editor.hidden=!editor.hidden;});
                 annulla.addEventListener("click",()=>{inputNote.value=stanza.study_notes||"";inputFonti.value=stanza.study_sources||"";aggiornaContatoreNota?.();aggiornaContatoreFonti?.();editor.hidden=true;});
-                salva.addEventListener("click",async()=>{salva.disabled=true;message.textContent="Salvo l'approfondimento…";const {error:saveError}=await supabaseClient.from("studio_biblico_rooms").update({study_notes:inputNote.value.trim(),study_sources:inputFonti.value.trim()}).eq("id",stanza.id).eq("host_id",user.id);if(saveError){message.textContent="Non è stato possibile salvare le modifiche. Riprova.";salva.disabled=false;return;}message.textContent="Approfondimento e fonti aggiornati.";await caricaStanze();});
+                salva.addEventListener("click",async()=>{salva.disabled=true;message.textContent="Salvo l'approfondimento…";const {error:saveError}=await supabaseClient.from("studio_biblico_rooms").update({study_notes:inputNote.value.trim(),study_sources:inputFonti.value.trim()}).eq("id",stanza.id);if(saveError){message.textContent="Non è stato possibile salvare le modifiche. Riprova.";salva.disabled=false;return;}message.textContent="Approfondimento e fonti aggiornati.";await caricaStanze();});
                 scheda.append(modifica,editor);
                 }
             }
