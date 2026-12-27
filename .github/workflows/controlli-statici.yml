@@ -175,6 +175,9 @@ jobs:
               for required in ("enable row level security", "revoke all on table public.community_reports", "submit_community_report", "list_pending_community_reports", "resolve_community_report", "private.testimony_moderators"):
                   if required not in report_sql:
                       errors.append("Protezione segnalazioni incompleta: " + required)
+          deny_migration = Path("supabase/migrations/20261227212000_deny_direct_access_to_community_reports.sql")
+          if not deny_migration.is_file() or 'using (false)' not in deny_migration.read_text(encoding="utf-8").lower():
+              errors.append("La tabella delle segnalazioni deve avere una policy RLS di diniego diretto")
           queue_migration = Path("supabase/migrations/20261227211000_include_reported_content_in_moderator_queue.sql")
           if not queue_migration.is_file():
               errors.append("Migrazione contenuto segnalato per moderatori non trovata")
