@@ -568,9 +568,15 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
-        <label for="testimonianza-media"><strong>Immagine o video (facoltativo)</strong></label>
-        <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-describedby="testimonianza-media-aiuto">
-        <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. Il file resta riservato fino all'approvazione. Le immagini vengono rielaborate per rimuovere i metadati; per i video controlla e rimuovi eventuali dati di posizione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
+        <strong id="testimonianza-media-etichetta" style="display:block;margin-bottom:8px;">Aggiungi una foto o un video (facoltativo)</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;">
+            <button id="testimonianza-scatta-foto" type="button" style="background:#eee5f4;color:#45205f;">📷 Scatta una foto</button>
+            <button id="testimonianza-registra-video" type="button" style="background:#eee5f4;color:#45205f;">🎥 Registra un video</button>
+            <button id="testimonianza-scegli-galleria" type="button" style="background:#eee5f4;color:#45205f;">🖼️ Scegli dalla galleria</button>
+        </div>
+        <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-label="Allegato della testimonianza" aria-describedby="testimonianza-media-aiuto testimonianza-media-selezionato" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+        <small id="testimonianza-media-selezionato" role="status" aria-live="polite" style="display:block;margin:6px 0;"></small>
+        <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. I primi due pulsanti aprono la fotocamera se il dispositivo e il browser lo consentono; il terzo apre la galleria. Il file resta riservato fino all'approvazione. Le immagini vengono rielaborate per rimuovere i metadati; per i video controlla e rimuovi eventuali dati di posizione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
         <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="testimonianza-consenso" type="checkbox" required>
             <span>Confermo di aver evitato nomi, recapiti e dettagli identificativi, di avere il diritto di condividere l'eventuale allegato e il consenso delle persone riconoscibili, e acconsento alla pubblicazione del testo e dell'eventuale immagine o video nella Community soltanto dopo la revisione.</span>
@@ -2864,6 +2870,44 @@ collegaInvioProtetto("diario-form", async (e) => {
         await caricaIntenzioni();
     }
 });
+
+// APRE FOTOCAMERA O GALLERIA SOLO DOPO UNA SCELTA ESPLICITA
+const selettoreMediaTestimonianza = document.getElementById("testimonianza-media");
+const statoMediaTestimonianza = document.getElementById("testimonianza-media-selezionato");
+if (selettoreMediaTestimonianza) {
+    const apriSelettoreMedia = (accetta, usaFotocamera) => {
+        selettoreMediaTestimonianza.value = "";
+        selettoreMediaTestimonianza.accept = accetta;
+        if (usaFotocamera) {
+            selettoreMediaTestimonianza.setAttribute("capture", "environment");
+        } else {
+            selettoreMediaTestimonianza.removeAttribute("capture");
+        }
+        selettoreMediaTestimonianza.click();
+    };
+    document.getElementById("testimonianza-scatta-foto")?.addEventListener("click", () => {
+        apriSelettoreMedia("image/jpeg,image/png,image/webp", true);
+    });
+    document.getElementById("testimonianza-registra-video")?.addEventListener("click", () => {
+        apriSelettoreMedia("video/mp4,video/webm", true);
+    });
+    document.getElementById("testimonianza-scegli-galleria")?.addEventListener("click", () => {
+        apriSelettoreMedia("image/jpeg,image/png,image/webp,video/mp4,video/webm", false);
+    });
+    selettoreMediaTestimonianza.addEventListener("change", () => {
+        const file = selettoreMediaTestimonianza.files?.[0];
+        if (statoMediaTestimonianza) {
+            statoMediaTestimonianza.textContent = file
+                ? "Allegato selezionato: " + file.name + ". Potrai inviarlo insieme alla testimonianza."
+                : "";
+        }
+    });
+    document.getElementById("testimonianza-form")?.addEventListener("reset", () => {
+        if (statoMediaTestimonianza) statoMediaTestimonianza.textContent = "";
+        selettoreMediaTestimonianza.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
+        selettoreMediaTestimonianza.removeAttribute("capture");
+    });
+}
 
 // INVIA UNA TESTIMONIANZA PRIVATA IN ATTESA DI REVISIONE
 collegaInvioProtetto("testimonianza-form", async (e) => {
