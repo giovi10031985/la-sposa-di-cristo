@@ -310,7 +310,7 @@ jobs:
               "creazione riservata alla sessione autenticata": r'utenteSessioneAttivo!==user\.id',
               "elenco stanze aperte dal database": r'from\("studio_biblico_rooms"\)[\s\S]*?\.eq\("status","open"\)',
               "adesione dell'utente alla stanza": r'from\("studio_biblico_members"\)[\s\S]*?\.insert\(\{ room_id: studyRoomId, user_id: user\.id \}\)',
-              "chiusura stanza riservata al creatore": r'\.update\(\{ status: "closed" \}\)\.eq\("id", stanza\.id\)\.eq\("host_id", user\.id\)',
+              "chiusura stanza riservata al creatore": r'\.update\(\{\s*status:\s*"closed"\s*\}\)\.eq\("id",\s*stanza\.id\)\.eq\("host_id",\s*user\.id\)',
               "richiesta token distinta per ogni stanza comunitaria": r'body: \{ room: roomName, studyRoomId \}',
               "etichetta audio per lo studio comunitario": r'roomName === "studio_personale" \? "Studio biblico comunitario"'
           }
