@@ -226,6 +226,9 @@ jobs:
           for description, pattern in navigation_accessibility_requirements.items():
               if not re.search(pattern, html_source):
                   errors.append("Accessibilità navigazione mancante o modificata: " + description)
+          if 'updateViaCache: "none"' not in html_source:
+              errors.append("Il service worker deve verificare gli aggiornamenti senza usare la cache HTTP")
+
           password_toggles = re.findall(r'<button\b([^>]*\bdata-password-target="([^"]+)"[^>]*)>', html_source)
           if not password_toggles:
               errors.append("Non sono presenti controlli mostra/nascondi password")
