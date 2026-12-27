@@ -54,3 +54,15 @@ Il frontend attuale è contenuto in `index.html`. Le modifiche pubblicate sul br
 
 - L'area Account include il recupero della password tramite email e un modulo dedicato per impostarne una nuova dopo il collegamento di recupero. La nuova password va confermata prima del salvataggio e può essere mostrata o nascosta su richiesta. Il flusso usa Supabase Auth e mostra messaggi generici per non rivelare se un indirizzo email è registrato.
 - Il modulo di registrazione chiede di confermare la password prima di inviare i dati a Supabase Auth, così da intercettare eventuali errori di digitazione.
+
+## Configurazione necessaria prima delle registrazioni pubbliche
+
+Il codice frontend per registrazione, conferma email e recupero password è presente, ma la consegna delle email non è ancora pronta per un pubblico esterno. Il servizio SMTP predefinito di Supabase è destinato allo sviluppo e invia soltanto a indirizzi autorizzati del team. Prima di aprire le iscrizioni:
+
+1. Configurare un provider SMTP transazionale (per esempio Resend, Brevo, Postmark, SendGrid o AWS SES) in **Supabase → Authentication → Emails → SMTP Settings**. Verificare il dominio mittente e configurare SPF, DKIM e DMARC presso il provider.
+2. In **Authentication → URL Configuration**, impostare come Site URL `https://giovi10031985.github.io/la-sposa-di-cristo/` e consentire lo stesso URL tra i redirect URL. I flussi di registrazione e recupero password lo usano come destinazione.
+3. In **Authentication → Sign In / Providers → Email**, mantenere attiva la conferma dell'indirizzo email.
+4. Attivare **Leaked Password Protection** nelle impostazioni di sicurezza delle password, se disponibile per il piano del progetto.
+5. Eseguire prove con account di test: registrazione, ricezione e apertura della conferma, accesso, richiesta di recupero, apertura del link e salvataggio della nuova password. Non usare account personali reali per le prove distruttive.
+
+Non salvare credenziali SMTP, chiavi API o segreti nel repository o nel codice frontend: inserirli esclusivamente nelle impostazioni protette del provider e di Supabase. Finché SMTP e prove email non sono completati, non considerare verificata la registrazione pubblica.
