@@ -1131,27 +1131,24 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
         if (!window.confirm("Vuoi rifiutare ed eliminare definitivamente questo contenuto ancora in attesa?")) return;
         rifiuta.dataset.inCorso = "true";
         rifiuta.disabled = true;
-        let risultatoRifiuto;
         try {
-            risultatoRifiuto = await supabaseClient.rpc(
+            const risultatoRifiuto = await supabaseClient.rpc(
                 "reject_pending_community_item",
                 { p_kind: tipo, p_item_id: id }
             );
+            const { data: riuscita, error } = risultatoRifiuto;
+            if (error || riuscita !== true) {
+                messaggio.textContent = "Non è stato possibile rifiutare il contenuto. Riprova.";
+                return;
+            }
+            messaggio.textContent = "Contenuto rifiutato ed eliminato.";
+            await aggiorna();
         } catch (errore) {
             messaggio.textContent = "Connessione non disponibile: non è stato possibile rifiutare il contenuto. Riprova.";
-            rifiuta.dataset.inCorso = "false";
+        } finally {
             rifiuta.dataset.inCorso = "false";
             rifiuta.disabled = false;
-            return;
         }
-        const { data: riuscita, error } = risultatoRifiuto;
-        if (error || riuscita !== true) {
-            messaggio.textContent = "Non è stato possibile rifiutare il contenuto. Riprova.";
-            rifiuta.disabled = false;
-            return;
-        }
-        messaggio.textContent = "Contenuto rifiutato ed eliminato.";
-        await aggiorna();
     });
     return rifiuta;
 }
