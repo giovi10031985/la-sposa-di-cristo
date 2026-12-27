@@ -3515,7 +3515,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             stanzaAttiva = stanza;
             microfono.disabled = false;
             esci.disabled = false;
-            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : roomName === "studio" ? "Studio biblico" : "Preghiera comunitaria") + ". Microfono spento.");
+            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : roomName === "studio" ? "Studio biblico" : roomName === "studio_personale" ? "Studio biblico comunitario" : "Preghiera comunitaria") + ". Microfono spento.");
         } catch (errore) {
             aggiornaStato(errore?.message || "Non è stato possibile entrare. Riprova più tardi.");
         } finally {
