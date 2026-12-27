@@ -202,6 +202,15 @@ jobs:
               if not re.search(pattern, html_source, re.DOTALL):
                   errors.append("Controllo privacy frontend mancante o modificato: " + description)
 
+          export_requirements = {
+              "esportazione limitata all'account autenticato": r'\.from\("diario_spirituale"\)\s*\.select\("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata"\)\s*\.eq\("user_id", user\.id\)',
+              "esportazione con verifica della sessione corrente": r'erroreSessioneCorrente\s*\|\|\s*sessioneCorrente\?\.user\?\.id\s*!==\s*user\.id',
+              "esportazione di intenzioni e testimonianze": r'elemento\.tipo\s*===\s*"intenzione"|elemento\.tipo\s*===\s*"testimonianza"'
+          }
+          for description, pattern in export_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Controllo esportazione personale mancante o modificato: " + description)
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
