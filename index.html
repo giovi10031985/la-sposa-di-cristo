@@ -1399,6 +1399,30 @@ async function caricaTestimonianze() {
     }
 
     elenco.replaceChildren();
+
+    // Identifica soltanto le testimonianze in attesa appartenenti alla sessione corrente.
+    // L'identificativo dell'autore non viene richiesto né mostrato nella lista pubblica.
+    let mieTestimonianzeInAttesa = new Set();
+    let proprietarioTestimonianze = null;
+    try {
+        const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+        if (!userError && user && utenteSessioneAttivo === user.id) {
+            proprietarioTestimonianze = user.id;
+            const { data: mie, error: erroreMie } = await supabaseClient
+                .from("diario_spirituale")
+                .select("id")
+                .eq("user_id", user.id)
+                .eq("tipo", "testimonianza")
+                .eq("approvata", false);
+            if (!erroreMie && Array.isArray(mie)) {
+                mieTestimonianzeInAttesa = new Set(mie.map((elemento) => elemento.id));
+            }
+        }
+    } catch (errore) {
+        // La consultazione pubblica resta disponibile anche se non si riesce
+        // a caricare l'elenco personale delle testimonianze in attesa.
+    }
+
     if (!testimonianze || testimonianze.length === 0) {
         const vuoto = document.createElement("p");
         vuoto.textContent = "Non ci sono ancora testimonianze pubblicate. Se lo desideri, puoi essere tra le prime persone a condividere la tua esperienza. ❤️";
@@ -1432,6 +1456,44 @@ async function caricaTestimonianze() {
             const data = document.createElement("small");
             data.textContent = new Date(testimonianza.created_at).toLocaleDateString("it-IT");
             scheda.appendChild(data);
+        }
+        if (!testimonianza.approvata && mieTestimonianzeInAttesa.has(testimonianza.id) && proprietarioTestimonianze) {
+            const elimina = document.createElement("button");
+            elimina.type = "button";
+            elimina.textContent = "Ritira la mia testimonianza";
+            elimina.style.cssText = "display:block;margin-top:12px;background:#eee5f4;color:#45205f;";
+            elimina.addEventListener("click", async () => {
+                if (elimina.dataset.inCorso === "true") return;
+                if (!window.confirm("Vuoi ritirare questa testimonianza ancora in attesa? Verrà eliminata e non sarà pubblicata.")) return;
+                elimina.dataset.inCorso = "true";
+                elimina.disabled = true;
+                try {
+                    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+                    if (userError || !user || user.id !== proprietarioTestimonianze || utenteSessioneAttivo !== user.id) {
+                        document.getElementById("testimonianza-message").textContent = "La sessione è cambiata. Accedi nuovamente prima di ritirare la testimonianza.";
+                        return;
+                    }
+                    const { error: erroreEliminazione } = await supabaseClient
+                        .from("diario_spirituale")
+                        .delete()
+                        .eq("id", testimonianza.id)
+                        .eq("user_id", user.id)
+                        .eq("tipo", "testimonianza")
+                        .eq("approvata", false);
+                    if (erroreEliminazione) {
+                        document.getElementById("testimonianza-message").textContent = "Non è stato possibile ritirare la testimonianza. Riprova.";
+                        return;
+                    }
+                    document.getElementById("testimonianza-message").textContent = "La tua testimonianza in attesa è stata ritirata. Non verrà pubblicata.";
+                    await caricaTestimonianze();
+                } catch (errore) {
+                    document.getElementById("testimonianza-message").textContent = "Connessione non disponibile: non è stato possibile ritirare la testimonianza.";
+                } finally {
+                    elimina.dataset.inCorso = "false";
+                    elimina.disabled = false;
+                }
+            });
+            scheda.appendChild(elimina);
         }
         elenco.appendChild(scheda);
     });
