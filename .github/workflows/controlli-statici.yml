@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verifica:
-    name: HTML, collegamenti e JavaScript
+    name: HTML, accessibilità di base e JavaScript
     runs-on: ubuntu-latest
     steps:
       - name: Scarica il repository
@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verifica struttura HTML e collegamenti interni
+      - name: Verifica struttura HTML, etichette e collegamenti
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
@@ -35,17 +35,40 @@ jobs:
                   self.ids = []
                   self.fragments = []
                   self.inline_scripts = []
+                  self.controls = []
+                  self.labels_for = set()
+                  self.label_depth = 0
+                  self.images_without_alt = []
+                  self.blank_links_without_rel = []
                   self._script = None
-                  self.errors = []
 
-              def handle_starttag(self, tag, attrs):
-                  attrs = dict(attrs)
+              def handle_starttag(self, tag, raw_attrs):
+                  attrs = dict(raw_attrs)
                   if attrs.get("id"):
                       self.ids.append(attrs["id"])
                   if tag == "a":
                       href = attrs.get("href", "")
                       if href.startswith("#") and len(href) > 1:
                           self.fragments.append(href[1:])
+                      if attrs.get("target") == "_blank":
+                          rel = set(attrs.get("rel", "").lower().split())
+                          if not {"noopener", "noreferrer"} & rel:
+                              self.blank_links_without_rel.append(href or "(senza href)")
+                  if tag == "label":
+                      self.label_depth += 1
+                      if attrs.get("for"):
+                          self.labels_for.add(attrs["for"])
+                  if tag in {"input", "textarea", "select"}:
+                      if tag == "input" and attrs.get("type", "").lower() == "hidden":
+                          return
+                      self.controls.append({
+                          "tag": tag,
+                          "id": attrs.get("id"),
+                          "wrapped": self.label_depth > 0,
+                          "aria_label": bool(attrs.get("aria-label") or attrs.get("aria-labelledby"))
+                      })
+                  if tag == "img" and "alt" not in attrs:
+                      self.images_without_alt.append(attrs.get("src", "(immagine senza src)"))
                   if tag == "script" and "src" not in attrs:
                       self._script = []
 
@@ -54,6 +77,8 @@ jobs:
                       self._script.append(data)
 
               def handle_endtag(self, tag):
+                  if tag == "label" and self.label_depth:
+                      self.label_depth -= 1
                   if tag == "script" and self._script is not None:
                       self.inline_scripts.append("".join(self._script))
                       self._script = None
@@ -66,21 +91,39 @@ jobs:
           audit.feed(path.read_text(encoding="utf-8"))
           duplicates = sorted({item for item in audit.ids if audit.ids.count(item) > 1})
           missing = sorted(set(audit.fragments) - set(audit.ids))
+          unlabeled = [
+              f"{item['tag']}#{item['id'] or '(senza id)'}"
+              for item in audit.controls
+              if not item["wrapped"] and not item["aria_label"]
+              and (not item["id"] or item["id"] not in audit.labels_for)
+          ]
 
+          errors = []
           if duplicates:
-              print("ID duplicati:", ", ".join(duplicates))
-              sys.exit(1)
+              errors.append("ID duplicati: " + ", ".join(duplicates))
           if missing:
-              print("Destinazioni interne mancanti:", ", ".join("#" + item for item in missing))
-              sys.exit(1)
+              errors.append("Destinazioni interne mancanti: " + ", ".join("#" + item for item in missing))
+          if unlabeled:
+              errors.append("Campi senza etichetta accessibile: " + ", ".join(unlabeled))
+          if audit.images_without_alt:
+              errors.append("Immagini senza attributo alt: " + ", ".join(audit.images_without_alt))
+          if audit.blank_links_without_rel:
+              errors.append("Link target=_blank senza protezione rel: " + ", ".join(audit.blank_links_without_rel))
           if not audit.inline_scripts:
-              sys.exit("ERRORE: nessuno script JavaScript inline trovato")
+              errors.append("Nessuno script JavaScript inline trovato")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
 
           Path("inline-scripts").mkdir(exist_ok=True)
           for number, script in enumerate(audit.inline_scripts, 1):
               Path(f"inline-scripts/script-{number}.js").write_text(script, encoding="utf-8")
 
-          print(f"OK: {len(audit.ids)} ID univoci, {len(audit.fragments)} collegamenti interni e {len(audit.inline_scripts)} script inline.")
+          print(
+              f"OK: {len(audit.ids)} ID univoci, {len(audit.fragments)} collegamenti interni, "
+              f"{len(audit.controls)} campi con etichette accessibili e "
+              f"{len(audit.inline_scripts)} script inline."
+          )
           PY
 
       - name: Verifica sintassi JavaScript
