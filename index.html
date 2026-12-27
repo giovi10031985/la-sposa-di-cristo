@@ -869,6 +869,13 @@ async function caricaDiario() {
             scheda.appendChild(data);
         }
 
+        const statoPubblicazione = document.createElement("p");
+        statoPubblicazione.style.cssText = "margin:10px 0;padding:8px 11px;border-radius:8px;background:" + (riflessione.pubblicato ? "#edf7ef" : "#f4eef8") + ";color:" + (riflessione.pubblicato ? "#285b35" : "#5b4270") + ";font-size:14px;";
+        statoPubblicazione.textContent = riflessione.pubblicato
+            ? "🌍 Condivisa nella Community"
+            : "🔒 Privata: visibile soltanto a te";
+        scheda.appendChild(statoPubblicazione);
+
         if (riflessione.pubblicato) {
             const ritira = document.createElement("button");
             ritira.type = "button";
