@@ -561,8 +561,10 @@ jobs:
                   if phrase not in media_lower:
                       errors.append("Configurazione allegati non sicura o incompleta: " + phrase)
 
-          if not re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.createSignedUrl\(', html_source):
-              errors.append("Gli allegati delle testimonianze devono essere serviti con URL firmati")
+          if 'functions.invoke("testimony-media"' not in html_source:
+              errors.append("Gli allegati delle testimonianze devono passare dall'endpoint che protegge i percorsi Storage")
+          if re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.createSignedUrl\(', html_source):
+              errors.append("La UI non deve creare URL firmati usando percorsi Storage esposti dal database")
           if re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.getPublicUrl\(', html_source):
               errors.append("Il bucket privato non deve usare URL pubblici per gli allegati")
           if "async function creaUrlLocaleMediaTestimonianza" not in html_source or '.storage.from("testimonianze-media")' not in html_source or ".download(percorso)" not in html_source:
