@@ -139,6 +139,23 @@ nav a {
 button[hidden] { display: none; }
 
 #logout-button { margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 20px; background: #6b477e; color: white; cursor: pointer; }
+
+.home-hero { text-align: center; overflow: hidden; background: radial-gradient(circle at 50% 0%, #f5eafa 0, #fff 58%); }
+.home-emblema { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; margin: 4px auto 10px; border-radius: 50%; background: #f3e8fa; box-shadow: 0 0 0 8px rgba(155,101,181,.08); }
+.mani-preghiera { display: inline-block; font-size: 46px; animation: mani-respiro 3.8s ease-in-out infinite; transform-origin: 50% 70%; }
+.luce-emblema { position: absolute; top: 3px; right: 7px; color: #b47acb; font-size: 20px; animation: luce-pulse 2.8s ease-in-out infinite; }
+@keyframes mani-respiro { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.035); } }
+@keyframes luce-pulse { 0%,100% { opacity: .45; transform: scale(.85) rotate(0deg); } 50% { opacity: 1; transform: scale(1.15) rotate(18deg); } }
+.versetto-home { max-width: 650px; margin: 22px auto; padding: 16px 20px; border-left: 3px solid #9b65b5; background: #fbf8fd; text-align: left; border-radius: 0 12px 12px 0; }
+.versetto-home strong { display: block; margin-top: 10px; color: #713b91; }
+.home-azioni { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
+.button-secondario { background: #eee5f4; color: #45205f; }
+.home-bacheca { margin-top: 24px; padding-top: 18px; border-top: 1px solid #eadcf2; text-align: left; }
+.home-riflessione { background: #fbf8fd; border: 1px solid #eadcf2; border-radius: 12px; padding: 15px; margin: 12px 0; }
+.home-riflessione h4 { margin: 0 0 8px; color: #713b91; }
+.home-riflessione p { white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { .mani-preghiera, .luce-emblema { animation: none; } }
+
 </style>
 </head>
 
@@ -238,19 +255,31 @@ button[hidden] { display: none; }
     <p style="font-size:13px;color:#684d78;">La copia viene preparata sul tuo dispositivo e comprende soltanto i contenuti del tuo account.</p>
     <div id="diario-elenco" aria-live="polite"></div>
     </section>
-<section id="home">
-    <h2>Benvenuti nella nostra famiglia</h2>
+<section id="home" class="home-hero">
+    <div class="home-emblema" aria-hidden="true"><span class="mani-preghiera">🙏</span><span class="luce-emblema">✦</span></div>
+    <h2>Benvenuti nella famiglia di Cristo</h2>
     <p>
-        Questo è uno spazio dedicato a tutti coloro che desiderano
-        camminare insieme nella fede, condividere l'amore di Cristo
-        e crescere nella conoscenza della Parola di Dio.
+        Un luogo in cui ritrovarsi nella Parola di Dio, custodire ciò che nasce
+        nella preghiera e condividere, con libertà e rispetto, le riflessioni
+        che possono edificare anche gli altri.
     </p>
-    <p><strong>Insieme nell'amore di Cristo ❤️</strong></p>
-    <p>
-        "Vi do un comandamento nuovo: che vi amiate gli uni gli altri.
-        Come io vi ho amati, anche voi amatevi gli uni gli altri."
-    </p>
-    <p><strong>Giovanni 13:34</strong></p>
+    <blockquote class="versetto-home">
+        «Vi do un comandamento nuovo: che vi amiate gli uni gli altri.
+        Come io vi ho amati, anche voi amatevi gli uni gli altri.»
+        <strong>Giovanni 13:34</strong>
+    </blockquote>
+    <div class="home-azioni">
+        <a class="button" href="#bibbia">📖 Apri la Bibbia</a>
+        <a class="button button-secondario" href="#diario">✍️ Scrivi una riflessione</a>
+    </div>
+    <div class="home-bacheca">
+        <h3>🌿 Riflessioni condivise</h3>
+        <p>Qui trovi le riflessioni che le persone hanno scelto liberamente di pubblicare. Quelle custodite in privato nei diari personali non vengono mostrate.</p>
+        <div id="home-riflessioni-elenco" aria-live="polite">
+            <p>Caricamento delle riflessioni condivise...</p>
+        </div>
+        <p><a href="#community">Vai alla Community e partecipa alla condivisione →</a></p>
+    </div>
 </section>
 
 <section id="community">
@@ -990,6 +1019,51 @@ async function caricaRichiestePreghieraPubbliche() {
     });
 }
 
+// HOME: mostra una breve anteprima delle sole riflessioni rese pubbliche.
+function mostraRiflessioniHome(riflessioni) {
+    const elencoHome = document.getElementById("home-riflessioni-elenco");
+    if (!elencoHome) return;
+    elencoHome.replaceChildren();
+
+    if (!riflessioni || riflessioni.length === 0) {
+        const vuoto = document.createElement("p");
+        vuoto.textContent = "Non ci sono ancora riflessioni pubblicate. Quando qualcuno sceglierà di condividerne una, apparirà qui. ❤️";
+        elencoHome.appendChild(vuoto);
+        return;
+    }
+
+    riflessioni.slice(0, 3).forEach((riflessione) => {
+        const scheda = document.createElement("article");
+        scheda.className = "home-riflessione";
+        const titolo = document.createElement("h4");
+        titolo.textContent = riflessione.titolo || "Una riflessione nella fede";
+        scheda.appendChild(titolo);
+
+        if (riflessione.versetto) {
+            const versetto = document.createElement("p");
+            versetto.textContent = "«" + riflessione.versetto + "»";
+            scheda.appendChild(versetto);
+        }
+        if (riflessione.riferimento_biblico) {
+            const riferimento = document.createElement("small");
+            riferimento.textContent = riflessione.riferimento_biblico;
+            scheda.appendChild(riferimento);
+        }
+        if (riflessione.meditazione) {
+            const meditazione = document.createElement("p");
+            const testo = riflessione.meditazione.trim();
+            meditazione.textContent = testo.length > 260 ? testo.slice(0, 257) + "…" : testo;
+            scheda.appendChild(meditazione);
+        }
+        if (riflessione.created_at) {
+            const data = document.createElement("small");
+            data.textContent = new Date(riflessione.created_at).toLocaleDateString("it-IT");
+            scheda.appendChild(data);
+        }
+        elencoHome.appendChild(scheda);
+    });
+}
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
     const elenco = document.getElementById("community-elenco");
@@ -1002,9 +1076,11 @@ async function caricaCommunity() {
 
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le riflessioni condivise.";
+        mostraRiflessioniHome(null);
         return;
     }
 
+    mostraRiflessioniHome(riflessioni);
     elenco.replaceChildren();
 
     if (!riflessioni || riflessioni.length === 0) {
