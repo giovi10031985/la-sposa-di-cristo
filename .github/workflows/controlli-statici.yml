@@ -547,6 +547,38 @@ jobs:
               if "SUPABASE_SERVICE_ROLE_KEY" in html_source or "service_role" in html_source.lower():
                   errors.append("La chiave privilegiata non deve comparire nel frontend")
 
+          # L'identità dei richiedenti non deve essere leggibile via Data API:
+          # la Community riceve solo colonne pubbliche; user_id resta interno a RLS/RPC.
+          prayer_grants_path = Path("supabase/migrations/20261227193000_grant_limited_prayer_request_access.sql")
+          if not prayer_grants_path.is_file():
+              errors.append("Migrazione dei permessi Community non trovata")
+          else:
+              prayer_grants = prayer_grants_path.read_text(encoding="utf-8")
+              for table in ("community_prayer_requests", "community_comments", "diario_spirituale"):
+                  match = re.search(
+                      r"grant\\s+select\\s*\\(([^)]*)\\)\\s*on\\s+table\\s+public\\." + table + r"\\s+to\\s+anon,\\s*authenticated",
+                      prayer_grants,
+                      re.IGNORECASE | re.DOTALL
+                  )
+                  if not match:
+                      errors.append("Permessi di lettura limitati mancanti per " + table)
+                  elif re.search(r"\\buser_id\\b", match.group(1), re.IGNORECASE):
+                      errors.append("La colonna user_id non deve essere leggibile dal client: " + table)
+
+              if not re.search(
+                  r"grant\\s+insert\\s*\\(\\s*user_id\\s*,\\s*content\\s*\\)\\s*on\\s+table\\s+public\\.community_prayer_requests\\s+to\\s+authenticated",
+                  prayer_grants,
+                  re.IGNORECASE | re.DOTALL
+              ):
+                  errors.append("Inserimento richieste di preghiera con proprietario verificato mancante")
+
+          public_prayer_query = re.search(
+              r'from\\(["\\']community_prayer_requests["\\']\\)\\s*\\.select\\(["\\']([^"\\']+)["\\']\\)',
+              html_source
+          )
+          if not public_prayer_query or "user_id" in public_prayer_query.group(1).lower():
+              errors.append("La bacheca pubblica non deve richiedere o mostrare user_id")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
