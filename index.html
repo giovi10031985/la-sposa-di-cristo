@@ -2320,6 +2320,19 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             return;
         }
 
+        // Includiamo anche i commenti scritti dall'utente, senza esportare
+        // contenuti appartenenti ad altri account.
+        const { data: commentiPersonali, error: erroreCommenti } = await supabaseClient
+            .from("community_comments")
+            .select("content, created_at, approved")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true });
+
+        if (erroreCommenti) {
+            messaggio.textContent = "Non è stato possibile preparare la copia completa. Riprova.";
+            return;
+        }
+
         // Se l'account cambia durante l'esportazione, non creare un file usando
         // una sessione ormai terminata o sostituita da un altro account.
         if (utenteSessioneAttivo !== user.id) {
@@ -2336,7 +2349,8 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
         }
 
         if ((!contenuti || contenuti.length === 0) &&
-            (!richiestePreghiera || richiestePreghiera.length === 0)) {
+            (!richiestePreghiera || richiestePreghiera.length === 0) &&
+            (!commentiPersonali || commentiPersonali.length === 0)) {
             messaggio.textContent = "Non ci sono ancora contenuti da esportare.";
             return;
         }
@@ -2371,6 +2385,18 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
                 righe.push((indice + 1) + ". " + (richiesta.created_at ? new Date(richiesta.created_at).toLocaleString("it-IT") : "Data non disponibile"));
                 righe.push(richiesta.content || "");
                 righe.push("Stato: " + (richiesta.approved ? "approvata" : "in attesa di revisione"));
+            });
+            righe.push("");
+        }
+
+        if (commentiPersonali && commentiPersonali.length > 0) {
+            righe.push("========================================");
+            righe.push("I MIEI COMMENTI NELLA COMMUNITY");
+            commentiPersonali.forEach((commento, indice) => {
+                righe.push("----------------------------------------");
+                righe.push((indice + 1) + ". " + (commento.created_at ? new Date(commento.created_at).toLocaleString("it-IT") : "Data non disponibile"));
+                righe.push(commento.content || "");
+                righe.push("Stato: " + (commento.approved ? "visibile" : "in attesa di revisione"));
             });
             righe.push("");
         }
