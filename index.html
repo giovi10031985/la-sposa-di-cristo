@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>La Sposa di Cristo | Fede, preghiera e condivisione</title>
 <meta name="description" content="Uno spazio cristiano per custodire riflessioni, condividere testimonianze, pregare insieme e crescere nella Parola di Dio.">
 <meta name="theme-color" content="#5b287d">
@@ -1428,6 +1429,7 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
     const durata = 5 * 60;
     let rimanenti = durata;
     let intervallo = null;
+    let scadenza = null;
 
     const mostraTempo = () => {
         const minuti = Math.floor(rimanenti / 60);
@@ -1451,11 +1453,23 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         }
     };
 
+    const aggiornaTempo = () => {
+        if (scadenza === null) return;
+        rimanenti = Math.max(0, Math.ceil((scadenza - Date.now()) / 1000));
+        mostraTempo();
+        aggiornaGuida();
+        if (rimanenti === 0) {
+            ferma();
+            message.textContent = "Il momento di quiete è terminato. Che la pace del Signore accompagni la tua giornata. ❤️";
+        }
+    };
+
     const ferma = () => {
         if (intervallo !== null) {
             clearInterval(intervallo);
             intervallo = null;
         }
+        scadenza = null;
         start.disabled = rimanenti === 0;
         pause.disabled = true;
     };
@@ -1465,15 +1479,9 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         start.disabled = true;
         pause.disabled = false;
         message.textContent = "Prenditi questo tempo con calma, alla presenza del Signore.";
-        intervallo = setInterval(() => {
-            rimanenti -= 1;
-            mostraTempo();
-            aggiornaGuida();
-            if (rimanenti <= 0) {
-                ferma();
-                message.textContent = "Il momento di quiete è terminato. Che la pace del Signore accompagni la tua giornata. ❤️";
-            }
-        }, 1000);
+        scadenza = Date.now() + rimanenti * 1000;
+        intervallo = setInterval(aggiornaTempo, 250);
+        aggiornaTempo();
     });
 
     pause.addEventListener("click", () => {
