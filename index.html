@@ -1484,6 +1484,45 @@ async function caricaCommunity() {
         : "Non hai ancora effettuato l’accesso.";
 }
 
+// Sincronizza l’interfaccia anche quando la sessione cambia in un’altra scheda.
+let utenteSessioneAttivo = null;
+let codaAggiornamentoSessione = Promise.resolve();
+supabaseClient.auth.onAuthStateChange((evento, sessione) => {
+    if (evento === "INITIAL_SESSION") return; // Il ripristino iniziale è gestito da getSession().
+
+    if (evento === "SIGNED_IN" && sessione?.user) {
+        if (utenteSessioneAttivo === sessione.user.id) return;
+        utenteSessioneAttivo = sessione.user.id;
+        aggiornaInterfacciaAccount(sessione.user);
+        codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
+            await caricaDiario();
+            await caricaIntenzioni();
+            await caricaTestimonianze();
+            await aggiornaAreaModerazione();
+            await caricaCommunity();
+        }).catch(() => {
+            document.getElementById("auth-message").textContent = "Accesso effettuato, ma alcuni contenuti non si sono aggiornati. Riprova tra poco.";
+        });
+        return;
+    }
+
+    if (evento === "SIGNED_OUT") {
+        utenteSessioneAttivo = null;
+        aggiornaInterfacciaAccount(null);
+        document.getElementById("moderazione-testimonianze").hidden = true;
+        codaAggiornamentoSessione = codaAggiornamentoSessione.then(async () => {
+            const esiti = await Promise.allSettled([
+                caricaDiario(), caricaIntenzioni(), caricaTestimonianze(), caricaCommunity()
+            ]);
+            if (esiti.some((esito) => esito.status === "rejected")) {
+                document.getElementById("auth-message").textContent = "Sessione terminata. Alcuni elenchi non si sono aggiornati: ricarica la pagina.";
+            }
+        }).catch(() => {
+            document.getElementById("auth-message").textContent = "Sessione terminata. Ricarica la pagina per aggiornare i contenuti.";
+        });
+    }
+});
+
 // ESPORTAZIONE PERSONALE: crea una copia locale dei contenuti dell'account.
 document.getElementById("esporta-diario").addEventListener("click", async () => {
     const pulsante = document.getElementById("esporta-diario");
@@ -1636,12 +1675,6 @@ collegaInvioProtetto("signup-form", async (e) => {
 
     if (data.session && data.user) {
         message.textContent = "Registrazione completata! Benvenuta nella famiglia Sposa di Cristo. ❤️";
-        aggiornaInterfacciaAccount(data.user);
-        await caricaDiario();
-        await caricaCommunity();
-        await caricaIntenzioni();
-        await caricaTestimonianze();
-        await aggiornaAreaModerazione();
     } else {
         message.textContent = "Registrazione completata! Controlla la tua email e conferma l'indirizzo per attivare l'accesso.";
     }
@@ -1664,13 +1697,6 @@ collegaInvioProtetto("login-form", async (e) => {
         message.textContent = error.message;
     } else {
         message.textContent = "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
-        const { data: { user } } = await supabaseClient.auth.getUser();
-        aggiornaInterfacciaAccount(user);
-        await caricaDiario();
-        await caricaCommunity();
-        await caricaIntenzioni();
-        await caricaTestimonianze();
-        await aggiornaAreaModerazione();
     }
 });
 
@@ -1687,6 +1713,7 @@ caricaRichiestePreghieraPubbliche();
         if (error) {
             messaggio.textContent = "Non riesco a verificare l'accesso in questo momento. Ricarica la pagina e riprova.";
         } else if (session) {
+            utenteSessioneAttivo = session.user.id;
             aggiornaInterfacciaAccount(session.user);
             await caricaDiario();
             await caricaCommunity();
@@ -1724,20 +1751,8 @@ document.getElementById("logout-button").addEventListener("click", async () => {
             return;
         }
 
-        aggiornaInterfacciaAccount(null);
-        document.getElementById("moderazione-testimonianze").hidden = true;
         message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
-
-        // Un problema nel ricaricare un elenco non deve far sembrare fallito il logout.
-        const aggiornamenti = await Promise.allSettled([
-            caricaDiario(),
-            caricaIntenzioni(),
-            caricaTestimonianze(),
-            caricaCommunity()
-        ]);
-        if (aggiornamenti.some((elemento) => elemento.status === "rejected")) {
-            message.textContent = "Hai effettuato la disconnessione. Alcuni contenuti non si sono aggiornati: ricarica la pagina quando la connessione sarà disponibile.";
-        }
+        // L’evento SIGNED_OUT aggiorna gli elenchi e nasconde l’area riservata.
     } finally {
         pulsante.dataset.disconnessioneInCorso = "false";
         pulsante.disabled = false;
