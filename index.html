@@ -820,7 +820,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p><em>Signore Gesù, eccomi davanti a Te. Ti adoro e ti ringrazio per il tuo amore. Perdonami dove ho sbagliato, guidami con la tua Parola e donami la forza di compiere il bene. Ti affido ciò che porto nel cuore e ricordo davanti a Te chi attraversa una prova. Insegnami ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
         <p>Se lo desideri, puoi concludere con il <strong>Padre nostro</strong> (Matteo 6,9-13).</p>
         <label for="adorazione-nota-diario"><strong>Che cosa desideri custodire di questo momento?</strong></label>
-        <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..."></textarea>
+        <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" aria-describedby="adorazione-nota-diario-contatore" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..."></textarea>
+        <small id="adorazione-nota-diario-contatore" aria-live="polite">0/3000 caratteri</small>
         <button id="salva-adorazione-diario" type="button">📖 Custodisci questo momento nel Diario</button>
         <p id="salva-adorazione-message" role="status" aria-live="polite"></p>
     </article>
@@ -3376,6 +3377,12 @@ async function salvaVoceNelDiario({ titolo, versetto = "", riferimento = "", med
     if (error) return { ok: false, message: "Non è stato possibile salvare nel Diario. Verifica la connessione e riprova." };
     return { ok: true };
 }
+
+const notaAdorazioneDiario = document.getElementById("adorazione-nota-diario");
+const contatoreNotaAdorazione = document.getElementById("adorazione-nota-diario-contatore");
+notaAdorazioneDiario?.addEventListener("input", () => {
+    if (contatoreNotaAdorazione) contatoreNotaAdorazione.textContent = notaAdorazioneDiario.value.length + "/3000 caratteri";
+});
 
 document.getElementById("salva-adorazione-diario")?.addEventListener("click", async (e) => {
     const pulsante = e.currentTarget;
