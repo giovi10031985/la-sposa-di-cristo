@@ -1,2 +1,36 @@
-# la-sposa-di-cristo
-Community cristiana di fede, condivisione, preghiera e solidarietà.
+# La Sposa di Cristo
+
+Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spirituale e la condivisione fraterna.
+
+**Sito:** https://giovi10031985.github.io/la-sposa-di-cristo/
+
+## Funzioni presenti
+
+- Home con bacheca delle riflessioni che gli utenti scelgono esplicitamente di pubblicare.
+- Bibbia Martini: indice dei 73 libri del canone cattolico, lettura dei capitoli e ricerca di versetti.
+- Diario spirituale personale, con possibilità di mantenere private le riflessioni o condividerle volontariamente.
+- Intenzioni di preghiera personali.
+- Community con commenti e richieste di preghiera sottoposti a moderazione.
+- Testimonianze con revisione prima della pubblicazione.
+- Sezione Adorazione con meditazione guidata e timer.
+
+## Tecnologie
+
+- Frontend: HTML, CSS e JavaScript.
+- Autenticazione e database: Supabase.
+- Hosting: GitHub Pages.
+- Testo biblico: Bibbia Martini (1769–1781), in pubblico dominio; dati strutturati di Giovanni Novelli – Parola Viva, con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it). Fonte e condizioni: https://parolaviva.art/opendata.
+
+## Stato delle stanze audio
+
+Le stanze di lode, ascolto della Parola e preghiera comunitaria sono **in preparazione e non sono attive**. È presente una Edge Function Supabase per la generazione controllata dei token LiveKit, ma l'attivazione richiede la configurazione sicura dei segreti LiveKit, il completamento dell'interfaccia audio e prove reali di accesso, microfono e moderazione. Non inserire mai chiavi o segreti nel repository.
+
+## Privacy e sicurezza
+
+Il progetto usa Supabase Auth e Row Level Security per separare i contenuti personali da quelli pubblici e limitare le operazioni di moderazione. Le riflessioni sono pubblicate solo con scelta esplicita dell'autore.
+
+**Prima di aprire il servizio a un pubblico più ampio**, completare l'informativa privacy con i dati reali del titolare, i recapiti, le basi giuridiche, i tempi di conservazione e le modalità di esercizio dei diritti. Effettuare inoltre un collaudo manuale completo con account reali.
+
+## Sviluppo
+
+Il frontend attuale è contenuto in `index.html`. Le modifiche pubblicate sul branch `main` vengono distribuite tramite GitHub Pages.
