@@ -556,24 +556,24 @@ jobs:
               prayer_grants = prayer_grants_path.read_text(encoding="utf-8")
               for table in ("community_prayer_requests", "community_comments", "diario_spirituale"):
                   match = re.search(
-                      r"grant\\s+select\\s*\\(([^)]*)\\)\\s*on\\s+table\\s+public\\." + table + r"\\s+to\\s+anon,\\s*authenticated",
+                      r"grant\s+select\s*\(([^)]*)\)\s*on\s+table\s+public\." + table + r"\s+to\s+anon,\s*authenticated",
                       prayer_grants,
                       re.IGNORECASE | re.DOTALL
                   )
                   if not match:
                       errors.append("Permessi di lettura limitati mancanti per " + table)
-                  elif re.search(r"\\buser_id\\b", match.group(1), re.IGNORECASE):
+                  elif re.search(r"\buser_id\b", match.group(1), re.IGNORECASE):
                       errors.append("La colonna user_id non deve essere leggibile dal client: " + table)
 
               if not re.search(
-                  r"grant\\s+insert\\s*\\(\\s*user_id\\s*,\\s*content\\s*\\)\\s*on\\s+table\\s+public\\.community_prayer_requests\\s+to\\s+authenticated",
+                  r"grant\s+insert\s*\(\s*user_id\s*,\s*content\s*\)\s*on\s+table\s+public\.community_prayer_requests\s+to\s+authenticated",
                   prayer_grants,
                   re.IGNORECASE | re.DOTALL
               ):
                   errors.append("Inserimento richieste di preghiera con proprietario verificato mancante")
 
           public_prayer_query = re.search(
-              r'from\\(["\\']community_prayer_requests["\\']\\)\\s*\\.select\\(["\\']([^"\\']+)["\\']\\)',
+              r'from\(["\']community_prayer_requests["\']\)\s*\.select\(["\']([^"\']+)["\']\)',
               html_source
           )
           if not public_prayer_query or "user_id" in public_prayer_query.group(1).lower():
