@@ -1995,8 +1995,14 @@ collegaInvioProtetto("diario-form", async (e) => {
     const { data: { user }, error: userError } =
         await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-        message.textContent = "Devi prima accedere al tuo account.";
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        message.textContent = "La sessione non è valida. Accedi nuovamente per salvare la riflessione.";
+        return;
+    }
+
+    const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+    if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        message.textContent = "La sessione è cambiata. Accedi nuovamente prima di salvare la riflessione.";
         return;
     }
 
