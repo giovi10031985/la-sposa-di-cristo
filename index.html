@@ -885,6 +885,23 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         return p;
     };
 
+    function preparaStudioComunitario(riferimento, testo) {
+        const campoTitolo = document.getElementById("studio-biblico-titolo");
+        const campoRiferimento = document.getElementById("studio-biblico-riferimento");
+        const campoDescrizione = document.getElementById("studio-biblico-descrizione");
+        if (campoTitolo) campoTitolo.value = ("Studio su " + riferimento).slice(0, 100);
+        if (campoRiferimento) campoRiferimento.value = riferimento.slice(0, 120);
+        if (campoDescrizione) campoDescrizione.value = ("Versetto da approfondire insieme: " + testo).slice(0, 1000);
+        window.location.hash = "#studio-biblico";
+        window.setTimeout(() => {
+            document.getElementById("studio-biblico-titolo")?.focus({ preventScroll: true });
+            document.getElementById("studio-biblico")?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                block: "start"
+            });
+        }, 0);
+    }
+
     async function leggiJson(url) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 15000);
@@ -952,6 +969,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             if (campoMeditazione) campoMeditazione.focus({ preventScroll: true });
         });
         scheda.appendChild(azioni);
+        const studia = document.createElement("button");
+        studia.type = "button";
+        studia.textContent = "📚 Crea uno studio su questo versetto";
+        studia.addEventListener("click", () => preparaStudioComunitario(riferimento, testo));
+        scheda.appendChild(studia);
         contenitore.appendChild(scheda);
     }
 
@@ -1066,6 +1088,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
                         document.getElementById("meditazione")?.focus({ preventScroll: true });
                     });
                     scheda.appendChild(usa);
+                    const studia = document.createElement("button");
+                    studia.type = "button";
+                    studia.textContent = "📚 Crea uno studio su questo versetto";
+                    studia.addEventListener("click", () => preparaStudioComunitario(risultato.riferimento, risultato.testo));
+                    scheda.appendChild(studia);
                     risultati.appendChild(scheda);
                 });
             }
