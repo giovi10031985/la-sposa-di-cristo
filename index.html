@@ -744,7 +744,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
     <p id="diario-message" role="status" aria-live="polite"></p>
     <button id="esporta-diario" type="button" style="margin:8px 0 14px;padding:11px 18px;border:0;border-radius:22px;background:#eee5f4;color:#45205f;cursor:pointer;">⬇️ Scarica una copia dei miei contenuti</button>
-    <p style="font-size:13px;color:#684d78;">La copia comprende riflessioni, intenzioni e testimonianze del tuo account. Viene preparata sul tuo dispositivo.</p>
+    <p style="font-size:13px;color:#684d78;">La copia comprende riflessioni, riletture successive, intenzioni e testimonianze del tuo account. Viene preparata sul tuo dispositivo.</p>
     <div class="diario-feed-intestazione">
         <h3>🌿 Il filo del tuo cammino</h3>
         <p>I tuoi momenti, raccolti in ordine dal più recente. Questo spazio è privato: soltanto tu puoi leggere le tue voci, a meno che tu scelga esplicitamente di condividere una riflessione.</p>
@@ -3070,6 +3070,28 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             return;
         }
 
+        // Le riletture sono conservate separatamente, così ogni passaggio nel tempo
+        // resta distinto dal testo originale e può essere esportato senza mescolarlo.
+        const { data: riflessioniDiario, error: erroreRiflessioni } = await supabaseClient
+            .from("diario_spirituale")
+            .select("id,titolo")
+            .eq("user_id", user.id)
+            .eq("tipo", "riflessione");
+        if (erroreRiflessioni) {
+            messaggio.textContent = "Non è stato possibile preparare la copia completa del diario. Riprova.";
+            return;
+        }
+
+        const { data: riletturePersonali, error: erroreRiletture } = await supabaseClient
+            .from("diario_riletture")
+            .select("riflessione_id,contenuto,created_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true });
+        if (erroreRiletture) {
+            messaggio.textContent = "Non è stato possibile preparare la copia completa del diario. Riprova.";
+            return;
+        }
+
         // Se l'account cambia durante l'esportazione, non creare un file usando
         // una sessione ormai terminata o sostituita da un altro account.
         if (utenteSessioneAttivo !== user.id) {
@@ -3087,7 +3109,8 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
 
         if ((!contenuti || contenuti.length === 0) &&
             (!richiestePreghiera || richiestePreghiera.length === 0) &&
-            (!commentiPersonali || commentiPersonali.length === 0)) {
+            (!commentiPersonali || commentiPersonali.length === 0) &&
+            (!riletturePersonali || riletturePersonali.length === 0)) {
             messaggio.textContent = "Non ci sono ancora contenuti da esportare.";
             return;
         }
@@ -3113,6 +3136,19 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             if (elemento.tipo === "testimonianza") righe.push("Approvata: " + (elemento.approvata ? "sì" : "in attesa"));
             righe.push("");
         });
+
+        if (riletturePersonali && riletturePersonali.length > 0) {
+            const titoliPerId = new Map((riflessioniDiario || []).map(voce => [voce.id, voce.titolo || "Riflessione senza titolo"]));
+            righe.push("========================================");
+            righe.push("RILETTURE SUCCESSIVE DEL DIARIO");
+            riletturePersonali.forEach((rilettura, indice) => {
+                righe.push("----------------------------------------");
+                righe.push((indice + 1) + ". " + (titoliPerId.get(rilettura.riflessione_id) || "Riflessione"));
+                if (rilettura.created_at) righe.push("Data: " + new Date(rilettura.created_at).toLocaleString("it-IT"));
+                righe.push(rilettura.contenuto || "");
+            });
+            righe.push("");
+        }
 
         if (richiestePreghiera && richiestePreghiera.length > 0) {
             righe.push("========================================");
