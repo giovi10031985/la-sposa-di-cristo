@@ -652,6 +652,23 @@ jobs:
                   if phrase not in room_migration:
                       errors.append("Migrazione privacy stanze incompleta: " + phrase)
 
+          member_privacy_requirements = {
+              "il browser verifica la propria adesione tramite RLS senza filtrare user_id": r'from\("studio_biblico_members"\)\s*\.select\("room_id"\)\.eq\("room_id",\s*studyRoomId\)\.maybeSingle\(\)',
+              "LiveKit verifica l'adesione senza leggere user_id": r'from\("studio_biblico_members"\)[\s\S]*?\.select\("room_id"\)[\s\S]*?\.eq\("room_id",\s*studyRoom\.id\)[\s\S]*?\.maybeSingle\(\)',
+          }
+          for description, pattern in member_privacy_requirements.items():
+              source = html_source if description.startswith("il browser") else livekit_source
+              if not re.search(pattern, source, re.IGNORECASE):
+                  errors.append("Protezione identità partecipanti incompleta: " + description)
+
+          member_migration_path = Path("supabase/migrations/20261227175000_hide_study_room_member_user_ids.sql")
+          if not member_migration_path.is_file():
+              errors.append("Migrazione per proteggere gli ID dei partecipanti non trovata")
+          else:
+              member_migration = member_migration_path.read_text(encoding="utf-8").lower()
+              if "revoke select (user_id) on table public.studio_biblico_members" not in member_migration:
+                  errors.append("La migrazione deve revocare la lettura diretta degli ID dei partecipanti")
+
           livekit_path = Path("supabase/functions/livekit-token/index.ts")
           if livekit_path.is_file():
               livekit_source = livekit_path.read_text(encoding="utf-8")
