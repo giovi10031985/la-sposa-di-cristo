@@ -1756,11 +1756,7 @@ async function caricaMieRichiestePreghiera() {
 
     let risultato;
     try {
-        risultato = await supabaseClient
-            .from("community_prayer_requests")
-            .select("id, content, created_at, approved")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
+        risultato = await supabaseClient.rpc("list_my_prayer_requests");
     } catch (errore) {
         if (idRichiesta === richiestaMiePreghiereAttiva && utenteSessioneAttivo === user.id) {
             elenco.textContent = "Connessione non disponibile: non riesco a caricare le tue richieste.";
