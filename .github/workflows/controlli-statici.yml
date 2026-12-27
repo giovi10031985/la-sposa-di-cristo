@@ -657,7 +657,7 @@ jobs:
               "LiveKit verifica l'adesione senza leggere user_id": r'from\("studio_biblico_members"\)[\s\S]*?\.select\("room_id"\)[\s\S]*?\.eq\("room_id",\s*studyRoom\.id\)[\s\S]*?\.maybeSingle\(\)',
           }
           for description, pattern in member_privacy_requirements.items():
-              source = html_source if description.startswith("il browser") else livekit_source
+              source = html_source if description.startswith("il browser") else Path("supabase/functions/livekit-token/index.ts").read_text(encoding="utf-8")
               if not re.search(pattern, source, re.IGNORECASE):
                   errors.append("Protezione identità partecipanti incompleta: " + description)
 
