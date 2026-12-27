@@ -3779,8 +3779,9 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 scheda.appendChild(chiudi);
                 const modifica=document.createElement("button");modifica.type="button";modifica.textContent="Modifica approfondimento e fonti";modifica.style.marginLeft="8px";
                 const editor=document.createElement("div");editor.hidden=true;editor.style.cssText="margin-top:12px;padding:12px;background:#fbf8fd;border-radius:10px;";
-                const labelNote=document.createElement("label");labelNote.textContent="Approfondimento";const inputNote=document.createElement("textarea");inputNote.maxLength=3000;inputNote.rows=5;inputNote.value=stanza.study_notes||"";inputNote.style.width="100%";
-                const labelFonti=document.createElement("label");labelFonti.textContent="Fonti";const inputFonti=document.createElement("textarea");inputFonti.maxLength=2000;inputFonti.rows=3;inputFonti.value=stanza.study_sources||"";inputFonti.style.width="100%";
+                const idNota="studio-nota-"+stanza.id,idFonti="studio-fonti-"+stanza.id;
+                const labelNote=document.createElement("label");labelNote.htmlFor=idNota;labelNote.textContent="Approfondimento";const inputNote=document.createElement("textarea");inputNote.id=idNota;inputNote.maxLength=3000;inputNote.rows=5;inputNote.value=stanza.study_notes||"";inputNote.style.width="100%";
+                const labelFonti=document.createElement("label");labelFonti.htmlFor=idFonti;labelFonti.textContent="Fonti";const inputFonti=document.createElement("textarea");inputFonti.id=idFonti;inputFonti.maxLength=2000;inputFonti.rows=3;inputFonti.value=stanza.study_sources||"";inputFonti.style.width="100%";
                 const salva=document.createElement("button");salva.type="button";salva.textContent="Salva modifiche";
                 const annulla=document.createElement("button");annulla.type="button";annulla.textContent="Annulla";annulla.style.marginLeft="8px";
                 editor.append(labelNote,inputNote,labelFonti,inputFonti,salva,annulla);
