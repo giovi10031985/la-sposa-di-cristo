@@ -291,7 +291,7 @@ jobs:
               "endpoint audio validato come WebSocket sicuro": r'data\?\.serverUrl\.startsWith\("wss://"\)',
               "SDK audio caricato solo dopo richiesta esplicita": r'function caricaSdk\(\)[\s\S]*?script\.src = "https://cdn\.jsdelivr\.net/npm/livekit-client/dist/livekit-client\.umd\.min\.js"',
               "connessione con token temporaneo": r'await stanza\.connect\(data\.serverUrl, data\.token\)',
-              "microfono disattivato all'ingresso": r'Microfono spento all'ingresso',
+              "microfono disattivato all'ingresso": r"Microfono spento all'ingresso",
               "microfono attivato soltanto con clic esplicito": r'microfono\.addEventListener\("click"[, \s\S]*?setMicrophoneEnabled\(!microfonoAttivo\)',
               "pulsante microfono inizialmente disabilitato": r'id="adorazione-microfono" disabled',
               "uscita manuale dalla stanza": r'id="adorazione-esci" disabled',
