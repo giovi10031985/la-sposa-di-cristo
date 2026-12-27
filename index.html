@@ -320,6 +320,10 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 .bibbia-contesto-versetto p { margin: .4rem 0; line-height: 1.55; }
 .bibbia-contesto-versetto .versetto-in-esame { font-weight: 650; }
 .bibbia-approfondimento-nota { font-size: .92em; opacity: .85; }
+.bibbia-fonti-criteri { margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--bordo, #d8d0c4); }
+.bibbia-fonti-criteri h4 { margin: .2rem 0 .45rem; }
+.bibbia-fonti-criteri li { margin: .35rem 0; }
+.bibbia-fonti-criteri p { font-size: .92em; }
 </style>
 </head>
 
@@ -1063,6 +1067,34 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         riferimentoGuida.className = "bibbia-approfondimento-nota";
         riferimentoGuida.textContent = "Per un confronto corretto, leggi sempre il capitolo nel suo insieme e verifica ogni spiegazione attraverso il testo biblico e fonti dichiarate.";
         approfondimento.appendChild(riferimentoGuida);
+
+        const fonti = document.createElement("section");
+        fonti.className = "bibbia-fonti-criteri";
+        const titoloFonti = document.createElement("h4");
+        titoloFonti.textContent = "Fonti e criteri di lettura";
+        fonti.appendChild(titoloFonti);
+        const livelli = document.createElement("ul");
+        [
+            "Testo biblico: ciò che il versetto afferma direttamente.",
+            "Contesto: ciò che emerge leggendo il brano e il capitolo completo.",
+            "Spiegazione: un'interpretazione da attribuire a un autore o a una fonte precisa, non da confondere con il testo.",
+            "Riflessione: ciò che il lettore comprende e desidera mettere in pratica, presentandolo come riflessione personale."
+        ].forEach((livello) => {
+            const voce = document.createElement("li");
+            voce.textContent = livello;
+            livelli.appendChild(voce);
+        });
+        fonti.appendChild(livelli);
+        const attribuzione = document.createElement("p");
+        attribuzione.textContent = "Edizione biblica utilizzata: Bibbia Martini (1769–1781), in pubblico dominio. Dati strutturati da Giovanni Novelli – Parola Viva, licenza CC BY 4.0.";
+        fonti.appendChild(attribuzione);
+        const collegamentoFonte = document.createElement("a");
+        collegamentoFonte.href = "https://parolaviva.art/opendata";
+        collegamentoFonte.target = "_blank";
+        collegamentoFonte.rel = "noopener noreferrer";
+        collegamentoFonte.textContent = "Consulta la fonte e le condizioni d'uso dei dati biblici";
+        fonti.appendChild(collegamentoFonte);
+        approfondimento.appendChild(fonti);
         scheda.appendChild(approfondimento);
         contenitore.appendChild(scheda);
     }
