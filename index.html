@@ -550,7 +550,14 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p id="studio-biblico-message" role="status" aria-live="polite">Accedi al tuo account per creare o frequentare gli incontri.</p>
     </div>
     <h3>🔎 Incontri aperti</h3>
-    <p>Ogni stanza indica chiaramente il suo scopo. Entra soltanto negli incontri a cui desideri partecipare.</p>
+    <p>Trova subito il tipo di incontro che cerchi. Tutte le stanze sono raccolte qui e puoi filtrare l'elenco senza cambiare sezione.</p>
+    <div id="studio-biblico-filtri" role="group" aria-label="Filtra gli incontri per tipo" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
+        <button type="button" data-filtro-stanze="tutte" aria-pressed="true">Tutte</button>
+        <button type="button" data-filtro-stanze="adorazione" aria-pressed="false">🕊️ Adorazione</button>
+        <button type="button" data-filtro-stanze="preghiera" aria-pressed="false">🙏 Preghiera</button>
+        <button type="button" data-filtro-stanze="studio_biblico" aria-pressed="false">📖 Studio biblico</button>
+    </div>
+    <p id="studio-biblico-filtri-stato" role="status" aria-live="polite">Mostro tutti gli incontri aperti.</p>
     <div id="studio-biblico-elenco" aria-live="polite"><p>Accedi per vedere gli incontri disponibili.</p></div>
     <div id="adorazione-audio-controlli" hidden style="background:#f1e8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin-top:14px;">
         <p id="adorazione-audio-stato" role="status" aria-live="polite">Non sei collegato a una stanza.</p>
@@ -3737,6 +3744,23 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 (() => {
     const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
     const tipoCampo=document.getElementById("studio-biblico-tipo"), riferimentoGruppo=document.getElementById("studio-biblico-riferimento-gruppo"), approfondimentoGruppo=document.getElementById("studio-biblico-approfondimento-gruppo");
+    const filtriStanze=document.getElementById("studio-biblico-filtri"), statoFiltri=document.getElementById("studio-biblico-filtri-stato");
+    let filtroStanzeAttivo="tutte";
+    function applicaFiltroStanze(){
+        const schede=[...elenco.querySelectorAll("article[data-tipo-stanza]")];
+        let visibili=0;
+        schede.forEach(scheda=>{const mostra=filtroStanzeAttivo==="tutte"||scheda.dataset.tipoStanza===filtroStanzeAttivo;scheda.hidden=!mostra;if(mostra)visibili++;});
+        filtriStanze.querySelectorAll("button[data-filtro-stanze]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filtroStanze===filtroStanzeAttivo)));
+        const nomi={tutte:"tutti gli incontri",adorazione:"gli incontri di adorazione",preghiera:"gli incontri di preghiera",studio_biblico:"gli studi biblici"};
+        statoFiltri.textContent="Mostro "+visibili+" "+nomi[filtroStanzeAttivo]+" aperti.";
+        if(schede.length&&visibili===0)statoFiltri.textContent="Non ci sono incontri aperti in questa categoria. Prova un altro filtro.";
+    }
+    filtriStanze.addEventListener("click",evento=>{
+        const pulsante=evento.target.closest("button[data-filtro-stanze]");
+        if(!pulsante)return;
+        filtroStanzeAttivo=pulsante.dataset.filtroStanze;
+        applicaFiltroStanze();
+    });
     const campoRiferimento=document.getElementById("studio-biblico-riferimento"), titoloCampo=document.getElementById("studio-biblico-titolo"), descrizioneTipo=document.getElementById("studio-biblico-tipo-descrizione");
     function aggiornaCampiTipo(){
         const tipo=tipoCampo.value, studio=tipo==="studio_biblico";
@@ -3782,6 +3806,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         for(const stanza of stanze){
             const scheda=document.createElement("article");scheda.style.cssText="background:#fff;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
             const tipo=stanza.room_type||"studio_biblico";
+            scheda.dataset.tipoStanza=tipo;
             const etichetta=tipo==="adorazione"?"🕊️ Adorazione e lode":tipo==="preghiera"?"🙏 Preghiera insieme":"📖 Studio biblico";
             const categoria=document.createElement("p");categoria.textContent=etichetta;categoria.style.cssText="font-weight:700;color:#76518b;margin:0 0 6px;";
             const h=document.createElement("h4");h.textContent=stanza.title;
@@ -3829,6 +3854,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             }
             elenco.appendChild(scheda);
         }
+        applicaFiltroStanze();
     }
     form.addEventListener("submit",async(evento)=>{
         evento.preventDefault();
