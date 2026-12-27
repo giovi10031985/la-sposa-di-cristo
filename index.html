@@ -204,10 +204,28 @@ button[hidden] { display: none; }
 <section id="testimonianze">
     <h2>✨ Testimonianze</h2>
     <p>
-        Raccontiamo le opere di Dio nella nostra vita,
-        le esperienze di fede, le difficoltà superate
-        e le grazie ricevute.
+        Raccontiamo con semplicità le opere di Dio nella nostra vita,
+        le esperienze di fede, le difficoltà attraversate e la speranza
+        ritrovata nella Sua Parola.
     </p>
+    <p style="font-size:14px;color:#684d78;">
+        Per custodire la comunità, ogni testimonianza viene prima letta
+        e approvata. Sarà visibile a tutti soltanto dopo la revisione.
+        Non inserire dati personali, indirizzi o informazioni private di altre persone.
+    </p>
+    <form id="testimonianza-form">
+        <label for="testimonianza-titolo"><strong>Titolo della testimonianza</strong></label>
+        <input id="testimonianza-titolo" type="text" maxlength="120"
+            placeholder="Dio non mi ha lasciata sola" required>
+        <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
+        <textarea id="testimonianza-contenuto" rows="6" maxlength="5000"
+            placeholder="Racconta ciò che desideri condividere..." required></textarea>
+        <button type="submit">🤍 Invia la testimonianza per la revisione</button>
+    </form>
+    <p id="testimonianza-message" role="status" aria-live="polite"></p>
+    <div id="testimonianze-elenco" aria-live="polite">
+        <p>Caricamento delle testimonianze...</p>
+    </div>
 </section>
 
 <section id="preghiere">
@@ -430,6 +448,53 @@ async function caricaIntenzioni() {
     });
 }
 
+// MOSTRA LE TESTIMONIANZE APPROVATE E LE BOZZE IN ATTESA DEL PROPRIETARIO
+async function caricaTestimonianze() {
+    const elenco = document.getElementById("testimonianze-elenco");
+    const { data: testimonianze, error } = await supabaseClient
+        .from("diario_spirituale")
+        .select("id, titolo, contenuto, created_at, approvata")
+        .eq("tipo", "testimonianza")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        elenco.textContent = "In questo momento non riesco a caricare le testimonianze.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!testimonianze || testimonianze.length === 0) {
+        const vuoto = document.createElement("p");
+        vuoto.textContent = "Non ci sono ancora testimonianze pubblicate. Se lo desideri, puoi essere tra le prime persone a condividere la tua esperienza. ❤️";
+        elenco.appendChild(vuoto);
+        return;
+    }
+
+    testimonianze.forEach((testimonianza) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
+        const titolo = document.createElement("h3");
+        titolo.textContent = testimonianza.titolo || "Testimonianza";
+        scheda.appendChild(titolo);
+
+        const testo = document.createElement("p");
+        testo.textContent = testimonianza.contenuto || "";
+        scheda.appendChild(testo);
+
+        if (!testimonianza.approvata) {
+            const stato = document.createElement("small");
+            stato.textContent = "In attesa di revisione: questa testimonianza è visibile soltanto a chi l'ha inviata.";
+            stato.style.color = "#684d78";
+            scheda.appendChild(stato);
+        } else if (testimonianza.created_at) {
+            const data = document.createElement("small");
+            data.textContent = new Date(testimonianza.created_at).toLocaleDateString("it-IT");
+            scheda.appendChild(data);
+        }
+        elenco.appendChild(scheda);
+    });
+}
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
     const elenco = document.getElementById("community-elenco");
@@ -543,11 +608,13 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         await caricaDiario();
         await caricaCommunity();
         await caricaIntenzioni();
+        await caricaTestimonianze();
     }
 });
 
-// Carica le riflessioni pubbliche anche per chi visita senza account.
+// Carica i contenuti pubblici anche per chi visita senza account.
 caricaCommunity();
+caricaTestimonianze();
 
 // RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
 (async () => {
@@ -559,6 +626,7 @@ caricaCommunity();
         aggiornaInterfacciaAccount(session.user);
         await caricaDiario();
         await caricaIntenzioni();
+        await caricaTestimonianze();
     } else {
         aggiornaInterfacciaAccount(null);
     }
@@ -576,6 +644,7 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     aggiornaInterfacciaAccount(null);
     await caricaDiario();
     await caricaIntenzioni();
+    await caricaTestimonianze();
     message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
 });
 
@@ -615,6 +684,44 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
         await caricaCommunity();
         await caricaIntenzioni();
     }
+});
+
+// INVIA UNA TESTIMONIANZA PRIVATA IN ATTESA DI REVISIONE
+document.getElementById("testimonianza-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const messaggio = document.getElementById("testimonianza-message");
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        messaggio.textContent = "Per inviare una testimonianza devi prima accedere al tuo account.";
+        return;
+    }
+
+    const titolo = document.getElementById("testimonianza-titolo").value.trim();
+    const contenuto = document.getElementById("testimonianza-contenuto").value.trim();
+    if (!titolo || !contenuto) {
+        messaggio.textContent = "Inserisci un titolo e il testo della testimonianza.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("diario_spirituale")
+        .insert({
+            user_id: user.id,
+            titolo: titolo,
+            contenuto: contenuto,
+            tipo: "testimonianza",
+            pubblicato: false
+        });
+
+    if (error) {
+        messaggio.textContent = "Non riesco a inviare la testimonianza: " + error.message;
+        return;
+    }
+
+    document.getElementById("testimonianza-form").reset();
+    messaggio.textContent = "Grazie per aver condiviso la tua esperienza. ❤️ È stata salvata in privato e sarà visibile nella sezione soltanto dopo la revisione.";
+    await caricaTestimonianze();
 });
 
 // SALVA UN'INTENZIONE DI PREGHIERA, SEMPRE PRIVATA
