@@ -825,7 +825,7 @@ async function caricaDiario() {
     if (idRichiesta !== richiestaDiarioAttiva || utenteSessioneAttivo !== user.id) return;
     const { data: riflessioni, error } = risultatoDiario;
     if (error) {
-        message.textContent = "Non riesco a caricare il diario: " + error.message;
+        message.textContent = "Non è stato possibile caricare il diario. Verifica la connessione e riprova.";
         return;
     }
 
