@@ -2326,6 +2326,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     reset.addEventListener("click", () => {
         ferma();
         rimanenti = durata;
+        start.disabled = false;
         mostraTempo();
         aggiornaGuida();
         message.textContent = "Cinque minuti da dedicare al Signore.";
