@@ -241,7 +241,7 @@ button[hidden] { display: none; }
     </div>
     <div id="moderazione-testimonianze" hidden style="background:#f4eef8;border:1px solid #d9c5e5;border-radius:12px;padding:18px;margin-top:22px;">
         <h3>🛡️ Area riservata di revisione</h3>
-        <p>Qui puoi leggere le testimonianze in attesa e decidere se renderle visibili nella sezione pubblica.</p>
+        <p>Qui puoi leggere i contenuti in attesa, approvarli oppure rifiutarli ed eliminarli. Il rifiuto è definitivo e richiede conferma.</p>
         <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga indirizzi, recapiti, dati sensibili o informazioni private di altre persone e che sia adatto alla condivisione pubblica.</p>
         <p id="moderazione-message" role="status" aria-live="polite"></p>
         <div id="testimonianze-in-attesa"></div>
@@ -539,6 +539,30 @@ async function caricaTestimonianze() {
     });
 }
 
+// RIFIUTO SICURO: elimina soltanto contenuti ancora in attesa, solo per moderatori.
+function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
+    const rifiuta = document.createElement("button");
+    rifiuta.type = "button";
+    rifiuta.textContent = "Rifiuta ed elimina";
+    rifiuta.style.marginLeft = "8px";
+    rifiuta.addEventListener("click", async () => {
+        if (!window.confirm("Vuoi rifiutare ed eliminare definitivamente questo contenuto ancora in attesa?")) return;
+        rifiuta.disabled = true;
+        const { data: riuscita, error } = await supabaseClient.rpc(
+            "reject_pending_community_item",
+            { p_kind: tipo, p_item_id: id }
+        );
+        if (error || riuscita !== true) {
+            messaggio.textContent = "Non è stato possibile rifiutare il contenuto. Riprova.";
+            rifiuta.disabled = false;
+            return;
+        }
+        messaggio.textContent = "Contenuto rifiutato ed eliminato.";
+        await aggiorna();
+    });
+    return rifiuta;
+}
+
 // AREA DI REVISIONE: VISIBILE SOLO AGLI ACCOUNT AUTORIZZATI DAL DATABASE
 async function aggiornaAreaModerazione() {
     const pannello = document.getElementById("moderazione-testimonianze");
@@ -592,7 +616,7 @@ async function caricaTestimonianzeInAttesa() {
             await caricaTestimonianzeInAttesa();
             await caricaTestimonianze();
         });
-        scheda.append(titolo, testo, approva);
+        scheda.append(titolo, testo, approva, creaPulsanteRifiuta("testimonianza", testimonianza.id, messaggio, async () => { await caricaTestimonianzeInAttesa(); await caricaTestimonianze(); }));
         elenco.appendChild(scheda);
     });
 }
@@ -637,7 +661,7 @@ async function caricaCommentiInAttesa() {
             await caricaCommentiInAttesa();
             await caricaCommunity();
         });
-        scheda.append(testo, data, approva);
+        scheda.append(testo, data, approva, creaPulsanteRifiuta("commento", commento.id, messaggio, async () => { await caricaCommentiInAttesa(); await caricaCommunity(); }));
         elenco.appendChild(scheda);
     });
 }
@@ -682,7 +706,7 @@ async function caricaRichiestePreghieraInAttesa() {
             await caricaRichiestePreghieraInAttesa();
             await caricaRichiestePreghieraPubbliche();
         });
-        scheda.append(testo, data, approva);
+        scheda.append(testo, data, approva, creaPulsanteRifiuta("richiesta_preghiera", richiesta.id, messaggio, async () => { await caricaRichiestePreghieraInAttesa(); await caricaRichiestePreghieraPubbliche(); }));
         elenco.appendChild(scheda);
     });
 }
