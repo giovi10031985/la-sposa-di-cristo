@@ -322,7 +322,8 @@ jobs:
               "distinzione tra testo, contesto, spiegazione e riflessione con fonte attribuita": r'bibbia-fonti-criteri[\s\S]*?Testo biblico:[\s\S]*?Contesto:[\s\S]*?Spiegazione:[\s\S]*?Riflessione:[\s\S]*?parolaviva\.art/opendata',
               "approfondimento del responsabile con limite e attribuzione distinta": r'id="studio-biblico-approfondimento"[\s\S]*?maxlength="3000"[\s\S]*?Spiegazione proposta dal responsabile: non è il testo biblico',
               "fonti dichiarate per gli approfondimenti": r'id="studio-biblico-fonti"[\s\S]*?maxlength="2000"[\s\S]*?Fonti dichiarate',
-              "salvataggio e lettura delle note di studio condivise": r'study_notes:approfondimento,study_sources:fonti[\s\S]*?study_notes,study_sources',
+              "salvataggio delle note e delle fonti nel database": r'study_notes:approfondimento,study_sources:fonti',
+              "lettura delle note e delle fonti dal database": r'select\("id,host_id,title,bible_reference,description,study_notes,study_sources,status,created_at"\)',
               "contenuti degli approfondimenti inseriti in modo testuale sicuro": r'noteText\.textContent=stanza\.study_notes[\s\S]*?sourcesText\.textContent=stanza\.study_sources',
           }
           for description, pattern in community_study_requirements.items():
