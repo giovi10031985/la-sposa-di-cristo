@@ -755,16 +755,24 @@ const supabaseClient = window.supabase.createClient(
     "sb_publishable_Q_S1OJkmOx07_7oy1PFX_Q_CtXhBP9x"
 ); 
     // CARICA LE RIFLESSIONI DELL'UTENTE
+let richiestaDiarioAttiva = 0;
 async function caricaDiario() {
+    const idRichiesta = ++richiestaDiarioAttiva;
     const message = document.getElementById("diario-message");
     const elenco = document.getElementById("diario-elenco");
     // Evita di lasciare a schermo dati della sessione precedente durante un nuovo caricamento.
     elenco.replaceChildren();
 
-    const { data: { user }, error: userError } =
-        await supabaseClient.auth.getUser();
+    let sessione;
+    try { sessione = await supabaseClient.auth.getUser(); }
+    catch (errore) {
+        if (idRichiesta === richiestaDiarioAttiva) message.textContent = "Non riesco a verificare la sessione. Riprova.";
+        return;
+    }
+    if (idRichiesta !== richiestaDiarioAttiva) return;
+    const { data: { user }, error: userError } = sessione;
 
-    if (userError || !user) {
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
         elenco.replaceChildren();
         message.textContent = "Accedi per visualizzare il tuo diario spirituale.";
         return;
@@ -777,6 +785,7 @@ async function caricaDiario() {
         .eq("tipo", "riflessione")
         .order("created_at", { ascending: false });
 
+    if (idRichiesta !== richiestaDiarioAttiva || utenteSessioneAttivo !== user.id) return;
     if (error) {
         message.textContent = "Non riesco a caricare il diario: " + error.message;
         return;
@@ -908,14 +917,23 @@ async function caricaDiario() {
 }
 
     // CARICA LE INTENZIONI PRIVATE DELL'UTENTE
+let richiestaIntenzioniAttiva = 0;
 async function caricaIntenzioni() {
+    const idRichiesta = ++richiestaIntenzioniAttiva;
     const elenco = document.getElementById("intenzioni-elenco");
     const messaggio = document.getElementById("intenzione-message");
     // Non mantenere visibili intenzioni appartenenti a una sessione precedente.
     elenco.replaceChildren();
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    let sessione;
+    try { sessione = await supabaseClient.auth.getUser(); }
+    catch (errore) {
+        if (idRichiesta === richiestaIntenzioniAttiva) messaggio.textContent = "Non riesco a verificare la sessione. Riprova.";
+        return;
+    }
+    if (idRichiesta !== richiestaIntenzioniAttiva) return;
+    const { data: { user }, error: userError } = sessione;
 
-    if (userError || !user) {
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
         elenco.textContent = "Accedi per vedere e custodire le tue intenzioni personali.";
         return;
     }
@@ -927,6 +945,7 @@ async function caricaIntenzioni() {
         .eq("tipo", "intenzione")
         .order("created_at", { ascending: false });
 
+    if (idRichiesta !== richiestaIntenzioniAttiva || utenteSessioneAttivo !== user.id) return;
     if (error) {
         messaggio.textContent = "Non riesco a caricare le tue intenzioni in questo momento.";
         return;
@@ -994,6 +1013,7 @@ async function caricaIntenzioni() {
 // MOSTRA LE TESTIMONIANZE APPROVATE E LE BOZZE IN ATTESA DEL PROPRIETARIO
 async function caricaTestimonianze() {
     const idRichiesta = ++richiestaTestimonianzeAttiva;
+    const utenteAlAvvio = utenteSessioneAttivo;
     const elenco = document.getElementById("testimonianze-elenco");
     elenco.textContent = "Caricamento delle testimonianze...";
     const { data: testimonianze, error } = await supabaseClient
@@ -1002,7 +1022,7 @@ async function caricaTestimonianze() {
         .eq("tipo", "testimonianza")
         .order("created_at", { ascending: false });
 
-    if (idRichiesta !== richiestaTestimonianzeAttiva) return;
+    if (idRichiesta !== richiestaTestimonianzeAttiva || utenteAlAvvio !== utenteSessioneAttivo) return;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le testimonianze.";
         return;
@@ -1569,6 +1589,10 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
 
     if (evento === "SIGNED_OUT") {
         utenteSessioneAttivo = null;
+        richiestaDiarioAttiva++;
+        richiestaIntenzioniAttiva++;
+        richiestaTestimonianzeAttiva++;
+        richiestaModerazioneAttiva++;
         aggiornaInterfacciaAccount(null);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Svuota subito i contenuti personali, prima di qualsiasi nuova richiesta di rete.
