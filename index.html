@@ -3245,6 +3245,33 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
 
     if (evento === "SIGNED_IN" && sessione?.user) {
         if (utenteSessioneAttivo === sessione.user.id) return;
+        // Se cambia account senza un SIGNED_OUT osservato in questa scheda,
+        // rimuove subito i dati riservati dell'utente precedente prima del nuovo caricamento.
+        if (utenteSessioneAttivo && utenteSessioneAttivo !== sessione.user.id) {
+            richiestaDiarioAttiva++;
+            richiestaIntenzioniAttiva++;
+            richiestaMiePreghiereAttiva++;
+            richiestaTestimonianzeAttiva++;
+            richiestaModerazioneAttiva++;
+            richiestaTestimonianzeModerazioneAttiva++;
+            richiestaCommentiModerazioneAttiva++;
+            richiestaPreghiereModerazioneAttiva++;
+            richiestaCommunityAttiva++;
+            richiestaMieiCommentiAttiva++;
+            [
+                "diario-elenco",
+                "intenzioni-elenco",
+                "mie-richieste-preghiera-elenco",
+                "miei-commenti-elenco",
+                "testimonianze-in-attesa",
+                "commenti-in-attesa",
+                "richieste-preghiera-in-attesa"
+            ].forEach((id) => document.getElementById(id)?.replaceChildren());
+            document.getElementById("moderazione-testimonianze").hidden = true;
+            document.getElementById("moderazione-message").textContent = "";
+            document.getElementById("commenti-moderazione-message").textContent = "";
+            document.getElementById("richieste-preghiera-moderazione-message").textContent = "";
+        }
         utenteSessioneAttivo = sessione.user.id;
         aggiornaInterfacciaAccount(sessione.user);
         mostraVersettoPersonale(sessione.user, true);
