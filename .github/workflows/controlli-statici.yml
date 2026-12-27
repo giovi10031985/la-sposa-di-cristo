@@ -191,6 +191,8 @@ jobs:
               "richiesta email di recupero": "resetPasswordForEmail",
               "aggiornamento password tramite Supabase Auth": "updateUser({ password })",
               "gestione del collegamento di recupero": 'evento === "PASSWORD_RECOVERY"',
+              "apertura del modulo dopo il collegamento di recupero": 'document.getElementById("password-update-form").hidden = false;',
+              "messaggio specifico per password debole o compromessa durante il reset": "La password scelta non è abbastanza sicura o risulta compromessa.",
               "redirect di recupero verso GitHub Pages": 'https://giovi10031985.github.io/la-sposa-di-cristo/',
               "istruzioni conferma email al primo accesso": 'id="signup-email-help"',
               "avviso controllo cartella Spam": "controlla anche Spam o Posta indesiderata",
