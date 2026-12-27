@@ -3744,7 +3744,10 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         if(!campo||!campo.maxLength||campo.maxLength<0)return null;
         const contatore=document.createElement("small");
         contatore.className="studio-contatore-caratteri";
+        contatore.id=campo.id+"-contatore";
         contatore.setAttribute("aria-live","polite");
+        const descrizionePrecedente=campo.getAttribute("aria-describedby");
+        campo.setAttribute("aria-describedby",[descrizionePrecedente,contatore.id].filter(Boolean).join(" "));
         contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";
         if(campo.parentNode)campo.insertAdjacentElement("afterend",contatore);
         else campo._studioContatore=contatore;
