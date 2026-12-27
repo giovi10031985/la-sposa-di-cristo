@@ -1282,38 +1282,55 @@ caricaRichiestePreghieraPubbliche();
 
 // RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
 (async () => {
-    const { data: { session }, error } = await supabaseClient.auth.getSession();
-    if (error) {
-        document.getElementById("diario-message").textContent =
-            "Non riesco a verificare l'accesso: " + error.message;
-    } else if (session) {
-        aggiornaInterfacciaAccount(session.user);
-        await caricaDiario();
-        await caricaCommunity();
-        await caricaIntenzioni();
-        await caricaTestimonianze();
-        await aggiornaAreaModerazione();
-    } else {
+    const messaggio = document.getElementById("diario-message");
+    try {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error) {
+            messaggio.textContent = "Non riesco a verificare l'accesso in questo momento. Ricarica la pagina e riprova.";
+        } else if (session) {
+            aggiornaInterfacciaAccount(session.user);
+            await caricaDiario();
+            await caricaCommunity();
+            await caricaIntenzioni();
+            await caricaTestimonianze();
+            await aggiornaAreaModerazione();
+        } else {
+            aggiornaInterfacciaAccount(null);
+        }
+    } catch (errore) {
+        messaggio.textContent = "Connessione non disponibile: non è stato possibile ripristinare la sessione. Riprova a ricaricare la pagina.";
         aggiornaInterfacciaAccount(null);
     }
 })();
 
 document.getElementById("logout-button").addEventListener("click", async () => {
+    const pulsante = document.getElementById("logout-button");
     const message = document.getElementById("auth-message");
-    const { error } = await supabaseClient.auth.signOut();
+    if (pulsante.dataset.disconnessioneInCorso === "true") return;
+    pulsante.dataset.disconnessioneInCorso = "true";
+    pulsante.disabled = true;
+    message.textContent = "Disconnessione in corso...";
 
-    if (error) {
-        message.textContent = "Non riesco a terminare la sessione: " + error.message;
-        return;
+    try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) {
+            message.textContent = "Non riesco a terminare la sessione. Verifica la connessione e riprova.";
+            return;
+        }
+
+        aggiornaInterfacciaAccount(null);
+        await caricaDiario();
+        await caricaIntenzioni();
+        await caricaTestimonianze();
+        await caricaCommunity();
+        document.getElementById("moderazione-testimonianze").hidden = true;
+        message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
+    } catch (errore) {
+        message.textContent = "Connessione non disponibile: non è stato possibile completare la disconnessione. Riprova.";
+    } finally {
+        pulsante.dataset.disconnessioneInCorso = "false";
+        pulsante.disabled = false;
     }
-
-    aggiornaInterfacciaAccount(null);
-    await caricaDiario();
-    await caricaIntenzioni();
-    await caricaTestimonianze();
-    await caricaCommunity();
-    document.getElementById("moderazione-testimonianze").hidden = true;
-    message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
 });
 
     // SALVA NEL DIARIO SPIRITUALE
