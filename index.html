@@ -226,6 +226,12 @@ button[hidden] { display: none; }
     <div id="testimonianze-elenco" aria-live="polite">
         <p>Caricamento delle testimonianze...</p>
     </div>
+    <div id="moderazione-testimonianze" hidden style="background:#f4eef8;border:1px solid #d9c5e5;border-radius:12px;padding:18px;margin-top:22px;">
+        <h3>🛡️ Area riservata di revisione</h3>
+        <p>Qui puoi leggere le testimonianze in attesa e decidere se renderle visibili nella sezione pubblica.</p>
+        <p id="moderazione-message" role="status" aria-live="polite"></p>
+        <div id="testimonianze-in-attesa"></div>
+    </div>
 </section>
 
 <section id="preghiere">
@@ -495,6 +501,60 @@ async function caricaTestimonianze() {
     });
 }
 
+// AREA DI REVISIONE: VISIBILE SOLO AGLI ACCOUNT AUTORIZZATI DAL DATABASE
+async function aggiornaAreaModerazione() {
+    const pannello = document.getElementById("moderazione-testimonianze");
+    pannello.hidden = true;
+    const { data: autorizzato, error } = await supabaseClient.rpc("is_testimony_moderator");
+    if (error || autorizzato !== true) return;
+    pannello.hidden = false;
+    await caricaTestimonianzeInAttesa();
+}
+
+async function caricaTestimonianzeInAttesa() {
+    const elenco = document.getElementById("testimonianze-in-attesa");
+    const messaggio = document.getElementById("moderazione-message");
+    const { data: inAttesa, error } = await supabaseClient.rpc("list_pending_testimonies");
+
+    if (error) {
+        messaggio.textContent = "Non riesco a caricare le testimonianze in attesa.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!inAttesa || inAttesa.length === 0) {
+        elenco.textContent = "Non ci sono testimonianze da revisionare. ❤️";
+        return;
+    }
+
+    inAttesa.forEach((testimonianza) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
+        const titolo = document.createElement("h4");
+        titolo.textContent = testimonianza.titolo || "Testimonianza";
+        const testo = document.createElement("p");
+        testo.textContent = testimonianza.contenuto || "";
+        const approva = document.createElement("button");
+        approva.type = "button";
+        approva.textContent = "Approva e rendi visibile";
+        approva.addEventListener("click", async () => {
+            approva.disabled = true;
+            const { data: riuscita, error: erroreApprovazione } = await supabaseClient
+                .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
+            if (erroreApprovazione || riuscita !== true) {
+                messaggio.textContent = "Non è stato possibile approvare questa testimonianza. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            messaggio.textContent = "Testimonianza approvata e pubblicata.";
+            await caricaTestimonianzeInAttesa();
+            await caricaTestimonianze();
+        });
+        scheda.append(titolo, testo, approva);
+        elenco.appendChild(scheda);
+    });
+}
+
 // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
     const elenco = document.getElementById("community-elenco");
@@ -609,6 +669,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         await caricaCommunity();
         await caricaIntenzioni();
         await caricaTestimonianze();
+        await aggiornaAreaModerazione();
     }
 });
 
@@ -627,6 +688,7 @@ caricaTestimonianze();
         await caricaDiario();
         await caricaIntenzioni();
         await caricaTestimonianze();
+        await aggiornaAreaModerazione();
     } else {
         aggiornaInterfacciaAccount(null);
     }
@@ -645,6 +707,7 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     await caricaDiario();
     await caricaIntenzioni();
     await caricaTestimonianze();
+    document.getElementById("moderazione-testimonianze").hidden = true;
     message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
 });
 
