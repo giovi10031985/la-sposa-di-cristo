@@ -256,6 +256,8 @@ jobs:
               "galleria senza forzare la fotocamera": r'apriSelettoreMedia\("image/jpeg,image/png,image/webp,video/mp4,video/webm", false\)',
               "nome dell'allegato comunicato con stato accessibile": r'id="testimonianza-media-selezionato" role="status" aria-live="polite',
               "contenitore per anteprima locale dell'allegato": r'id="testimonianza-media-anteprima" aria-label="Anteprima dell’allegato selezionato"',
+              "pulsante per rimuovere l'allegato prima dell'invio": r'id="testimonianza-media-rimuovi" type="button"[\s\S]*?Rimuovi allegato',
+              "rimozione dell'allegato azzera il campo e l'anteprima": r'pulsanteRimuoviMediaTestimonianza\?\.addEventListener\("click"[\s\S]*?selettoreMediaTestimonianza\.value = ""[\s\S]*?pulisciAnteprimaMediaTestimonianza\(\)',
               "anteprima foto o video prima dell'invio": r'URL\.createObjectURL\(file\)[\s\S]*?elementoAnteprima\.src = urlAnteprimaMediaTestimonianza[\s\S]*?replaceChildren\(elementoAnteprima\)',
               "rilascio degli URL temporanei dell'anteprima": r'URL\.revokeObjectURL\(urlAnteprimaMediaTestimonianza\)[\s\S]*?pulisciAnteprimaMediaTestimonianza\(\)',
               "limiti di formato e dimensione lato client": r'tipiMediaConsentiti[\s\S]*?8 \* 1024 \* 1024[\s\S]*?25 \* 1024 \* 1024',
