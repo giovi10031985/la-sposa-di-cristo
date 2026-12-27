@@ -1167,8 +1167,43 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
     aggiorna();
 });
 
+// Impedisce doppi invii accidentali e ripristina sempre il pulsante.
+function collegaInvioProtetto(formId, gestore) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const pulsante = form.querySelector('button[type="submit"]');
+    const messaggi = {
+        "signup-form": "auth-message",
+        "login-form": "auth-message",
+        "diario-form": "diario-message",
+        "testimonianza-form": "testimonianza-message",
+        "intenzione-form": "intenzione-message",
+        "richiesta-preghiera-form": "richiesta-preghiera-message"
+    };
+    form.addEventListener("submit", async (evento) => {
+        if (form.dataset.invioInCorso === "true") {
+            evento.preventDefault();
+            return;
+        }
+        form.dataset.invioInCorso = "true";
+        if (pulsante) pulsante.disabled = true;
+        try {
+            await gestore(evento);
+        } catch (errore) {
+            evento.preventDefault();
+            const areaMessaggio = document.getElementById(messaggi[formId]);
+            if (areaMessaggio) {
+                areaMessaggio.textContent = "Si è verificato un problema. Riprova tra poco.";
+            }
+        } finally {
+            form.dataset.invioInCorso = "false";
+            if (pulsante) pulsante.disabled = false;
+        }
+    });
+}
+
 // REGISTRAZIONE
-document.getElementById("signup-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("signup-form", async (e) => {
     e.preventDefault();
 
     const email = document.getElementById("signup-email").value;
@@ -1202,7 +1237,7 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
 });
 
 // ACCESSO
-document.getElementById("login-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("login-form", async (e) => {
     e.preventDefault();
 
     const email = document.getElementById("login-email").value;
@@ -1270,7 +1305,7 @@ document.getElementById("logout-button").addEventListener("click", async () => {
 });
 
     // SALVA NEL DIARIO SPIRITUALE
-document.getElementById("diario-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("diario-form", async (e) => {
     e.preventDefault();
 
     const message = document.getElementById("diario-message");
@@ -1308,7 +1343,7 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
 });
 
 // INVIA UNA TESTIMONIANZA PRIVATA IN ATTESA DI REVISIONE
-document.getElementById("testimonianza-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("testimonianza-form", async (e) => {
     e.preventDefault();
     const messaggio = document.getElementById("testimonianza-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
@@ -1346,7 +1381,7 @@ document.getElementById("testimonianza-form").addEventListener("submit", async (
 });
 
 // SALVA UN'INTENZIONE DI PREGHIERA, SEMPRE PRIVATA
-document.getElementById("intenzione-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("intenzione-form", async (e) => {
     e.preventDefault();
     const messaggio = document.getElementById("intenzione-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
@@ -1384,7 +1419,7 @@ document.getElementById("intenzione-form").addEventListener("submit", async (e) 
 
 
 // INVIA UNA RICHIESTA DI PREGHIERA PER LA REVISIONE
-document.getElementById("richiesta-preghiera-form").addEventListener("submit", async (e) => {
+collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     e.preventDefault();
     const messaggio = document.getElementById("richiesta-preghiera-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
