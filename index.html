@@ -570,7 +570,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
         <label for="testimonianza-media"><strong>Immagine o video (facoltativo)</strong></label>
         <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-describedby="testimonianza-media-aiuto">
-        <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. Il file resta riservato fino all'approvazione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
+        <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. Il file resta riservato fino all'approvazione. Le immagini vengono rielaborate per rimuovere i metadati; per i video controlla e rimuovi eventuali dati di posizione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
         <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="testimonianza-consenso" type="checkbox" required>
             <span>Confermo di aver evitato nomi, recapiti e dettagli identificativi, di avere il diritto di condividere l'eventuale allegato e il consenso delle persone riconoscibili, e acconsento alla pubblicazione del testo e dell'eventuale immagine o video nella Community soltanto dopo la revisione.</span>
@@ -2906,6 +2906,7 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
     };
     let percorsoMedia = null;
     let tipoMedia = null;
+    let fileDaCaricare = fileAllegato;
 
     if (fileAllegato) {
         tipoMedia = tipiMediaConsentiti[fileAllegato.type] || null;
@@ -2914,12 +2915,32 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
             messaggio.textContent = "Formato o dimensione non consentiti. Immagini: JPG, PNG o WebP fino a 8 MB; video: MP4 o WebM fino a 25 MB.";
             return;
         }
+        if (fileAllegato.type.startsWith("image/")) {
+            try {
+                const immagineOriginale = await createImageBitmap(fileAllegato);
+                const tela = document.createElement("canvas");
+                tela.width = immagineOriginale.width;
+                tela.height = immagineOriginale.height;
+                const contesto = tela.getContext("2d");
+                if (!contesto) throw new Error("Elaborazione immagine non disponibile");
+                contesto.drawImage(immagineOriginale, 0, 0);
+                const immaginePulita = await new Promise((resolve) => {
+                    tela.toBlob(resolve, fileAllegato.type, 0.92);
+                });
+                immagineOriginale.close();
+                if (!immaginePulita) throw new Error("Impossibile preparare l'immagine");
+                fileDaCaricare = immaginePulita;
+            } catch (errore) {
+                messaggio.textContent = "Non è stato possibile preparare l'immagine in modo sicuro. Prova con un altro file.";
+                return;
+            }
+        }
         const estensione = tipoMedia;
         percorsoMedia = user.id + "/" + crypto.randomUUID() + "." + estensione;
         const { error: erroreCaricamento } = await supabaseClient
             .storage
             .from("testimonianze-media")
-            .upload(percorsoMedia, fileAllegato, {
+            .upload(percorsoMedia, fileDaCaricare, {
                 contentType: fileAllegato.type,
                 cacheControl: "3600",
                 upsert: false
