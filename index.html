@@ -3137,11 +3137,10 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
 
         // Le riletture sono conservate separatamente, così ogni passaggio nel tempo
         // resta distinto dal testo originale e può essere esportato senza mescolarlo.
+        // La funzione restituisce esclusivamente le riflessioni dell'account,
+        // senza concedere al client la lettura diretta della colonna user_id.
         const { data: riflessioniDiario, error: erroreRiflessioni } = await supabaseClient
-            .from("diario_spirituale")
-            .select("id,titolo")
-            .eq("user_id", user.id)
-            .eq("tipo", "riflessione");
+            .rpc("list_my_reflections");
         if (erroreRiflessioni) {
             messaggio.textContent = "Non è stato possibile preparare la copia completa del diario. Riprova.";
             return;
