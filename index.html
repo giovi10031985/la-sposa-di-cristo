@@ -1456,12 +1456,19 @@ async function caricaCommunity() {
         return;
     }
 
-    const { data: commentiApprovati, error: erroreCommenti } = await supabaseClient
-        .from("community_comments")
-        .select("id, parent_reflection_id, content, created_at")
-        .in("parent_reflection_id", riflessioni.map((r) => r.id))
-        .order("created_at", { ascending: true });
+    let risultatoCommenti;
+    try {
+        risultatoCommenti = await supabaseClient
+            .from("community_comments")
+            .select("id, parent_reflection_id, content, created_at")
+            .in("parent_reflection_id", riflessioni.map((r) => r.id))
+            .order("created_at", { ascending: true });
+    } catch (errore) {
+        if (idRichiesta === richiestaCommunityAttiva) elenco.textContent = "Le riflessioni sono visibili, ma non è stato possibile caricare le risposte.";
+        return;
+    }
     if (idRichiesta !== richiestaCommunityAttiva) return;
+    const { data: commentiApprovati, error: erroreCommenti } = risultatoCommenti;
     let sessionData;
     try {
         const sessionResult = await supabaseClient.auth.getUser();
