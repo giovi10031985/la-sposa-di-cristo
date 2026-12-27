@@ -472,6 +472,8 @@ const supabaseClient = window.supabase.createClient(
 async function caricaDiario() {
     const message = document.getElementById("diario-message");
     const elenco = document.getElementById("diario-elenco");
+    // Evita di lasciare a schermo dati della sessione precedente durante un nuovo caricamento.
+    elenco.replaceChildren();
 
     const { data: { user }, error: userError } =
         await supabaseClient.auth.getUser();
@@ -623,6 +625,8 @@ async function caricaDiario() {
 async function caricaIntenzioni() {
     const elenco = document.getElementById("intenzioni-elenco");
     const messaggio = document.getElementById("intenzione-message");
+    // Non mantenere visibili intenzioni appartenenti a una sessione precedente.
+    elenco.replaceChildren();
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
     if (userError || !user) {
@@ -704,6 +708,7 @@ async function caricaIntenzioni() {
 // MOSTRA LE TESTIMONIANZE APPROVATE E LE BOZZE IN ATTESA DEL PROPRIETARIO
 async function caricaTestimonianze() {
     const elenco = document.getElementById("testimonianze-elenco");
+    elenco.replaceChildren();
     const { data: testimonianze, error } = await supabaseClient
         .from("diario_spirituale")
         .select("id, titolo, contenuto, created_at, approvata")
@@ -795,6 +800,7 @@ async function aggiornaAreaModerazione() {
 async function caricaTestimonianzeInAttesa() {
     const elenco = document.getElementById("testimonianze-in-attesa");
     const messaggio = document.getElementById("moderazione-message");
+    elenco.replaceChildren();
     const { data: inAttesa, error } = await supabaseClient.rpc("list_pending_testimonies");
 
     if (error) {
@@ -849,6 +855,7 @@ async function caricaTestimonianzeInAttesa() {
 async function caricaCommentiInAttesa() {
     const elenco = document.getElementById("commenti-in-attesa");
     const messaggio = document.getElementById("commenti-moderazione-message");
+    elenco.replaceChildren();
     const { data: commenti, error } = await supabaseClient.rpc("list_pending_community_comments");
 
     if (error) {
@@ -902,6 +909,7 @@ async function caricaCommentiInAttesa() {
 async function caricaRichiestePreghieraInAttesa() {
     const elenco = document.getElementById("richieste-preghiera-in-attesa");
     const messaggio = document.getElementById("richieste-preghiera-moderazione-message");
+    elenco.replaceChildren();
     const { data: richieste, error } = await supabaseClient.rpc("list_pending_prayer_requests");
 
     if (error) {
