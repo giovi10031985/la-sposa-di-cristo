@@ -83,7 +83,9 @@ jobs:
                           "tag": tag,
                           "id": attrs.get("id"),
                           "wrapped": self.label_depth > 0,
-                          "aria_label": bool(attrs.get("aria-label") or attrs.get("aria-labelledby"))
+                          "aria_label": bool(attrs.get("aria-label") or attrs.get("aria-labelledby")),
+                          "maxlength": attrs.get("maxlength"),
+                          "described_by": attrs.get("aria-describedby", "").split()
                       })
                   if tag == "img" and "alt" not in attrs:
                       self.images_without_alt.append(attrs.get("src", "(immagine senza src)"))
@@ -121,6 +123,14 @@ jobs:
               if not item["wrapped"] and not item["aria_label"]
               and (not item["id"] or item["id"] not in audit.labels_for)
           ]
+          missing_counter_descriptions = [
+              f"{item['tag']}#{item['id'] or '(senza id)'}"
+              for item in audit.controls
+              if item["maxlength"] and (
+                  not item["described_by"]
+                  or not any(description in audit.ids for description in item["described_by"])
+              )
+          ]
 
           errors = []
           if duplicates:
@@ -133,6 +143,8 @@ jobs:
               errors.append(f"La navigazione principale deve avere una sola voce attiva iniziale (trovate: {audit.active_nav_links})")
           if unlabeled:
               errors.append("Campi senza etichetta accessibile: " + ", ".join(unlabeled))
+          if missing_counter_descriptions:
+              errors.append("Campi con limite di caratteri senza contatore/descrizione collegata: " + ", ".join(missing_counter_descriptions))
           if audit.invalid_button_types:
               errors.append("Pulsanti con type mancante o non valido: " + ", ".join(audit.invalid_button_types))
           if audit.images_without_alt:
