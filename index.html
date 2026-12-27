@@ -542,11 +542,20 @@ async function caricaDiario() {
             ritira.addEventListener("click", async () => {
                 ritira.disabled = true;
                 ritira.textContent = "Aggiornamento...";
-                const { error: updateError } = await supabaseClient
-                    .from("diario_spirituale")
-                    .update({ pubblicato: false })
-                    .eq("id", riflessione.id)
-                    .eq("user_id", user.id);
+                let risultatoRitiro;
+                try {
+                    risultatoRitiro = await supabaseClient
+                        .from("diario_spirituale")
+                        .update({ pubblicato: false })
+                        .eq("id", riflessione.id)
+                        .eq("user_id", user.id);
+                } catch (errore) {
+                    ritira.disabled = false;
+                    ritira.textContent = "🔒 Ritira dalla Community";
+                    message.textContent = "Connessione non disponibile: la riflessione è ancora nella Community. Riprova.";
+                    return;
+                }
+                const { error: updateError } = risultatoRitiro;
 
                 if (updateError) {
                     ritira.disabled = false;
@@ -577,11 +586,20 @@ async function caricaDiario() {
 
             eliminaRiflessione.disabled = true;
             eliminaRiflessione.textContent = "Eliminazione...";
-            const { error: deleteError } = await supabaseClient
-                .from("diario_spirituale")
-                .delete()
-                .eq("id", riflessione.id)
-                .eq("user_id", user.id);
+            let risultatoEliminazione;
+            try {
+                risultatoEliminazione = await supabaseClient
+                    .from("diario_spirituale")
+                    .delete()
+                    .eq("id", riflessione.id)
+                    .eq("user_id", user.id);
+            } catch (errore) {
+                eliminaRiflessione.disabled = false;
+                eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
+                message.textContent = "Connessione non disponibile: il contenuto non è stato eliminato. Riprova.";
+                return;
+            }
+            const { error: deleteError } = risultatoEliminazione;
 
             if (deleteError) {
                 eliminaRiflessione.disabled = false;
