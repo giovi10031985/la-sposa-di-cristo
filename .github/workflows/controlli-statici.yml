@@ -156,6 +156,31 @@ jobs:
           supabase_sdk = [src.split("@supabase/supabase-js@", 1)[1].split("/", 1)[0].split("?", 1)[0] for src in audit.script_sources if "@supabase/supabase-js@" in src]
           if not supabase_sdk or any(len(version.split(".")) != 3 or any(not part.isdigit() for part in version.split(".")) for version in supabase_sdk):
               errors.append("Il client Supabase deve usare una versione esatta (major.minor.patch) nel CDN")
+          reporting_requirements = {
+              "segnalazione privata dei contenuti": 'submit_community_report',
+              "coda riservata ai moderatori": 'list_pending_community_reports',
+              "esito della revisione": 'resolve_community_report',
+              "pulsanti di segnalazione": 'creaPulsanteSegnala',
+              "contenuto segnalato visibile in revisione": 'segnalazione.target_content',
+              "pannello segnalazioni": 'segnalazioni-community-in-attesa'
+          }
+          for label, needle in reporting_requirements.items():
+              if needle not in html_source:
+                  errors.append("Funzione di segnalazione Community mancante: " + label)
+          report_migration = Path("supabase/migrations/20261227210000_add_private_community_reporting.sql")
+          if not report_migration.is_file():
+              errors.append("Migrazione per le segnalazioni riservate non trovata")
+          else:
+              report_sql = report_migration.read_text(encoding="utf-8").lower()
+              for required in ("enable row level security", "revoke all on table public.community_reports", "submit_community_report", "list_pending_community_reports", "resolve_community_report", "private.testimony_moderators"):
+                  if required not in report_sql:
+                      errors.append("Protezione segnalazioni incompleta: " + required)
+          queue_migration = Path("supabase/migrations/20261227211000_include_reported_content_in_moderator_queue.sql")
+          if not queue_migration.is_file():
+              errors.append("Migrazione contenuto segnalato per moderatori non trovata")
+          elif "drop function if exists public.list_pending_community_reports()" not in queue_migration.read_text(encoding="utf-8").lower():
+              errors.append("Migrazione coda segnalazioni non aggiorna in modo esplicito il tipo restituito dalla funzione")
+
           auth_requirements = {
               "conferma password in registrazione": 'id="signup-password-confirm"',
               "modulo di aggiornamento password": 'id="password-update-form"',
