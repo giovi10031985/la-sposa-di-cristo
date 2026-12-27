@@ -229,6 +229,7 @@ button[hidden] { display: none; }
     <div id="moderazione-testimonianze" hidden style="background:#f4eef8;border:1px solid #d9c5e5;border-radius:12px;padding:18px;margin-top:22px;">
         <h3>🛡️ Area riservata di revisione</h3>
         <p>Qui puoi leggere le testimonianze in attesa e decidere se renderle visibili nella sezione pubblica.</p>
+        <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga indirizzi, recapiti, dati sensibili o informazioni private di altre persone e che sia adatto alla condivisione pubblica.</p>
         <p id="moderazione-message" role="status" aria-live="polite"></p>
         <div id="testimonianze-in-attesa"></div>
     </div>
@@ -538,6 +539,8 @@ async function caricaTestimonianzeInAttesa() {
         approva.type = "button";
         approva.textContent = "Approva e rendi visibile";
         approva.addEventListener("click", async () => {
+            const conferma = window.confirm("Vuoi rendere pubblica questa testimonianza? Controlla prima che non contenga dati personali o informazioni private.");
+            if (!conferma) return;
             approva.disabled = true;
             const { data: riuscita, error: erroreApprovazione } = await supabaseClient
                 .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
