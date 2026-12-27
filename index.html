@@ -650,25 +650,33 @@ async function caricaIntenzioni() {
         elimina.setAttribute("aria-label", "Elimina questa intenzione di preghiera");
         elimina.style.marginTop = "12px";
         elimina.addEventListener("click", async () => {
+            if (elimina.dataset.eliminazioneInCorso === "true") return;
             if (!confirm("Vuoi eliminare definitivamente questa intenzione di preghiera?")) return;
 
+            elimina.dataset.eliminazioneInCorso = "true";
             elimina.disabled = true;
             messaggio.textContent = "Eliminazione in corso...";
-            const { error: deleteError } = await supabaseClient
-                .from("diario_spirituale")
-                .delete()
-                .eq("id", intenzione.id)
-                .eq("user_id", user.id)
-                .eq("tipo", "intenzione");
+            try {
+                const { error: deleteError } = await supabaseClient
+                    .from("diario_spirituale")
+                    .delete()
+                    .eq("id", intenzione.id)
+                    .eq("user_id", user.id)
+                    .eq("tipo", "intenzione");
 
-            if (deleteError) {
-                messaggio.textContent = "Non è stato possibile eliminare l'intenzione. Riprova.";
+                if (deleteError) {
+                    messaggio.textContent = "Non è stato possibile eliminare l'intenzione. Riprova.";
+                    return;
+                }
+
+                messaggio.textContent = "L'intenzione è stata eliminata dal tuo spazio personale.";
+                await caricaIntenzioni();
+            } catch (errore) {
+                messaggio.textContent = "Connessione non disponibile: l'intenzione non è stata eliminata. Riprova.";
+            } finally {
+                elimina.dataset.eliminazioneInCorso = "false";
                 elimina.disabled = false;
-                return;
             }
-
-            messaggio.textContent = "L'intenzione è stata eliminata dal tuo spazio personale.";
-            await caricaIntenzioni();
         });
         scheda.appendChild(elimina);
         elenco.appendChild(scheda);
