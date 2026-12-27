@@ -204,12 +204,12 @@ jobs:
 
           export_requirements = {
               "esportazione limitata all'account autenticato": r'\.from\("diario_spirituale"\)\s*\.select\("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata"\)\s*\.eq\("user_id", user\.id\)',
-              "richieste di preghiera esportate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
+              "richieste di preghiera esportate solo tramite funzione proprietario": r'\.rpc\("list_my_prayer_requests"\)',
               "richieste di preghiera incluse nella copia": r'RICHIESTE DI PREGHIERA|richiestePreghiera\.forEach',
               "commenti esportati solo per il proprietario": r'\.from\("community_comments"\)\s*\.select\("content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
               "commenti personali inclusi nella copia": r'I MIEI COMMENTI NELLA COMMUNITY|commentiPersonali\.forEach',
-              "richieste personali caricate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("id, content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
-              "cancellazione richiesta vincolata a id e proprietario": r'\.from\("community_prayer_requests"\)\s*\.delete\(\)\s*\.eq\("id", richiesta\.id\)\s*\.eq\("user_id", user\.id\)',
+              "richieste personali caricate tramite funzione limitata al proprietario": r'\.rpc\("list_my_prayer_requests"\)',
+              "cancellazione richiesta tramite funzione che verifica il proprietario": r'\.rpc\("delete_my_prayer_request",\s*\{\s*p_request_id:\s*richiesta\.id\s*\}\)',
               "elenco personale richieste presente": r'id="mie-richieste-preghiera-elenco"',
               "conferma prima di cancellare una richiesta": r'confirm\("Vuoi eliminare definitivamente questa richiesta di preghiera\?"\)',
               "commenti personali caricati solo per il proprietario": r'\.from\("community_comments"\)\s*\.select\("id, parent_reflection_id, content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
@@ -232,7 +232,10 @@ jobs:
               "percorso di perdono e affidamento": r'<h4>Perdono e affidamento</h4>',
               "preghiera di intercessione comunitaria": r'<h3 id="preghiera-intercessione-titolo">🤲 Pregare per gli altri</h3>',
               "intenzioni personali distinte dalle richieste comunitarie": r'id="intenzione-form"[\s\S]*?id="richiesta-preghiera-form"',
-              "avviso contro la condivisione di dati personali": r'non inserire nomi completi, indirizzi, numeri di telefono, diagnosi'
+              "avviso contro la condivisione di dati personali": r'non inserire nomi completi, indirizzi, numeri di telefono, diagnosi',
+              "richieste comunitarie senza identificativi account nel client": r'\.select\("id, content, created_at"\)[\s\S]*?\.eq\("approved", true\)',
+              "elenco personale ottenuto da RPC senza esporre user_id": r'\.rpc\("list_my_prayer_requests"\)',
+              "cancellazione personale tramite RPC proprietario": r'\.rpc\("delete_my_prayer_request",\s*\{\s*p_request_id:\s*richiesta\.id\s*\}\)'
           }
           for description, pattern in prayer_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
