@@ -181,20 +181,25 @@ button[hidden] { display: none; }
     <form id="diario-form">
         <h3>✨ La mia riflessione</h3>
 
+        <label for="titolo">Titolo della riflessione</label>
         <input id="titolo" type="text"
-            placeholder="Titolo della riflessione" required>
+            placeholder="Titolo della riflessione" maxlength="120" required>
 
+        <label for="versetto">Versetto biblico</label>
         <input id="versetto" type="text"
-            placeholder="Versetto biblico">
+            placeholder="Versetto biblico" maxlength="300">
 
+        <label for="riferimento">Riferimento biblico</label>
         <input id="riferimento" type="text"
-            placeholder="Riferimento biblico">
+            placeholder="Riferimento biblico" maxlength="120">
 
-        <textarea id="meditazione"
+        <label for="meditazione">La mia meditazione</label>
+        <textarea id="meditazione" maxlength="5000"
             placeholder="Scrivi qui la tua meditazione..."
             rows="5"></textarea>
 
-        <textarea id="preghiera"
+        <label for="preghiera">La mia preghiera</label>
+        <textarea id="preghiera" maxlength="3000"
             placeholder="Scrivi qui la tua preghiera..."
             rows="5"></textarea>
 
