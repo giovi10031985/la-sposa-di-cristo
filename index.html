@@ -756,22 +756,29 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <h3>🎶 Lode e canto comunitario</h3>
         <p>Il desiderio è creare uno spazio in cui poter lodare Dio insieme, cantare, ascoltare e condividere momenti di adorazione nella comunione fraterna.</p>
         <p><strong>Le stanze sono in preparazione.</strong> Puoi già vedere come saranno organizzati gli incontri, ma al momento non è ancora possibile entrare o collegare il microfono.</p>
-        <div class="stanze-adorazione" aria-label="Stanze comunitarie previste">
+        <div class="stanze-adorazione" aria-label="Stanze comunitarie">
             <div class="stanza-adorazione">
                 <h4>🎵 Lode e Gloria</h4>
                 <p>Per cantare insieme, lodare il Signore e condividere canti di ringraziamento.</p>
-                <span class="stanza-stato">In preparazione</span>
+                <button type="button" class="entra-stanza-adorazione" data-room="lode">Prova a entrare</button>
             </div>
             <div class="stanza-adorazione">
                 <h4>📖 Ascolto della Parola</h4>
                 <p>Per leggere un brano biblico, meditare e ascoltare una breve riflessione.</p>
-                <span class="stanza-stato">In preparazione</span>
+                <button type="button" class="entra-stanza-adorazione" data-room="parola">Prova a entrare</button>
             </div>
             <div class="stanza-adorazione">
                 <h4>🤍 Preghiera comunitaria</h4>
                 <p>Per pregare insieme, anche restando in ascolto senza parlare.</p>
-                <span class="stanza-stato">In preparazione</span>
+                <button type="button" class="entra-stanza-adorazione" data-room="preghiera">Prova a entrare</button>
             </div>
+        </div>
+        <div id="adorazione-audio-controlli" hidden style="background:#f1e8f7;border-radius:12px;padding:16px;margin-top:14px;">
+            <p id="adorazione-audio-stato" role="status" aria-live="polite">Non sei collegato a una stanza.</p>
+            <p><strong>Il microfono è spento all'ingresso.</strong> Attivalo soltanto quando desideri parlare o cantare.</p>
+            <button type="button" id="adorazione-microfono" disabled>Attiva microfono</button>
+            <button type="button" id="adorazione-esci" disabled>Esci dalla stanza</button>
+            <div id="adorazione-audio-remoti" aria-label="Audio dei partecipanti"></div>
         </div>
         <h4>Le protezioni previste prima dell'apertura</h4>
         <ul>
@@ -781,7 +788,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             <li>Nessuna registrazione automatica delle voci.</li>
             <li>Regole chiare: rispetto, niente pressioni, molestie o condivisione di dati personali.</li>
         </ul>
-        <p style="margin-bottom:0;"><strong>Per ora questa è una progettazione:</strong> non ci sono stanze audio attive né microfoni collegati. Prima di aprirle verificheremo anche costi, privacy e funzionamento su telefono.</p>
+        <p style="margin-bottom:0;">L'accesso audio è subordinato alla configurazione del servizio e alle prove tecniche. Se non è ancora pronto, il sito mostrerà un messaggio e non attiverà il microfono.</p>
     </article>
 </section>
 
@@ -3364,6 +3371,150 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         navigator.serviceWorker.register("/la-sposa-di-cristo/service-worker.js", { scope: "/la-sposa-di-cristo/" })
             .catch((errore) => console.warn("La modalità offline non è disponibile in questo momento.", errore));
     }, { once: true });
+})();
+</script>
+
+<script>
+(() => {
+    const stato = document.getElementById("adorazione-audio-stato");
+    const pannello = document.getElementById("adorazione-audio-controlli");
+    const microfono = document.getElementById("adorazione-microfono");
+    const esci = document.getElementById("adorazione-esci");
+    const contenitoreAudio = document.getElementById("adorazione-audio-remoti");
+    if (!stato || !pannello || !microfono || !esci || !contenitoreAudio) return;
+
+    let stanzaAttiva = null;
+    let caricamentoSdk = null;
+    let collegamentoInCorso = false;
+    let microfonoAttivo = false;
+
+    function aggiornaStato(messaggio) {
+        stato.textContent = messaggio;
+    }
+
+    async function caricaSdk() {
+        if (window.LivekitClient?.Room) return window.LivekitClient;
+        if (!caricamentoSdk) {
+            caricamentoSdk = new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = "https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js";
+                script.async = true;
+                script.onload = () => window.LivekitClient?.Room
+                    ? resolve(window.LivekitClient)
+                    : reject(new Error("Libreria audio non disponibile."));
+                script.onerror = () => reject(new Error("Non riesco a caricare il servizio audio."));
+                document.head.appendChild(script);
+            }).catch((errore) => {
+                caricamentoSdk = null;
+                throw errore;
+            });
+        }
+        return caricamentoSdk;
+    }
+
+    function collegaAudioRemoto(track) {
+        if (!track || track.kind !== "audio") return;
+        const elemento = track.attach();
+        elemento.autoplay = true;
+        elemento.setAttribute("playsinline", "");
+        contenitoreAudio.appendChild(elemento);
+    }
+
+    function scollegaAudioRemoto(track) {
+        if (!track || track.kind !== "audio") return;
+        track.detach().forEach((elemento) => elemento.remove());
+    }
+
+    async function disconnetti(messaggio = "Hai lasciato la stanza.") {
+        const stanza = stanzaAttiva;
+        stanzaAttiva = null;
+        microfonoAttivo = false;
+        microfono.disabled = true;
+        microfono.textContent = "Attiva microfono";
+        esci.disabled = true;
+        contenitoreAudio.replaceChildren();
+        if (stanza) {
+            try { await stanza.disconnect(); } catch (errore) { console.warn("Chiusura stanza non riuscita.", errore); }
+        }
+        aggiornaStato(messaggio);
+    }
+
+    async function entra(roomName) {
+        if (collegamentoInCorso) return;
+        if (stanzaAttiva) await disconnetti("Chiusura della stanza precedente...");
+        collegamentoInCorso = true;
+        pannello.hidden = false;
+        document.querySelectorAll(".entra-stanza-adorazione").forEach((b) => b.disabled = true);
+        aggiornaStato("Verifico l'accesso e preparo il collegamento audio…");
+        try {
+            const { data: { user }, error: erroreUtente } = await supabaseClient.auth.getUser();
+            if (erroreUtente || !user) throw new Error("Per entrare devi prima accedere al tuo account.");
+            if (utenteSessioneAttivo !== user.id) throw new Error("La sessione non è aggiornata. Accedi nuovamente.");
+            const { data, error } = await supabaseClient.functions.invoke("livekit-token", { body: { room: roomName } });
+            if (error) {
+                const messaggio = typeof data?.error === "string" ? data.error : "Non è stato possibile autorizzare l'accesso.";
+                throw new Error(messaggio);
+            }
+            if (!data?.token || !data?.serverUrl || !data?.serverUrl.startsWith("wss://")) {
+                throw new Error(typeof data?.error === "string" ? data.error : "Le stanze audio non sono ancora configurate.");
+            }
+            const sdk = await caricaSdk();
+            const stanza = new sdk.Room({ adaptiveStream: true, dynacast: true });
+            stanza.on(sdk.RoomEvent.TrackSubscribed, (track) => collegaAudioRemoto(track));
+            stanza.on(sdk.RoomEvent.TrackUnsubscribed, (track) => scollegaAudioRemoto(track));
+            stanza.on(sdk.RoomEvent.Disconnected, () => {
+                if (stanzaAttiva === stanza) {
+                    stanzaAttiva = null;
+                    microfonoAttivo = false;
+                    microfono.disabled = true;
+                    microfono.textContent = "Attiva microfono";
+                    esci.disabled = true;
+                    contenitoreAudio.replaceChildren();
+                    aggiornaStato("Collegamento terminato.");
+                }
+            });
+            await stanza.connect(data.serverUrl, data.token);
+            stanzaAttiva = stanza;
+            microfono.disabled = false;
+            esci.disabled = false;
+            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : "Preghiera comunitaria") + ". Microfono spento.");
+        } catch (errore) {
+            aggiornaStato(errore?.message || "Non è stato possibile entrare. Riprova più tardi.");
+        } finally {
+            collegamentoInCorso = false;
+            document.querySelectorAll(".entra-stanza-adorazione").forEach((b) => b.disabled = Boolean(stanzaAttiva));
+        }
+    }
+
+    document.querySelectorAll(".entra-stanza-adorazione").forEach((pulsante) => {
+        pulsante.addEventListener("click", () => entra(pulsante.dataset.room));
+    });
+
+    microfono.addEventListener("click", async () => {
+        if (!stanzaAttiva) return;
+        microfono.disabled = true;
+        try {
+            await stanzaAttiva.localParticipant.setMicrophoneEnabled(!microfonoAttivo);
+            microfonoAttivo = !microfonoAttivo;
+            microfono.textContent = microfonoAttivo ? "Spegni microfono" : "Attiva microfono";
+            aggiornaStato(microfonoAttivo ? "Microfono attivo. Partecipa con rispetto e attenzione." : "Microfono spento.");
+        } catch (errore) {
+            aggiornaStato("Non è stato possibile modificare il microfono. Controlla i permessi del dispositivo.");
+        } finally {
+            microfono.disabled = !stanzaAttiva;
+        }
+    });
+
+    esci.addEventListener("click", () => disconnetti());
+    window.addEventListener("hashchange", () => {
+        if (window.location.hash !== "#adorazione" && stanzaAttiva) void disconnetti("Collegamento chiuso perché hai cambiato sezione.");
+    });
+    window.addEventListener("pagehide", () => {
+        if (stanzaAttiva) void stanzaAttiva.disconnect();
+    });
+    supabaseClient.auth.onAuthStateChange((evento) => {
+        if (evento === "SIGNED_OUT" && stanzaAttiva) void disconnetti("Collegamento chiuso perché sei uscito dall'account.");
+    });
 })();
 </script>
 </body>
