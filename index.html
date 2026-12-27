@@ -1737,6 +1737,21 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             return;
         }
 
+        // Se l'account cambia durante l'esportazione, non creare un file usando
+        // una sessione ormai terminata o sostituita da un altro account.
+        if (utenteSessioneAttivo !== user.id) {
+            messaggio.textContent = "La sessione è cambiata durante l'esportazione. Accedi di nuovo e riprova.";
+            return;
+        }
+
+        const { data: sessioneCorrente, error: erroreSessioneCorrente } =
+            await supabaseClient.auth.getUser();
+        if (erroreSessioneCorrente || sessioneCorrente?.user?.id !== user.id ||
+            utenteSessioneAttivo !== user.id) {
+            messaggio.textContent = "Non è stato possibile confermare la sessione. Accedi di nuovo e riprova.";
+            return;
+        }
+
         if (!contenuti || contenuti.length === 0) {
             messaggio.textContent = "Il tuo diario è ancora vuoto: non c'è nulla da esportare.";
             return;
