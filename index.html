@@ -297,6 +297,34 @@ async function caricaDiario() {
             scheda.appendChild(data);
         }
 
+        if (riflessione.pubblicato) {
+            const ritira = document.createElement("button");
+            ritira.type = "button";
+            ritira.textContent = "🔒 Ritira dalla Community";
+            ritira.style.cssText = "margin-top:12px;padding:10px 16px;border:0;border-radius:20px;background:#eadcf2;color:#45205f;cursor:pointer;";
+            ritira.addEventListener("click", async () => {
+                ritira.disabled = true;
+                ritira.textContent = "Aggiornamento...";
+                const { error: updateError } = await supabaseClient
+                    .from("diario_spirituale")
+                    .update({ pubblicato: false })
+                    .eq("id", riflessione.id)
+                    .eq("user_id", user.id);
+
+                if (updateError) {
+                    ritira.disabled = false;
+                    ritira.textContent = "🔒 Ritira dalla Community";
+                    message.textContent = "Non sono riuscita a ritirare la riflessione: " + updateError.message;
+                    return;
+                }
+
+                message.textContent = "La riflessione non è più visibile nella Community. ❤️";
+                await caricaDiario();
+                await caricaCommunity();
+            });
+            scheda.appendChild(ritira);
+        }
+
         elenco.appendChild(scheda);
     });
 }
