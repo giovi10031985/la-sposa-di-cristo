@@ -1960,7 +1960,29 @@ async function caricaIntenzioni() {
 }
 
 // MOSTRA LE TESTIMONIANZE APPROVATE E LE BOZZE IN ATTESA DEL PROPRIETARIO
+// Gli allegati non ancora approvati non devono generare URL firmati
+// condivisibili: vengono scaricati con la sessione autorizzata e mostrati
+// soltanto come URL blob locali al browser.
+const urlMediaPrivatiTestimonianze = new Set();
+const urlMediaPrivatiModerazione = new Set();
+
+function revocaUrlMediaPrivatiTestimonianze(insieme) {
+    insieme.forEach((url) => URL.revokeObjectURL(url));
+    insieme.clear();
+}
+
+async function creaUrlLocaleMediaTestimonianza(percorso, insieme) {
+    const { data, error } = await supabaseClient
+        .storage.from("testimonianze-media")
+        .download(percorso);
+    if (error || !data) return null;
+    const url = URL.createObjectURL(data);
+    insieme.add(url);
+    return url;
+}
+
 async function caricaTestimonianze() {
+    revocaUrlMediaPrivatiTestimonianze(urlMediaPrivatiTestimonianze);
     const idRichiesta = ++richiestaTestimonianzeAttiva;
     const utenteAlAvvio = utenteSessioneAttivo;
     const elenco = document.getElementById("testimonianze-elenco");
@@ -2019,10 +2041,17 @@ async function caricaTestimonianze() {
     const testimonianzeConMedia = await Promise.all(testimonianze.map(async (testimonianza) => {
         if (!testimonianza.media_path) return { ...testimonianza, media_url: null };
         try {
-            const { data: fileFirmato, error: erroreFirma } = await supabaseClient
-                .storage.from("testimonianze-media")
-                .createSignedUrl(testimonianza.media_path, 3600);
-            return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+            if (testimonianza.approvata) {
+                const { data: fileFirmato, error: erroreFirma } = await supabaseClient
+                    .storage.from("testimonianze-media")
+                    .createSignedUrl(testimonianza.media_path, 3600);
+                return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+            }
+            const urlLocale = await creaUrlLocaleMediaTestimonianza(
+                testimonianza.media_path,
+                urlMediaPrivatiTestimonianze
+            );
+            return { ...testimonianza, media_url: urlLocale };
         } catch (errore) {
             return { ...testimonianza, media_url: null };
         }
@@ -2218,6 +2247,7 @@ async function aggiornaAreaModerazione() {
 
 let richiestaTestimonianzeModerazioneAttiva = 0;
 async function caricaTestimonianzeInAttesa() {
+    revocaUrlMediaPrivatiTestimonianze(urlMediaPrivatiModerazione);
     const idRichiesta = ++richiestaTestimonianzeModerazioneAttiva;
     const elenco = document.getElementById("testimonianze-in-attesa");
     const messaggio = document.getElementById("moderazione-message");
@@ -2288,19 +2318,20 @@ async function caricaTestimonianzeInAttesa() {
         scheda.append(titolo, testo);
         if (testimonianza.media_path) {
             try {
-                const { data: fileFirmato, error: erroreFirma } = await supabaseClient
-                    .storage.from("testimonianze-media")
-                    .createSignedUrl(testimonianza.media_path, 3600);
-                if (!erroreFirma && fileFirmato?.signedUrl) {
+                const urlLocale = await creaUrlLocaleMediaTestimonianza(
+                    testimonianza.media_path,
+                    urlMediaPrivatiModerazione
+                );
+                if (urlLocale) {
                     if (testimonianza.media_type?.startsWith("image/")) {
                         const immagine = document.createElement("img");
-                        immagine.src = fileFirmato.signedUrl;
+                        immagine.src = urlLocale;
                         immagine.alt = "Immagine da revisionare: " + (testimonianza.titolo || "Testimonianza");
                         immagine.style.cssText = "display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;margin:12px 0;";
                         scheda.appendChild(immagine);
                     } else if (testimonianza.media_type?.startsWith("video/")) {
                         const video = document.createElement("video");
-                        video.src = fileFirmato.signedUrl;
+                        video.src = urlLocale;
                         video.controls = true;
                         video.preload = "metadata";
                         video.playsInline = true;
