@@ -173,10 +173,13 @@ jobs:
                   errors.append("Possibile sink XSS non consentito nel frontend: " + label)
           dynamic_script_loaders = re.findall(r"""document\.createElement\s*\(\s*['"]script['"]\s*\)""", html_source)
           approved_livekit_url = "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"
+          dynamic_script_urls = re.findall(r"""\bscript\.src\s*=\s*['"]([^'"]+)['"]""", html_source)
           if len(dynamic_script_loaders) > 1:
               errors.append("Caricamento dinamico di script non previsto: verificare gli URL autorizzati")
-          if dynamic_script_loaders and approved_livekit_url not in html_source:
-              errors.append("Il caricamento dinamico dello SDK audio non usa l'URL LiveKit approvato e versionato")
+          if dynamic_script_loaders and dynamic_script_urls != [approved_livekit_url]:
+              errors.append("Il caricamento dinamico deve usare esclusivamente l'URL LiveKit approvato e versionato")
+          if not dynamic_script_loaders and dynamic_script_urls:
+              errors.append("Trovato un URL di script dinamico senza caricatore autorizzato")
           reporting_requirements = {
               "segnalazione privata dei contenuti": 'submit_community_report',
               "coda riservata ai moderatori": 'list_pending_community_reports',
