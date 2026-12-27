@@ -4445,7 +4445,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         if (!caricamentoSdk) {
             caricamentoSdk = new Promise((resolve, reject) => {
                 const script = document.createElement("script");
-                script.src = "https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js";
+                script.src = "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js";
                 script.async = true;
                 script.onload = () => window.LivekitClient?.Room
                     ? resolve(window.LivekitClient)
