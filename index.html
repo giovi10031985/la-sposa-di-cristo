@@ -645,12 +645,19 @@ button[hidden] { display: none; }
     pulsanteCarica.addEventListener("click", caricaCapitolo);
     selettoreLibro.addEventListener("change", () => {
         richiestaVisualizzazione += 1;
+        risultati.replaceChildren();
         const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
         if (libro) preparaCapitoli(libro);
         else {
             selettoreCapitolo.disabled = true;
             pulsanteCarica.disabled = true;
         }
+    });
+
+    selettoreCapitolo.addEventListener("change", () => {
+        richiestaVisualizzazione += 1;
+        risultati.replaceChildren();
+        mostraMessaggio("Capitolo selezionato. Premi “Leggi il capitolo” per aprirlo.");
     });
 
     moduloRicerca.addEventListener("submit", async (evento) => {
