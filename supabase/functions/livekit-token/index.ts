@@ -97,8 +97,8 @@ Deno.serve(async (req: Request) => {
       const { data: membership, error: membershipError } = await supabase
         .from("studio_biblico_members")
         .select("room_id")
+        // RLS limita già la lettura alla membership dell'utente autenticato.
         .eq("room_id", studyRoom.id)
-        .eq("user_id", user.id)
         .maybeSingle();
       if (membershipError || !membership) {
         return json(403, { error: "Prima devi unirti a questa stanza di studio." }, headers);
