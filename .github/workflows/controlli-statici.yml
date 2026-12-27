@@ -209,7 +209,7 @@ jobs:
               "richieste personali caricate solo per il proprietario": r'\.from\("community_prayer_requests"\)\s*\.select\("id, content, created_at, approved"\)\s*\.eq\("user_id", user\.id\)',
               "cancellazione richiesta vincolata a id e proprietario": r'\.from\("community_prayer_requests"\)\s*\.delete\(\)\s*\.eq\("id", richiesta\.id\)\s*\.eq\("user_id", user\.id\)',
               "elenco personale richieste presente": r'id="mie-richieste-preghiera-elenco"',
-              "conferma prima di cancellare una richiesta": r'confirm\("Vuoi eliminare definitivamente questa richiesta di preghiera\?"\)'
+              "conferma prima di cancellare una richiesta": r'confirm\("Vuoi eliminare definitivamente questa richiesta di preghiera\?"\)',
               "esportazione con verifica della sessione corrente": r'erroreSessioneCorrente\s*\|\|\s*sessioneCorrente\?\.user\?\.id\s*!==\s*user\.id',
               "esportazione di intenzioni e testimonianze": r'elemento\.tipo\s*===\s*"intenzione"|elemento\.tipo\s*===\s*"testimonianza"'
           }
