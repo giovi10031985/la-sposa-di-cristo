@@ -58,9 +58,11 @@ Deno.serve(async (req: Request) => {
   }
 
   let userId: string | null = null;
+  let isModerator = false;
+  let userClient: ReturnType<typeof createClient> | null = null;
   const authorization = req.headers.get("Authorization");
   if (authorization?.startsWith("Bearer ")) {
-    const userClient = createClient(supabaseUrl, anonKey, {
+    userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -86,14 +88,9 @@ Deno.serve(async (req: Request) => {
   if (testimony.approvata !== true) {
     if (!userId) return json(401, { error: "Accedi per visualizzare questo allegato." }, responseHeaders);
     let authorized = testimony.user_id === userId;
-    if (!authorized) {
-      const { data: moderator } = await admin
-        .schema("private")
-        .from("testimony_moderators")
-        .select("user_id")
-        .eq("user_id", userId)
-        .maybeSingle();
-      authorized = Boolean(moderator);
+    if (!authorized && userClient) {
+      const { data: moderator, error: moderatorError } = await userClient.rpc("is_testimony_moderator");
+      authorized = !moderatorError && moderator === true;
     }
     if (!authorized) return json(403, { error: "Non hai accesso a questo allegato." }, responseHeaders);
   }
