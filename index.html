@@ -178,6 +178,12 @@ nav a {
 button[hidden] { display: none; }
 
 #logout-button { margin-top: 10px; padding: 10px 18px; border: 0; border-radius: 20px; background: #6b477e; color: white; cursor: pointer; }
+.elimina-account-panel { margin-top: 24px; padding: 18px; border: 1px solid #d9b8b8; border-radius: 14px; background: #fffafa; color: #512d2d; }
+.elimina-account-panel h3 { margin-top: 0; }
+.elimina-account-panel form { display: grid; gap: 9px; }
+.elimina-account-panel input { width: 100%; padding: 11px; border: 1px solid #c9b4b4; border-radius: 8px; font: inherit; }
+.elimina-account-button { justify-self: start; padding: 10px 16px; border: 0; border-radius: 20px; background: #8b3030; color: white; cursor: pointer; }
+.elimina-account-panel button:disabled { opacity: .6; cursor: wait; }
 
 .home-hero { text-align: center; overflow: hidden; background: radial-gradient(circle at 50% 0%, #f5eafa 0, #fff 58%); }
 .home-emblema { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; margin: 4px auto 10px; border-radius: 50%; background: #f3e8fa; box-shadow: 0 0 0 8px rgba(155,101,181,.08); }
@@ -592,6 +598,18 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <p id="auth-message" role="status" aria-live="polite"></p>
     <p id="account-status" role="status"></p>
     <button id="logout-button" type="button" hidden>Esci dal tuo account</button>
+    <div id="elimina-account-panel" class="elimina-account-panel" hidden>
+        <h3>Eliminare definitivamente il tuo account?</h3>
+        <p>Questa operazione è irreversibile. Verranno eliminati il tuo diario, le riletture, le richieste di preghiera, i commenti, le stanze che hai creato e gli allegati delle tue testimonianze. I contenuti e i dati collegati al tuo account non saranno recuperabili.</p>
+        <form id="elimina-account-form" method="post">
+            <label for="elimina-account-password">Conferma la tua password attuale</label>
+            <input id="elimina-account-password" type="password" autocomplete="current-password" required>
+            <label for="elimina-account-conferma">Per confermare, scrivi esattamente: ELIMINA IL MIO ACCOUNT</label>
+            <input id="elimina-account-conferma" type="text" autocomplete="off" spellcheck="false" required>
+            <button type="submit" class="elimina-account-button">Elimina definitivamente il mio account</button>
+        </form>
+        <p id="elimina-account-message" role="status" aria-live="polite"></p>
+    </div>
 </section>
     <section id="bibbia">
     <h2>📖 La Sacra Bibbia</h2>
@@ -2983,10 +3001,12 @@ async function caricaCommunity() {
     const accesso = document.getElementById("login-form");
     const stato = document.getElementById("account-status");
     const uscita = document.getElementById("logout-button");
+    const pannelloEliminazione = document.getElementById("elimina-account-panel");
 
     registrazione.hidden = Boolean(user);
     accesso.hidden = Boolean(user);
     uscita.hidden = !user;
+    if (pannelloEliminazione) pannelloEliminazione.hidden = !user;
     stato.textContent = user
         ? "Account attivo: " + user.email
         : "Non hai ancora effettuato l’accesso.";
@@ -3530,7 +3550,61 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     }
 });
 
-    
+document.getElementById("elimina-account-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const pulsante = form.querySelector('button[type="submit"]');
+    const messaggio = document.getElementById("elimina-account-message");
+    const password = document.getElementById("elimina-account-password").value;
+    const conferma = document.getElementById("elimina-account-conferma").value.trim();
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user?.email) {
+        messaggio.textContent = "La sessione non è più valida. Accedi di nuovo e riprova.";
+        return;
+    }
+    if (conferma !== "ELIMINA IL MIO ACCOUNT") {
+        messaggio.textContent = "La frase di conferma non corrisponde. Controllala e riprova.";
+        document.getElementById("elimina-account-conferma").focus();
+        return;
+    }
+    if (!window.confirm("Stai per eliminare definitivamente il tuo account e i dati collegati. Non potrai annullare questa operazione. Vuoi continuare?")) {
+        return;
+    }
+
+    pulsante.disabled = true;
+    messaggio.textContent = "Verifico la password e preparo l'eliminazione...";
+    try {
+        const { data: accesso, error: erroreAccesso } = await supabaseClient.auth.signInWithPassword({
+            email: user.email,
+            password
+        });
+        if (erroreAccesso || accesso.user?.id !== user.id) {
+            messaggio.textContent = "Password non verificata. L'account non è stato eliminato.";
+            return;
+        }
+
+        messaggio.textContent = "Eliminazione dei dati personali e degli allegati in corso...";
+        const { data, error } = await supabaseClient.functions.invoke("delete-account", {
+            body: { confirmation: "ELIMINA IL MIO ACCOUNT" }
+        });
+        if (error || data?.success !== true) {
+            messaggio.textContent = data?.error || "Non è stato possibile completare l'eliminazione. Il tuo account è rimasto attivo: riprova.";
+            return;
+        }
+
+        await supabaseClient.auth.signOut();
+        form.reset();
+        document.getElementById("auth-message").textContent = "Il tuo account e i dati collegati sono stati eliminati.";
+        messaggio.textContent = "";
+    } catch (errore) {
+        messaggio.textContent = "Connessione non disponibile: non è stato possibile completare l'eliminazione. Riprova.";
+    } finally {
+        pulsante.disabled = false;
+    }
+});
+
+
 /* Ricerca locale nel Diario: i contenuti restano sul dispositivo e non vengono inviati altrove. */
 function applicaFiltriDiario() {
     const elenco = document.getElementById("diario-elenco");
