@@ -1,0 +1,141 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { AccessToken } from "npm:livekit-server-sdk@2.21.0";
+
+const allowedOrigins = new Set([
+  "https://giovi10031985.github.io",
+]);
+
+const rooms: Record<string, string> = {
+  lode: "adorazione-lode",
+  parola: "adorazione-parola",
+  preghiera: "adorazione-preghiera",
+  studio: "adorazione-studio-biblico",
+};
+
+function corsHeaders(origin: string | null) {
+  const headers: Record<string, string> = {
+    "Vary": "Origin",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Content-Type": "application/json",
+  };
+  if (origin && allowedOrigins.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
+function json(status: number, body: Record<string, unknown>, headers: Record<string, string>) {
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin");
+  const headers = corsHeaders(origin);
+
+  if (req.method === "OPTIONS") {
+    if (origin && !allowedOrigins.has(origin)) {
+      return json(403, { error: "Origine non autorizzata." }, headers);
+    }
+    return new Response("ok", { headers });
+  }
+
+  if (req.method !== "POST") {
+    return json(405, { error: "Metodo non consentito." }, headers);
+  }
+
+  if (origin && !allowedOrigins.has(origin)) {
+    return json(403, { error: "Origine non autorizzata." }, headers);
+  }
+
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) {
+    return json(401, { error: "Accesso richiesto." }, headers);
+  }
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return json(503, { error: "Servizio temporaneamente non configurato." }, headers);
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  let authResult;
+  try {
+    authResult = await supabase.auth.getUser();
+  } catch {
+    return json(503, { error: "Non è stato possibile verificare la sessione. Riprova." }, headers);
+  }
+  const user = authResult.data?.user;
+  if (authResult.error || !user) {
+    return json(401, { error: "Sessione non valida. Accedi di nuovo." }, headers);
+  }
+
+  let body: { room?: unknown } | null;
+  try {
+    body = await req.json();
+  } catch {
+    return json(400, { error: "Richiesta non valida." }, headers);
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      typeof body.room !== "string" || !Object.hasOwn(rooms, body.room)) {
+    return json(400, { error: "Stanza non riconosciuta." }, headers);
+  }
+
+  const livekitUrl = Deno.env.get("LIVEKIT_URL");
+  const apiKey = Deno.env.get("LIVEKIT_API_KEY");
+  const apiSecret = Deno.env.get("LIVEKIT_API_SECRET");
+
+  if (!livekitUrl || !apiKey || !apiSecret ||
+      !livekitUrl.startsWith("wss://") ||
+      livekitUrl.length > 255) {
+    return json(503, { error: "Le stanze audio non sono ancora configurate." }, headers);
+  }
+
+  let moderatorCheck;
+  try {
+    moderatorCheck = await supabase.rpc("is_adoration_moderator");
+  } catch {
+    return json(503, { error: "Non è stato possibile verificare i permessi di accesso." }, headers);
+  }
+  const isModerator = moderatorCheck.data;
+  if (moderatorCheck.error) {
+    return json(503, { error: "Non è stato possibile verificare i permessi di accesso." }, headers);
+  }
+
+  try {
+    const token = new AccessToken(apiKey, apiSecret, {
+      identity: user.id,
+      name: "Partecipante",
+      ttl: 600,
+    });
+
+    token.addGrant({
+      roomJoin: true,
+      room: rooms[body.room],
+      roomAdmin: isModerator === true,
+      canPublish: true,
+      canPublishSources: ["microphone"],
+      canSubscribe: true,
+      canPublishData: false,
+      canUpdateOwnMetadata: false,
+    });
+
+    const jwt = await token.toJwt();
+    return json(200, {
+      token: jwt,
+      serverUrl: livekitUrl,
+      room: rooms[body.room],
+      expiresIn: 600,
+      moderator: isModerator === true,
+    }, headers);
+  } catch {
+    return json(500, { error: "Non è stato possibile preparare l'accesso alla stanza." }, headers);
+  }
+});
