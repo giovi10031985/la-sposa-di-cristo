@@ -100,6 +100,7 @@ button[hidden] { display: none; }
     <a href="#community">Community</a>
     <a href="#testimonianze">Testimonianze</a>
     <a href="#preghiere">Preghiere</a>
+    <a href="#adorazione">Adorazione</a>
 </nav>
 
 <main>
@@ -226,6 +227,48 @@ button[hidden] { display: none; }
     <div id="intenzioni-elenco" aria-live="polite">
         <p>Accedi per vedere le tue intenzioni personali.</p>
     </div>
+</section>
+
+
+<section id="adorazione">
+    <h2>🕊️ Adorazione</h2>
+    <p>
+        Fermati alla presenza del Signore. Non servono parole perfette:
+        puoi offrirgli il tuo tempo, il tuo silenzio e il tuo cuore.
+    </p>
+
+    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
+        <h3>🤍 Silenzio e meditazione</h3>
+        <p>Ritagliati qualche minuto. Respira con calma, metti da parte le distrazioni e rileggi lentamente:</p>
+        <blockquote style="margin:15px 0;padding-left:15px;border-left:3px solid #9b65b5;">
+            «Fermatevi e riconoscete che io sono Dio.»
+            <br><strong>Salmo 46:11</strong>
+        </blockquote>
+        <p>Puoi restare in silenzio, ascoltare la Parola e presentare al Signore ciò che porti dentro.</p>
+        <div style="text-align:center;background:#f1e8f7;border-radius:12px;padding:16px;">
+            <p style="margin:0 0 8px;">Un momento di quiete</p>
+            <strong id="adorazione-timer" style="font-size:2rem;font-variant-numeric:tabular-nums;" aria-live="off">05:00</strong>
+            <div style="margin-top:12px;">
+                <button id="timer-start" type="button">Inizia</button>
+                <button id="timer-pause" type="button" disabled>Pausa</button>
+                <button id="timer-reset" type="button">Ricomincia</button>
+            </div>
+            <p id="timer-message" role="status" aria-live="polite">Cinque minuti da dedicare al Signore.</p>
+        </div>
+    </article>
+
+    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
+        <h3>🙏 Preghiera</h3>
+        <p>Puoi iniziare con parole semplici:</p>
+        <p><em>Signore Gesù, eccomi davanti a Te. Tu conosci ciò che vivo, le mie gioie e le mie fatiche. Insegnami ad ascoltare la tua Parola, a riconoscere la tua presenza e ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
+        <p>Se desideri custodire una richiesta personale, puoi scriverla nella sezione <a href="#preghiere">Le mie intenzioni di preghiera</a>.</p>
+    </article>
+
+    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
+        <h3>🎶 Lode e canto comunitario</h3>
+        <p>Il desiderio è creare uno spazio in cui poter lodare Dio insieme, cantare, ascoltare e condividere momenti di adorazione nella comunione fraterna.</p>
+        <p><strong>Le stanze di canto comunitario sono in preparazione.</strong> Non sono ancora attive: le realizzeremo quando sarà disponibile uno spazio audio adeguato e sicuro per tutti.</p>
+    </article>
 </section>
 
 </main>
@@ -610,6 +653,64 @@ document.getElementById("intenzione-form").addEventListener("submit", async (e) 
     messaggio.textContent = "La tua intenzione è stata custodita nel tuo spazio personale. ❤️";
     await caricaIntenzioni();
 });
+
+
+// TIMER PER IL MOMENTO DI SILENZIO E MEDITAZIONE
+(() => {
+    const display = document.getElementById("adorazione-timer");
+    const start = document.getElementById("timer-start");
+    const pause = document.getElementById("timer-pause");
+    const reset = document.getElementById("timer-reset");
+    const message = document.getElementById("timer-message");
+    if (!display || !start || !pause || !reset || !message) return;
+
+    const durata = 5 * 60;
+    let rimanenti = durata;
+    let intervallo = null;
+
+    const mostraTempo = () => {
+        const minuti = Math.floor(rimanenti / 60);
+        const secondi = rimanenti % 60;
+        display.textContent = String(minuti).padStart(2, "0") + ":" + String(secondi).padStart(2, "0");
+    };
+
+    const ferma = () => {
+        if (intervallo !== null) {
+            clearInterval(intervallo);
+            intervallo = null;
+        }
+        start.disabled = rimanenti === 0;
+        pause.disabled = true;
+    };
+
+    start.addEventListener("click", () => {
+        if (intervallo !== null || rimanenti === 0) return;
+        start.disabled = true;
+        pause.disabled = false;
+        message.textContent = "Prenditi questo tempo con calma, alla presenza del Signore.";
+        intervallo = setInterval(() => {
+            rimanenti -= 1;
+            mostraTempo();
+            if (rimanenti <= 0) {
+                ferma();
+                message.textContent = "Il momento di quiete è terminato. Che la pace del Signore accompagni la tua giornata. ❤️";
+            }
+        }, 1000);
+    });
+
+    pause.addEventListener("click", () => {
+        ferma();
+        message.textContent = "Il timer è in pausa. Puoi riprendere quando vuoi.";
+    });
+
+    reset.addEventListener("click", () => {
+        ferma();
+        rimanenti = durata;
+        mostraTempo();
+        message.textContent = "Cinque minuti da dedicare al Signore.";
+    });
+})();
+
 </script>
 </body>
 </html>
