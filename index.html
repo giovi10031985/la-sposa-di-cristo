@@ -390,6 +390,24 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     .diario-bolla-versetto, .diario-bolla-preghiera { margin-right: 8px; }
 }
 
+
+.diario-filtri {
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(170px,.55fr);
+    gap: 7px 12px; align-items: center; margin: 18px 0 8px;
+    padding: 14px; border: 1px solid #e8d9ef; border-radius: 14px; background: #fcf9fd;
+}
+.diario-filtri label { color: #543765; font-size: .88rem; font-weight: 650; }
+.diario-filtri input, .diario-filtri select {
+    box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px;
+    border: 1px solid #d8c8df; border-radius: 9px; background: #fff; color: #35243d;
+    font: inherit;
+}
+.diario-filtri input:focus-visible, .diario-filtri select:focus-visible {
+    outline: 3px solid #a77ab8; outline-offset: 2px;
+}
+.diario-filtri-message { min-height: 1.2em; margin: 5px 2px 10px; color: #6a5872; font-size: .88rem; }
+@media (max-width: 480px) { .diario-filtri { grid-template-columns: 1fr; gap: 6px; } }
+
 </style>
 </head>
 
@@ -701,6 +719,18 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <h3>🌿 Il filo del tuo cammino</h3>
         <p>I tuoi momenti, raccolti in ordine dal più recente. Questo spazio è privato: soltanto tu puoi leggere le tue voci, a meno che tu scelga esplicitamente di condividere una riflessione.</p>
     </div>
+    <div class="diario-filtri" role="search" aria-label="Cerca nel diario">
+        <label for="diario-cerca">🔎 Cerca tra i tuoi momenti</label>
+        <input id="diario-cerca" type="search" maxlength="120" placeholder="Una parola, un versetto, un pensiero...">
+        <label for="diario-categoria">Mostra</label>
+        <select id="diario-categoria">
+            <option value="tutti">Tutti i momenti</option>
+            <option value="preghiera">Preghiere</option>
+            <option value="meditazione">Meditazioni</option>
+            <option value="pensiero">Pensieri</option>
+        </select>
+    </div>
+    <p id="diario-filtri-message" class="diario-filtri-message" role="status" aria-live="polite"></p>
     <div id="diario-elenco" class="diario-feed" aria-live="polite"></div>
     </section>
 
@@ -1405,6 +1435,14 @@ async function caricaDiario() {
     soleRiflessioni.forEach((riflessione) => {
         const scheda = document.createElement("article");
         scheda.className = "diario-voce";
+        const categoriaVoce = Boolean(riflessione.preghiera) && !riflessione.meditazione
+            ? "preghiera"
+            : (riflessione.versetto || riflessione.meditazione ? "meditazione" : "pensiero");
+        scheda.dataset.categoria = categoriaVoce;
+        scheda.dataset.ricerca = [
+            riflessione.titolo, riflessione.versetto, riflessione.riferimento_biblico,
+            riflessione.meditazione, riflessione.preghiera
+        ].filter(Boolean).join(" ").toLocaleLowerCase("it");
 
         const intestazione = document.createElement("div");
         intestazione.className = "diario-voce-intestazione";
@@ -1557,6 +1595,7 @@ async function caricaDiario() {
 
         elenco.appendChild(scheda);
     });
+    applicaFiltriDiario();
 }
 
     // CARICA LE INTENZIONI PRIVATE DELL'UTENTE
@@ -3200,7 +3239,32 @@ document.getElementById("logout-button").addEventListener("click", async () => {
     }
 });
 
-    // SALVA NEL DIARIO SPIRITUALE
+    
+/* Ricerca locale nel Diario: i contenuti restano sul dispositivo e non vengono inviati altrove. */
+function applicaFiltriDiario() {
+    const elenco = document.getElementById("diario-elenco");
+    const ricerca = (document.getElementById("diario-cerca")?.value || "").trim().toLocaleLowerCase("it");
+    const categoria = document.getElementById("diario-categoria")?.value || "tutti";
+    const messaggio = document.getElementById("diario-filtri-message");
+    if (!elenco || !messaggio) return;
+
+    const voci = Array.from(elenco.querySelectorAll(".diario-voce"));
+    let visibili = 0;
+    voci.forEach((voce) => {
+        const corrispondeCategoria = categoria === "tutti" || voce.dataset.categoria === categoria;
+        const corrispondeRicerca = !ricerca || (voce.dataset.ricerca || "").includes(ricerca);
+        const mostra = corrispondeCategoria && corrispondeRicerca;
+        voce.hidden = !mostra;
+        if (mostra) visibili++;
+    });
+    messaggio.textContent = voci.length && visibili === 0
+        ? "Non ho trovato momenti corrispondenti. Prova con un'altra parola o categoria."
+        : (ricerca || categoria !== "tutti" ? visibili + (visibili === 1 ? " momento trovato." : " momenti trovati.") : "");
+}
+document.getElementById("diario-cerca")?.addEventListener("input", applicaFiltriDiario);
+document.getElementById("diario-categoria")?.addEventListener("change", applicaFiltriDiario);
+
+// SALVA NEL DIARIO SPIRITUALE
 collegaInvioProtetto("diario-form", async (e) => {
     e.preventDefault();
 
