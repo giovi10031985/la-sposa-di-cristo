@@ -664,7 +664,7 @@ button[hidden] { display: none; }
         try {
             const capitolo = await leggiJson(API_BIBBIA + "/bibbia/" + encodeURIComponent(libro.s) + "/" + numero + ".json");
             if (richiesta !== richiestaVisualizzazione) return;
-            if (!Array.isArray(capitolo.v) || capitolo.v.length === 0) throw new Error("Il capitolo non contiene versetti leggibili.");
+            if (!Array.isArray(capitolo.v) || capitolo.v.length === 0 || !capitolo.v.every((v) => v && Number.isInteger(v.n) && v.n > 0 && typeof v.t === "string" && v.t.trim() !== "")) throw new Error("Il capitolo contiene dati mancanti o non validi.");
             const titolo = document.createElement("h3");
             titolo.textContent = libro.n + " – Capitolo " + numero;
             risultati.appendChild(titolo);
@@ -718,7 +718,8 @@ button[hidden] { display: none; }
         try {
             const dati = await leggiJson(API_BIBBIA + "/cerca?q=" + encodeURIComponent(query) + "&limit=30&format=full");
             if (richiesta !== richiestaVisualizzazione) return;
-            const elenco = Array.isArray(dati.risultati) ? dati.risultati : [];
+            if (!dati || !Array.isArray(dati.risultati)) throw new Error("La risposta della ricerca non è valida.");
+            const elenco = dati.risultati.filter((risultato) => risultato && typeof risultato.testo === "string" && risultato.testo.trim() !== "" && typeof risultato.riferimento === "string" && risultato.riferimento.trim() !== "");
             if (elenco.length === 0) {
                 risultati.appendChild(creaParagrafo("Non ho trovato versetti con queste parole. Prova con un termine diverso."));
             } else {
