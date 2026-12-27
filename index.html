@@ -386,8 +386,9 @@ button[hidden] { display: none; }
     </p>
     <form id="testimonianza-form" method="post">
         <label for="testimonianza-titolo"><strong>Titolo della testimonianza</strong></label>
-        <input id="testimonianza-titolo" type="text" maxlength="120"
+        <input id="testimonianza-titolo" type="text" maxlength="120" aria-describedby="testimonianza-titolo-contatore"
             placeholder="Dio non mi ha lasciata sola" required>
+        <small id="testimonianza-titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
         <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
@@ -1914,6 +1915,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
     ["riferimento", "riferimento-contatore"],
     ["meditazione", "meditazione-contatore"],
     ["preghiera", "preghiera-contatore"],
+    ["testimonianza-titolo", "testimonianza-titolo-contatore"],
     ["testimonianza-contenuto", "testimonianza-contatore"],
     ["intenzione-contenuto", "intenzione-contatore"],
     ["richiesta-preghiera-contenuto", "richiesta-preghiera-contatore"]
