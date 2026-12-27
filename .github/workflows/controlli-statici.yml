@@ -166,6 +166,31 @@ jobs:
               "redirect di recupero verso GitHub Pages": 'https://giovi10031985.github.io/la-sposa-di-cristo/'
           }
           html_source = path.read_text(encoding="utf-8")
+          import json
+          manifest_path = Path("manifest.webmanifest")
+          if not manifest_path.is_file():
+              errors.append("Manifest PWA non trovato")
+          else:
+              try:
+                  manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                  shortcuts = manifest.get("shortcuts", [])
+                  shortcut_urls = [item.get("url", "") for item in shortcuts]
+                  required_shortcuts = {
+                      "Bibbia": "/la-sposa-di-cristo/#bibbia",
+                      "Diario": "/la-sposa-di-cristo/#diario",
+                      "Preghiere": "/la-sposa-di-cristo/#preghiere",
+                      "Adorazione": "/la-sposa-di-cristo/#preghiere"
+                  }
+                  for name, expected_url in required_shortcuts.items():
+                      item = next((entry for entry in shortcuts if entry.get("short_name") == name), None)
+                      if not item or item.get("url") != expected_url:
+                          errors.append("Collegamento rapido PWA mancante o non valido: " + name)
+                  for url in shortcut_urls:
+                      if url.startswith("/la-sposa-di-cristo/#") and url.split("#", 1)[1] not in audit.ids:
+                          errors.append("Collegamento rapido PWA senza sezione esistente: " + url)
+              except (json.JSONDecodeError, OSError):
+                  errors.append("Manifest PWA non è un JSON valido")
+
           import re
           navigation_accessibility_requirements = {
               "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
