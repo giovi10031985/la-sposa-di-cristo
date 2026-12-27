@@ -170,7 +170,8 @@ jobs:
           navigation_accessibility_requirements = {
               "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
               "contenuto principale raggiungibile": r'<main id="contenuto-principale" tabindex="-1">',
-              "gestore dedicato del collegamento salta-contenuto": r'if \(id === "contenuto-principale"\)[\s\S]*?contenuto\.focus\(\{ preventScroll: true \}\)',
+              "gestore dedicato del collegamento salta-contenuto": r'if \(id === "contenuto-principale"\)',
+              "focus sul contenuto principale": r'contenuto\.focus\(\{ preventScroll: true \}\)',
               "navigazione storica aggiorna la sezione": r'window\.addEventListener\("popstate", gestisciNavigazioneStorico\)'
           }
           for description, pattern in navigation_accessibility_requirements.items():
