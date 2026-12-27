@@ -2030,8 +2030,8 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
     const messaggio = document.getElementById("testimonianza-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-        messaggio.textContent = "Per inviare una testimonianza devi prima accedere al tuo account.";
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione non è valida. Accedi nuovamente per inviare una testimonianza.";
         return;
     }
 
@@ -2039,6 +2039,12 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
     const contenuto = document.getElementById("testimonianza-contenuto").value.trim();
     if (!titolo || !contenuto) {
         messaggio.textContent = "Inserisci un titolo e il testo della testimonianza.";
+        return;
+    }
+
+    const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+    if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di inviare la testimonianza.";
         return;
     }
 
@@ -2068,14 +2074,20 @@ collegaInvioProtetto("intenzione-form", async (e) => {
     const messaggio = document.getElementById("intenzione-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-        messaggio.textContent = "Per salvare un'intenzione personale devi prima accedere.";
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione non è valida. Accedi nuovamente per salvare un'intenzione.";
         return;
     }
 
     const contenuto = document.getElementById("intenzione-contenuto").value.trim();
     if (!contenuto) {
         messaggio.textContent = "Scrivi prima la tua intenzione di preghiera.";
+        return;
+    }
+
+    const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+    if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di salvare l'intenzione.";
         return;
     }
 
@@ -2106,14 +2118,20 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     const messaggio = document.getElementById("richiesta-preghiera-message");
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
 
-    if (userError || !user) {
-        messaggio.textContent = "Per condividere una richiesta devi prima accedere al tuo account.";
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione non è valida. Accedi nuovamente per inviare una richiesta.";
         return;
     }
 
     const contenuto = document.getElementById("richiesta-preghiera-contenuto").value.trim();
     if (!contenuto) {
         messaggio.textContent = "Scrivi prima la tua richiesta di preghiera.";
+        return;
+    }
+
+    const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+    if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di inviare la richiesta.";
         return;
     }
 
