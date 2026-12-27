@@ -613,6 +613,8 @@ jobs:
                   errors.append("LiveKit deve verificare l'accesso tramite RPC senza leggere host_id")
               if "studyRoom.is_host === true" not in livekit_source:
                   errors.append("LiveKit deve determinare il proprietario senza esporre host_id")
+              if "identity: crypto.randomUUID()" not in livekit_source or "identity: user.id" in livekit_source:
+                  errors.append("LiveKit deve usare un'identità temporanea, non l'UUID permanente dell'account")
           else:
               errors.append("Funzione LiveKit non trovata per il controllo privacy")
 
