@@ -772,6 +772,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
                 <p>Per pregare insieme, anche restando in ascolto senza parlare.</p>
                 <button type="button" class="entra-stanza-adorazione" data-room="preghiera">Prova a entrare</button>
             </div>
+            <div class="stanza-adorazione">
+                <h4>📚 Studio biblico</h4>
+                <p>Per approfondire le Scritture nel loro contesto, confrontare i passi biblici e conoscere meglio parole, storia e testi antichi. Un confronto guidato con rispetto e attenzione alle fonti.</p>
+                <button type="button" class="entra-stanza-adorazione" data-room="studio">Entra nello studio</button>
+            </div>
         </div>
         <div id="adorazione-audio-controlli" hidden style="background:#f1e8f7;border-radius:12px;padding:16px;margin-top:14px;">
             <p id="adorazione-audio-stato" role="status" aria-live="polite">Non sei collegato a una stanza.</p>
@@ -3477,7 +3482,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             stanzaAttiva = stanza;
             microfono.disabled = false;
             esci.disabled = false;
-            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : "Preghiera comunitaria") + ". Microfono spento.");
+            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : roomName === "studio" ? "Studio biblico" : "Preghiera comunitaria") + ". Microfono spento.");
         } catch (errore) {
             aggiornaStato(errore?.message || "Non è stato possibile entrare. Riprova più tardi.");
         } finally {
