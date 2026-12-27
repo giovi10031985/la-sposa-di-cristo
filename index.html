@@ -718,7 +718,18 @@ button[hidden] { display: none; }
     async function inizializzaBibbia() {
         try {
             const indice = await leggiJson(API_BIBBIA + "/bibbia/indice.json");
-            if (!Array.isArray(indice) || indice.length < 70) throw new Error("L'indice ricevuto non sembra completo.");
+            if (!Array.isArray(indice) || indice.length !== 73) throw new Error("L'indice non contiene tutti i 73 libri del canone cattolico.");
+            const sigle = new Set();
+            const indiceValido = indice.every((libro) => {
+                const valido = libro && typeof libro.s === "string" && libro.s.trim() !== ""
+                    && typeof libro.n === "string" && libro.n.trim() !== ""
+                    && typeof libro.m === "string" && libro.m.trim() !== ""
+                    && Number.isInteger(libro.c) && libro.c > 0
+                    && !sigle.has(libro.s);
+                if (valido) sigle.add(libro.s);
+                return valido;
+            });
+            if (!indiceValido) throw new Error("L'indice contiene dati mancanti o duplicati.");
             libriBiblici = indice;
             selettoreLibro.replaceChildren();
             libriBiblici.forEach((libro) => {
