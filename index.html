@@ -846,7 +846,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
                             campoTitolo.value = "Riflessione su " + (risultato.riferimento || "un versetto");
                             campoTitolo.dispatchEvent(new Event("input", { bubbles: true }));
                         }
-                        document.getElementById("diario").scrollIntoView({ behavior: "smooth", block: "start" });
+                        document.getElementById("diario").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
                         document.getElementById("meditazione")?.focus({ preventScroll: true });
                     });
                     scheda.appendChild(usa);
