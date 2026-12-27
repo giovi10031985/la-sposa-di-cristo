@@ -156,6 +156,19 @@ button[hidden] { display: none; }
 .home-riflessione p { white-space: pre-wrap; }
 @media (prefers-reduced-motion: reduce) { .mani-preghiera, .luce-emblema { animation: none; } }
 
+
+.bibbia-controlli { display:grid; gap:9px; margin:16px 0; }
+#bibbia select, #bibbia input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d8c8df; border-radius:9px; background:#fff; color:#35243d; }
+#bibbia button { margin:5px 5px 5px 0; padding:10px 15px; border:0; border-radius:20px; background:#eee5f4; color:#45205f; cursor:pointer; }
+#bibbia button:disabled, #bibbia select:disabled { opacity:.6; cursor:not-allowed; }
+#bibbia-ricerca-form { display:grid; gap:9px; margin:20px 0; padding:15px; background:#fbf8fd; border-radius:12px; }
+.bibbia-versetto { padding:13px 14px; margin:9px 0; border:1px solid #eadcf2; border-radius:11px; background:#fff; }
+.bibbia-versetto.selezionato { border-color:#9b65b5; background:#fbf6ff; }
+.bibbia-numero { color:#713b91; font-weight:700; margin-right:7px; }
+.bibbia-fonte { font-size:12px; color:#684d78; margin-top:18px; }
+.bibbia-risultato-ricerca { padding:12px; border-bottom:1px solid #eadcf2; }
+@media (prefers-reduced-motion:no-preference) { .bibbia-versetto { transition:background-color .2s ease,border-color .2s ease,transform .2s ease; } .bibbia-versetto:hover { transform:translateY(-1px); } }
+
 </style>
 </head>
 
@@ -169,6 +182,7 @@ button[hidden] { display: none; }
 
 <nav aria-label="Navigazione principale">
     <a href="#home">Home</a>
+    <a href="#bibbia">Bibbia</a>
     <a href="#community">Community</a>
     <a href="#testimonianze">Testimonianze</a>
     <a href="#preghiere">Preghiere</a>
@@ -234,7 +248,36 @@ button[hidden] { display: none; }
     <p id="account-status" role="status"></p>
     <button id="logout-button" type="button" hidden>Esci dal tuo account</button>
 </section>
-    <section id="diario">
+    <section id="bibbia">
+    <h2>📖 La Sacra Bibbia</h2>
+    <p>Esplora la Scrittura scegliendo un libro e un capitolo, oppure cerca una parola o un'espressione. Puoi selezionare un versetto e portarlo direttamente nel tuo diario spirituale.</p>
+
+    <div class="bibbia-controlli">
+        <label for="bibbia-libro">Libro della Bibbia</label>
+        <select id="bibbia-libro" disabled>
+            <option value="">Caricamento dei libri...</option>
+        </select>
+        <label for="bibbia-capitolo">Capitolo</label>
+        <select id="bibbia-capitolo" disabled>
+            <option value="">Scegli prima un libro</option>
+        </select>
+        <button id="bibbia-carica" type="button" disabled>Leggi il capitolo</button>
+    </div>
+
+    <form id="bibbia-ricerca-form" method="get">
+        <label for="bibbia-ricerca">Cerca nella Bibbia</label>
+        <input id="bibbia-ricerca" type="search" minlength="2" maxlength="200" placeholder="Es. amore, misericordia, perdono" required>
+        <button type="submit">🔎 Cerca nei versetti</button>
+    </form>
+    <p id="bibbia-messaggio" role="status" aria-live="polite">Caricamento dell'indice biblico...</p>
+    <div id="bibbia-risultati" aria-live="polite">
+        <p>Qui appariranno i capitoli e i risultati della ricerca.</p>
+    </div>
+    <p class="bibbia-fonte">Testo: Bibbia Martini (1769–1781), in pubblico dominio. Dati e servizio: Parola Viva, licenza CC BY 4.0. Questa edizione storica conserva la lingua dell'epoca.</p>
+    <p><a href="https://parolaviva.art/opendata" target="_blank" rel="noopener noreferrer">Informazioni sulla fonte, sulla traduzione e sulla licenza</a></p>
+</section>
+
+<section id="diario">
     <h2>📖 Il mio cammino con Dio</h2>
     <p>Uno spazio personale per custodire ciò che la Parola di Dio semina nel tuo cuore.</p>
 
@@ -490,7 +533,203 @@ button[hidden] { display: none; }
     <p>La Sposa di Cristo ❤️</p>
     <p>Uniti nella fede e nell'amore di Dio.</p>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* LETTURA DELLA BIBBIA: indice completo, capitoli, ricerca e selezione versetti */
+(() => {
+    const API_BIBBIA = "https://parolaviva.art/api/v1";
+    const selettoreLibro = document.getElementById("bibbia-libro");
+    const selettoreCapitolo = document.getElementById("bibbia-capitolo");
+    const pulsanteCarica = document.getElementById("bibbia-carica");
+    const messaggio = document.getElementById("bibbia-messaggio");
+    const risultati = document.getElementById("bibbia-risultati");
+    const moduloRicerca = document.getElementById("bibbia-ricerca-form");
+    if (!selettoreLibro || !selettoreCapitolo || !pulsanteCarica || !messaggio || !risultati || !moduloRicerca) return;
+
+    let libriBiblici = [];
+    let capitoloCorrente = null;
+    const selezionati = new Set();
+
+    const mostraMessaggio = (testo) => { messaggio.textContent = testo; };
+    const creaParagrafo = (testo) => {
+        const p = document.createElement("p");
+        p.textContent = testo;
+        return p;
+    };
+
+    async function leggiJson(url) {
+        const risposta = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!risposta.ok) throw new Error("Servizio non disponibile (" + risposta.status + ").");
+        return risposta.json();
+    }
+
+    function preparaCapitoli(libro) {
+        selettoreCapitolo.replaceChildren();
+        const iniziale = document.createElement("option");
+        iniziale.value = "";
+        iniziale.textContent = "Scegli un capitolo";
+        selettoreCapitolo.appendChild(iniziale);
+        for (let numero = 1; numero <= libro.c; numero += 1) {
+            const opzione = document.createElement("option");
+            opzione.value = String(numero);
+            opzione.textContent = "Capitolo " + numero;
+            selettoreCapitolo.appendChild(opzione);
+        }
+        selettoreCapitolo.disabled = false;
+        pulsanteCarica.disabled = false;
+    }
+
+    function aggiungiVersetto(contenitore, versetto, riferimento, testo) {
+        const scheda = document.createElement("article");
+        scheda.className = "bibbia-versetto";
+        const riga = document.createElement("p");
+        const numero = document.createElement("span");
+        numero.className = "bibbia-numero";
+        numero.textContent = versetto + ".";
+        riga.appendChild(numero);
+        riga.appendChild(document.createTextNode(testo));
+        scheda.appendChild(riga);
+
+        const azioni = document.createElement("button");
+        azioni.type = "button";
+        azioni.textContent = "✍️ Usa nel mio diario";
+        azioni.addEventListener("click", () => {
+            const campoVersetto = document.getElementById("versetto");
+            const campoRiferimento = document.getElementById("riferimento");
+            const campoTitolo = document.getElementById("titolo");
+            if (campoVersetto) campoVersetto.value = testo;
+            if (campoRiferimento) campoRiferimento.value = riferimento;
+            if (campoTitolo && !campoTitolo.value.trim()) campoTitolo.value = "Riflessione su " + riferimento;
+            const diario = document.getElementById("diario");
+            if (diario) diario.scrollIntoView({ behavior: "smooth", block: "start" });
+            const campoMeditazione = document.getElementById("meditazione");
+            if (campoMeditazione) campoMeditazione.focus({ preventScroll: true });
+        });
+        scheda.appendChild(azioni);
+        contenitore.appendChild(scheda);
+    }
+
+    async function caricaCapitolo() {
+        const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
+        const numero = Number(selettoreCapitolo.value);
+        if (!libro || !Number.isInteger(numero) || numero < 1 || numero > libro.c) {
+            mostraMessaggio("Scegli un libro e un capitolo validi.");
+            return;
+        }
+        pulsanteCarica.disabled = true;
+        mostraMessaggio("Apro " + libro.n + ", capitolo " + numero + "...");
+        risultati.replaceChildren();
+        try {
+            const capitolo = await leggiJson(API_BIBBIA + "/bibbia/" + encodeURIComponent(libro.s) + "/" + numero + ".json");
+            if (!Array.isArray(capitolo.v) || capitolo.v.length === 0) throw new Error("Il capitolo non contiene versetti leggibili.");
+            capitoloCorrente = { libro, numero, dati: capitolo };
+            const titolo = document.createElement("h3");
+            titolo.textContent = libro.n + " – Capitolo " + numero;
+            risultati.appendChild(titolo);
+            capitolo.v.forEach((v) => aggiungiVersetto(risultati, v.n, libro.m + " " + numero + "," + v.n, v.t));
+            mostraMessaggio(capitolo.v.length + " versetti caricati. Scegli un versetto per inserirlo nella tua riflessione.");
+        } catch (errore) {
+            risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
+            mostraMessaggio("La Bibbia non è raggiungibile in questo momento. " + errore.message);
+        } finally {
+            pulsanteCarica.disabled = false;
+        }
+    }
+
+    pulsanteCarica.addEventListener("click", caricaCapitolo);
+    selettoreLibro.addEventListener("change", () => {
+        const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
+        if (libro) preparaCapitoli(libro);
+        else {
+            selettoreCapitolo.disabled = true;
+            pulsanteCarica.disabled = true;
+        }
+    });
+
+    moduloRicerca.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const query = document.getElementById("bibbia-ricerca").value.trim();
+        if (query.length < 2) {
+            mostraMessaggio("Inserisci almeno due caratteri per cercare.");
+            return;
+        }
+        const pulsante = moduloRicerca.querySelector('button[type="submit"]');
+        pulsante.disabled = true;
+        risultati.replaceChildren();
+        mostraMessaggio("Cerco nella Scrittura...");
+        try {
+            const dati = await leggiJson(API_BIBBIA + "/cerca?q=" + encodeURIComponent(query) + "&limit=30&format=full");
+            const elenco = Array.isArray(dati.risultati) ? dati.risultati : [];
+            if (elenco.length === 0) {
+                risultati.appendChild(creaParagrafo("Non ho trovato versetti con queste parole. Prova con un termine diverso."));
+            } else {
+                elenco.forEach((risultato) => {
+                    const scheda = document.createElement("article");
+                    scheda.className = "bibbia-risultato-ricerca";
+                    const riferimento = document.createElement("h4");
+                    riferimento.textContent = risultato.riferimento || "Riferimento biblico";
+                    scheda.appendChild(riferimento);
+                    const testo = document.createElement("p");
+                    testo.textContent = risultato.testo || "";
+                    scheda.appendChild(testo);
+                    const usa = document.createElement("button");
+                    usa.type = "button";
+                    usa.textContent = "✍️ Usa nel mio diario";
+                    usa.addEventListener("click", () => {
+                        const campoVersetto = document.getElementById("versetto");
+                        const campoRiferimento = document.getElementById("riferimento");
+                        const campoTitolo = document.getElementById("titolo");
+                        if (campoVersetto) campoVersetto.value = risultato.testo || "";
+                        if (campoRiferimento) campoRiferimento.value = risultato.riferimento || "";
+                        if (campoTitolo && !campoTitolo.value.trim()) campoTitolo.value = "Riflessione su " + (risultato.riferimento || "un versetto");
+                        document.getElementById("diario").scrollIntoView({ behavior: "smooth", block: "start" });
+                        document.getElementById("meditazione")?.focus({ preventScroll: true });
+                    });
+                    scheda.appendChild(usa);
+                    risultati.appendChild(scheda);
+                });
+            }
+            mostraMessaggio("Risultati trovati: " + (dati.totale ?? elenco.length) + ". Mostro al massimo 30 versetti.");
+        } catch (errore) {
+            risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
+            mostraMessaggio("Errore durante la ricerca: " + errore.message);
+        } finally {
+            pulsante.disabled = false;
+        }
+    });
+
+    async function inizializzaBibbia() {
+        try {
+            const indice = await leggiJson(API_BIBBIA + "/bibbia/indice.json");
+            if (!Array.isArray(indice) || indice.length < 70) throw new Error("L'indice ricevuto non sembra completo.");
+            libriBiblici = indice;
+            selettoreLibro.replaceChildren();
+            libriBiblici.forEach((libro) => {
+                const opzione = document.createElement("option");
+                opzione.value = libro.s;
+                opzione.textContent = libro.n;
+                selettoreLibro.appendChild(opzione);
+            });
+            selettoreLibro.disabled = false;
+            const primoLibro = libriBiblici[0];
+            if (primoLibro) {
+                selettoreLibro.value = primoLibro.s;
+                preparaCapitoli(primoLibro);
+            }
+            mostraMessaggio("Indice pronto: " + libriBiblici.length + " libri disponibili. Scegli un libro e un capitolo.");
+            risultati.replaceChildren(creaParagrafo("La Bibbia Martini comprende il canone cattolico di 73 libri. Seleziona un capitolo per leggere tutti i suoi versetti."));
+        } catch (errore) {
+            selettoreLibro.disabled = true;
+            selettoreCapitolo.disabled = true;
+            pulsanteCarica.disabled = true;
+            mostraMessaggio("Non riesco a caricare l'indice biblico. " + errore.message);
+            risultati.replaceChildren(creaParagrafo("La sezione Bibbia è pronta, ma il servizio dei testi non risponde. Riprova più tardi."));
+        }
+    }
+
+    inizializzaBibbia();
+})();
+
+</script>
 
 <script>
 const supabaseClient = window.supabase.createClient(
