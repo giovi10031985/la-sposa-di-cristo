@@ -155,7 +155,7 @@ jobs:
           }
           html_source = path.read_text(encoding="utf-8")
           import re
-          password_toggles = re.findall(r'<button\\b([^>]*\\bdata-password-target="([^"]+)"[^>]*)>', html_source)
+          password_toggles = re.findall(r'<button\b([^>]*\bdata-password-target="([^"]+)"[^>]*)>', html_source)
           if not password_toggles:
               errors.append("Non sono presenti controlli mostra/nascondi password")
           for attrs, target in password_toggles:
@@ -163,9 +163,9 @@ jobs:
                   errors.append("Controllo password senza campo associato: " + target)
               if f'aria-controls="{target}"' not in attrs or 'aria-pressed="false"' not in attrs:
                   errors.append("Controllo password senza attributi accessibili coerenti: " + target)
-              if not re.search(r'<input\\b(?=[^>]*\\bid="' + re.escape(target) + r'")(?=[^>]*\\btype="password")', html_source):
+              if not re.search(r'<input\b(?=[^>]*\bid="' + re.escape(target) + r'")(?=[^>]*\btype="password")', html_source):
                   errors.append("Il campo associato al controllo non è un input password: " + target)
-              if not re.search(r'<button\\b(?=[^>]*\\btype="button")(?=[^>]*\\bdata-password-target="' + re.escape(target) + r'")', html_source):
+              if not re.search(r'<button\b(?=[^>]*\btype="button")(?=[^>]*\bdata-password-target="' + re.escape(target) + r'")', html_source):
                   errors.append("Il controllo mostra/nascondi deve essere un pulsante non-submit: " + target)
           for description, required_text in auth_requirements.items():
               if required_text not in html_source:
