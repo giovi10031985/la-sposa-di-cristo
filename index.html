@@ -2093,6 +2093,19 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             return;
         }
 
+        // Le richieste di preghiera hanno una tabella dedicata: includiamo
+        // soltanto quelle create dall'account che sta richiedendo l'esportazione.
+        const { data: richiestePreghiera, error: erroreRichieste } = await supabaseClient
+            .from("community_prayer_requests")
+            .select("content, created_at, approved")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: true });
+
+        if (erroreRichieste) {
+            messaggio.textContent = "Non è stato possibile preparare la copia completa. Riprova.";
+            return;
+        }
+
         // Se l'account cambia durante l'esportazione, non creare un file usando
         // una sessione ormai terminata o sostituita da un altro account.
         if (utenteSessioneAttivo !== user.id) {
@@ -2108,8 +2121,9 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             return;
         }
 
-        if (!contenuti || contenuti.length === 0) {
-            messaggio.textContent = "Il tuo diario è ancora vuoto: non c'è nulla da esportare.";
+        if ((!contenuti || contenuti.length === 0) &&
+            (!richiestePreghiera || richiestePreghiera.length === 0)) {
+            messaggio.textContent = "Non ci sono ancora contenuti da esportare.";
             return;
         }
 
@@ -2120,7 +2134,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             ""
         ];
 
-        contenuti.forEach((elemento, indice) => {
+        (contenuti || []).forEach((elemento, indice) => {
             righe.push("========================================");
             righe.push((indice + 1) + ". " + (elemento.titolo || (elemento.tipo === "intenzione" ? "Intenzione di preghiera" : elemento.tipo === "testimonianza" ? "Testimonianza" : "Riflessione")));
             righe.push("Tipo: " + (elemento.tipo || "contenuto"));
@@ -2134,6 +2148,18 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
             if (elemento.tipo === "testimonianza") righe.push("Approvata: " + (elemento.approvata ? "sì" : "in attesa"));
             righe.push("");
         });
+
+        if (richiestePreghiera && richiestePreghiera.length > 0) {
+            righe.push("========================================");
+            righe.push("RICHIESTE DI PREGHIERA");
+            richiestePreghiera.forEach((richiesta, indice) => {
+                righe.push("----------------------------------------");
+                righe.push((indice + 1) + ". " + (richiesta.created_at ? new Date(richiesta.created_at).toLocaleString("it-IT") : "Data non disponibile"));
+                righe.push(richiesta.content || "");
+                righe.push("Stato: " + (richiesta.approved ? "approvata" : "in attesa di revisione"));
+            });
+            righe.push("");
+        }
 
         const file = new Blob(["\uFEFF" + righe.join("\n")], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(file);
