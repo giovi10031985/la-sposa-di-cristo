@@ -421,6 +421,13 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 }
 .diario-bolla-rilettura time { display: block; margin-bottom: 6px; color: #587365; font-size: .78rem; }
 .diario-bolla-rilettura p { margin: 0; white-space: pre-wrap; line-height: 1.6; }
+.diario-rilettura-elimina {
+    margin-top: 9px; padding: 5px 9px; border: 1px solid #c9d8cd;
+    border-radius: 14px; background: transparent; color: #53675b;
+    font: inherit; font-size: .78rem; cursor: pointer;
+}
+.diario-rilettura-elimina:focus-visible { outline: 3px solid #7eaa8b; outline-offset: 2px; }
+.diario-rilettura-elimina:disabled { opacity: .6; cursor: wait; }
 .diario-rilettura-apri, .diario-rilettura-form button {
     margin: 8px 8px 4px 0; padding: 9px 14px; border: 0;
     border-radius: 20px; background: #e4efe7; color: #315642;
@@ -1558,7 +1565,41 @@ async function caricaDiario() {
                 });
                 const testoRilettura = document.createElement("p");
                 testoRilettura.textContent = rilettura.contenuto;
-                bollaRilettura.append(dataRilettura, testoRilettura);
+                const eliminaRilettura = document.createElement("button");
+                eliminaRilettura.type = "button";
+                eliminaRilettura.className = "diario-rilettura-elimina";
+                eliminaRilettura.textContent = "Elimina questa rilettura";
+                eliminaRilettura.setAttribute("aria-label", "Elimina la rilettura del " + dataRilettura.textContent);
+                eliminaRilettura.addEventListener("click", async () => {
+                    if (!window.confirm("Vuoi eliminare soltanto questa rilettura? Il testo originale e le altre riletture resteranno invariati.")) return;
+                    eliminaRilettura.disabled = true;
+                    eliminaRilettura.textContent = "Eliminazione...";
+                    try {
+                        const { data: sessioneCorrente, error: erroreSessione } = await supabaseClient.auth.getUser();
+                        if (erroreSessione || sessioneCorrente?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+                            message.textContent = "La sessione è cambiata. Accedi nuovamente per gestire il diario.";
+                            return;
+                        }
+                        const { error: erroreEliminazione } = await supabaseClient
+                            .from("diario_riletture")
+                            .delete()
+                            .eq("id", rilettura.id)
+                            .eq("riflessione_id", riflessione.id)
+                            .eq("user_id", user.id);
+                        if (erroreEliminazione) {
+                            message.textContent = "Non è stato possibile eliminare la rilettura. Riprova.";
+                            return;
+                        }
+                        message.textContent = "La rilettura è stata eliminata. Il testo originale è rimasto intatto.";
+                        await caricaDiario();
+                    } catch (errore) {
+                        message.textContent = "Connessione non disponibile: la rilettura non è stata eliminata.";
+                    } finally {
+                        eliminaRilettura.disabled = false;
+                        eliminaRilettura.textContent = "Elimina questa rilettura";
+                    }
+                });
+                bollaRilettura.append(dataRilettura, testoRilettura, eliminaRilettura);
                 sezioneRiletture.appendChild(bollaRilettura);
             });
         } else {
