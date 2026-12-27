@@ -638,7 +638,7 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("Non è stato possibile caricare questo capitolo. Controlla la connessione e riprova."));
             mostraMessaggio("La Bibbia non è raggiungibile in questo momento. " + errore.message);
         } finally {
-            pulsanteCarica.disabled = false;
+            if (richiesta === richiestaVisualizzazione) pulsanteCarica.disabled = false;
         }
     }
 
@@ -711,7 +711,7 @@ button[hidden] { display: none; }
             risultati.replaceChildren(creaParagrafo("La ricerca non è disponibile in questo momento. Riprova più tardi."));
             mostraMessaggio("Errore durante la ricerca: " + errore.message);
         } finally {
-            pulsante.disabled = false;
+            if (richiesta === richiestaVisualizzazione) pulsante.disabled = false;
         }
     });
 
