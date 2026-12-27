@@ -330,6 +330,7 @@ jobs:
               "contatori caratteri per i campi di studio": r'aggiungiContatore[\s\S]*?campo\.value\.length[\s\S]*?studio-biblico-descrizione[\s\S]*?studio-biblico-approfondimento[\s\S]*?studio-biblico-fonti[\s\S]*?aggiornaContatoreNota[\s\S]*?aggiornaContatoreFonti',
               "contatori collegati ai campi tramite descrizione accessibile": r'contatore\.id=campo\.id\+"-contatore"[\s\S]*?campo\.setAttribute\("aria-describedby",[\s\S]*?contatore\.id',
               "avviso di riservatezza nelle stanze di studio": r'studio-biblico-privacy[\s\S]*?non inserire nomi completi, recapiti, informazioni sanitarie[\s\S]*?Titolo, descrizione, approfondimento e fonti saranno visibili',
+              "trasparenza sul collegamento interno delle richieste anonime": r'Richieste di preghiera approvate sono mostrate senza il nome dell\'autore[\s\S]*?collegamento tecnico tra la richiesta e il tuo account[\s\S]*?anonima nella bacheca pubblica, ma non è anonima nei dati interni',
           }
           for description, pattern in community_study_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
