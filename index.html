@@ -1980,6 +1980,10 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
     if (evento === "INITIAL_SESSION") return; // Il ripristino iniziale è gestito da getSession().
 
     if (evento === "PASSWORD_RECOVERY") {
+        if (sessione?.user) {
+            utenteSessioneAttivo = sessione.user.id;
+            aggiornaInterfacciaAccount(sessione.user);
+        }
         document.getElementById("password-update-form").hidden = false;
         document.getElementById("auth-message").textContent = "Crea una nuova password per il tuo account.";
         return;
