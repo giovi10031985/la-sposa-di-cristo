@@ -1158,6 +1158,11 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
         contatore.textContent = campo.value.length + "/" + campo.maxLength + " caratteri";
     };
     campo.addEventListener("input", aggiorna);
+    if (campo.form) {
+        campo.form.addEventListener("reset", () => {
+            contatore.textContent = "0/" + campo.maxLength + " caratteri";
+        });
+    }
     aggiorna();
 });
 
