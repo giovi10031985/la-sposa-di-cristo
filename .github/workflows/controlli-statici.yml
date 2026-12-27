@@ -370,6 +370,7 @@ jobs:
               "allegato collegato alla testimonianza solo dopo il caricamento": r'media_path: percorsoMedia,[\s\S]*?media_type: tipoMedia',
               "pulizia dell'allegato se il salvataggio della testimonianza fallisce": r'if \(error\) \{[\s\S]*?storage\.from\("testimonianze-media"\)\.remove\(\[percorsoMedia\]\)',
               "media pubblici serviti senza esporre il percorso Storage": r'functions\.invoke\(\s*"testimony-media",\s*\{\s*body:\s*\{\s*testimonyId:\s*testimonianza\.id\s*\}\s*\}\s*\)',
+              "tipo MIME ripristinato dopo la risposta binaria": r'new Blob\(\[fileMedia\],\s*\{\s*type:\s*testimonianza\.media_type\s*\}\s*\)',
               "testimonianze caricate senza selezionare media_path": r'\.select\("id, titolo, contenuto, created_at, approvata, media_type"\)',
               "percorsi degli allegati in attesa ottenuti da RPC personale": r'\.rpc\("list_my_pending_testimony_media"\)',
               "video pubblici senza riproduzione automatica": r'video\.controls = true;[\s\S]*?video\.preload = "metadata";[\s\S]*?video\.playsInline = true',
@@ -391,6 +392,8 @@ jobs:
                   'testimony.user_id === userId',
                   'userClient.rpc("is_testimony_moderator")',
                   'admin.storage.from(bucketName).download(testimony.media_path)',
+                  'headers(origin, "application/octet-stream")',
+                  'testimony.approvata !== true',
                   '"Cache-Control": "private, no-store, max-age=0"',
               ):
                   if phrase not in testimony_edge:
