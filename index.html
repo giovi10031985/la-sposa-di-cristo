@@ -778,14 +778,20 @@ async function caricaDiario() {
         return;
     }
 
-    const { data: riflessioni, error } = await supabaseClient
+    let risultatoDiario;
+    try {
+        risultatoDiario = await supabaseClient
         .from("diario_spirituale")
         .select("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato")
         .eq("user_id", user.id)
         .eq("tipo", "riflessione")
         .order("created_at", { ascending: false });
-
+    } catch (errore) {
+        if (idRichiesta === richiestaDiarioAttiva && utenteSessioneAttivo === user.id) message.textContent = "Connessione non disponibile: non riesco a caricare il diario. Riprova.";
+        return;
+    }
     if (idRichiesta !== richiestaDiarioAttiva || utenteSessioneAttivo !== user.id) return;
+    const { data: riflessioni, error } = risultatoDiario;
     if (error) {
         message.textContent = "Non riesco a caricare il diario: " + error.message;
         return;
@@ -938,14 +944,20 @@ async function caricaIntenzioni() {
         return;
     }
 
-    const { data: intenzioni, error } = await supabaseClient
+    let risultatoIntenzioni;
+    try {
+        risultatoIntenzioni = await supabaseClient
         .from("diario_spirituale")
         .select("id, contenuto, created_at")
         .eq("user_id", user.id)
         .eq("tipo", "intenzione")
         .order("created_at", { ascending: false });
-
+    } catch (errore) {
+        if (idRichiesta === richiestaIntenzioniAttiva && utenteSessioneAttivo === user.id) messaggio.textContent = "Connessione non disponibile: non riesco a caricare le intenzioni. Riprova.";
+        return;
+    }
     if (idRichiesta !== richiestaIntenzioniAttiva || utenteSessioneAttivo !== user.id) return;
+    const { data: intenzioni, error } = risultatoIntenzioni;
     if (error) {
         messaggio.textContent = "Non riesco a caricare le tue intenzioni in questo momento.";
         return;
@@ -1016,13 +1028,19 @@ async function caricaTestimonianze() {
     const utenteAlAvvio = utenteSessioneAttivo;
     const elenco = document.getElementById("testimonianze-elenco");
     elenco.textContent = "Caricamento delle testimonianze...";
-    const { data: testimonianze, error } = await supabaseClient
+    let risultatoTestimonianze;
+    try {
+        risultatoTestimonianze = await supabaseClient
         .from("diario_spirituale")
         .select("id, titolo, contenuto, created_at, approvata")
         .eq("tipo", "testimonianza")
         .order("created_at", { ascending: false });
-
+    } catch (errore) {
+        if (idRichiesta === richiestaTestimonianzeAttiva && utenteAlAvvio === utenteSessioneAttivo) elenco.textContent = "Connessione non disponibile: non riesco a caricare le testimonianze.";
+        return;
+    }
     if (idRichiesta !== richiestaTestimonianzeAttiva || utenteAlAvvio !== utenteSessioneAttivo) return;
+    const { data: testimonianze, error } = risultatoTestimonianze;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le testimonianze.";
         return;
@@ -1313,12 +1331,18 @@ async function caricaRichiestePreghieraPubbliche() {
     const idRichiesta = ++richiestaPreghierePubblicheAttiva;
     const elenco = document.getElementById("richieste-preghiera-elenco");
     elenco.textContent = "Caricamento delle richieste condivise...";
-    const { data: richieste, error } = await supabaseClient
+    let risultatoRichieste;
+    try {
+        risultatoRichieste = await supabaseClient
         .from("community_prayer_requests")
         .select("id, content, created_at")
         .order("created_at", { ascending: false });
-
+    } catch (errore) {
+        if (idRichiesta === richiestaPreghierePubblicheAttiva) elenco.textContent = "Connessione non disponibile: non riesco a caricare le richieste condivise.";
+        return;
+    }
     if (idRichiesta !== richiestaPreghierePubblicheAttiva) return;
+    const { data: richieste, error } = risultatoRichieste;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le richieste condivise.";
         return;
@@ -1593,6 +1617,9 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         richiestaIntenzioniAttiva++;
         richiestaTestimonianzeAttiva++;
         richiestaModerazioneAttiva++;
+        richiestaTestimonianzeModerazioneAttiva++;
+        richiestaCommentiModerazioneAttiva++;
+        richiestaPreghiereModerazioneAttiva++;
         aggiornaInterfacciaAccount(null);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Svuota subito i contenuti personali, prima di qualsiasi nuova richiesta di rete.
