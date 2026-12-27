@@ -14,8 +14,8 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 - Intenzioni di preghiera personali e richieste inviate alla Community, con elenco privato delle richieste inviate, stato della revisione, cancellazione delle proprie richieste ed esportazione personale completa, inclusi i commenti personali.
 - Community con commenti sottoposti a moderazione, elenco privato dei commenti inviati dal proprio account, stato della revisione e possibilità di cancellare i propri commenti; richieste di preghiera sottoposte a moderazione con gestione personale analoga.
 - Testimonianze con revisione prima della pubblicazione.
-- Sezione Adorazione con meditazione guidata e timer di cinque minuti, che si mette automaticamente in pausa quando si cambia sezione o si lascia la pagina.
-- Presentazione delle future stanze comunitarie: Lode e Gloria, Ascolto della Parola e Preghiera comunitaria (ancora non attive).
+- Unica sezione **Preghiera guidata** che riunisce adorazione e preghiera personale: versetto guida, meditazione silenziosa di cinque minuti con timer, lode, ringraziamento, affidamento, intercessione e preghiera conclusiva. Il timer si mette automaticamente in pausa quando si cambia sezione o si lascia la pagina.
+- Stanze della comunità con tre tipologie selezionabili: adorazione e lode, preghiera insieme e studio biblico. La creazione e la consultazione delle stanze sono distinte dall'audio in diretta, che resta in preparazione fino alla configurazione e ai test LiveKit.
 
 ## Tecnologie
 
@@ -35,7 +35,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 ## Stato delle stanze audio
 
-Le stanze di lode, ascolto della Parola e preghiera comunitaria sono **in preparazione e non sono attive**. È presente una Edge Function Supabase per la generazione controllata dei token LiveKit, ma l'attivazione richiede la configurazione sicura dei segreti LiveKit, il completamento dell'interfaccia audio e prove reali di accesso, microfono e moderazione. Non inserire mai chiavi o segreti nel repository.
+Le stanze di adorazione e lode, preghiera insieme e studio biblico possono essere create e consultate. La partecipazione audio in diretta è **in preparazione e non è attiva**. È presente una Edge Function Supabase per la generazione controllata dei token LiveKit, ma l'attivazione richiede la configurazione sicura dei segreti LiveKit, il completamento dell'interfaccia audio e prove reali di accesso, microfono e moderazione. Non inserire mai chiavi o segreti nel repository.
 
 ## Privacy e sicurezza
 
