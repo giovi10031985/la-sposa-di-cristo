@@ -1127,7 +1127,9 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
     rifiuta.textContent = "Rifiuta ed elimina";
     rifiuta.style.marginLeft = "8px";
     rifiuta.addEventListener("click", async () => {
+        if (rifiuta.dataset.inCorso === "true") return;
         if (!window.confirm("Vuoi rifiutare ed eliminare definitivamente questo contenuto ancora in attesa?")) return;
+        rifiuta.dataset.inCorso = "true";
         rifiuta.disabled = true;
         let risultatoRifiuto;
         try {
@@ -1137,6 +1139,8 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
             );
         } catch (errore) {
             messaggio.textContent = "Connessione non disponibile: non è stato possibile rifiutare il contenuto. Riprova.";
+            rifiuta.dataset.inCorso = "false";
+            rifiuta.dataset.inCorso = "false";
             rifiuta.disabled = false;
             return;
         }
@@ -1231,6 +1235,8 @@ async function caricaTestimonianzeInAttesa() {
         approva.addEventListener("click", async () => {
             const conferma = window.confirm("Vuoi rendere pubblica questa testimonianza? Controlla prima che non contenga dati personali o informazioni private.");
             if (!conferma) return;
+            if (approva.dataset.inCorso === "true") return;
+            approva.dataset.inCorso = "true";
             approva.disabled = true;
             let risultatoApprovazione;
             try {
@@ -1294,6 +1300,8 @@ async function caricaCommentiInAttesa() {
         approva.textContent = "Approva commento";
         approva.addEventListener("click", async () => {
             if (!window.confirm("Vuoi rendere visibile questo commento nella Community?")) return;
+            if (approva.dataset.inCorso === "true") return;
+            approva.dataset.inCorso = "true";
             approva.disabled = true;
             let risultatoApprovazione;
             try {
@@ -1357,6 +1365,8 @@ async function caricaRichiestePreghieraInAttesa() {
         approva.textContent = "Approva e condividi";
         approva.addEventListener("click", async () => {
             if (!window.confirm("Vuoi condividere questa richiesta di preghiera con la comunità? Verifica che non contenga dati personali.")) return;
+            if (approva.dataset.inCorso === "true") return;
+            approva.dataset.inCorso = "true";
             approva.disabled = true;
             let risultatoApprovazione;
             try {
