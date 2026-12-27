@@ -305,6 +305,17 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     font-weight: 600;
     line-height: 1.55;
 }
+
+.bibbia-approfondimento {
+    margin: .75rem 0;
+    padding: .75rem 1rem;
+    border: 1px solid var(--bordo, #d8d0c4);
+    border-radius: .65rem;
+    background: var(--sfondo-card, rgba(128, 128, 128, .06));
+}
+.bibbia-approfondimento summary { cursor: pointer; font-weight: 600; }
+.bibbia-approfondimento li { margin: .35rem 0; }
+.bibbia-approfondimento-nota { font-size: .92em; opacity: .85; }
 </style>
 </head>
 
@@ -997,6 +1008,33 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         studia.textContent = "📚 Crea uno studio su questo versetto";
         studia.addEventListener("click", () => preparaStudioComunitario(riferimento, testo));
         scheda.appendChild(studia);
+
+        const approfondimento = document.createElement("details");
+        approfondimento.className = "bibbia-approfondimento";
+        const intestazioneApprofondimento = document.createElement("summary");
+        intestazioneApprofondimento.textContent = "🔎 Approfondisci e medita";
+        approfondimento.appendChild(intestazioneApprofondimento);
+        const introduzione = document.createElement("p");
+        introduzione.textContent = "Queste sono domande per osservare il testo con attenzione: non sostituiscono la Scrittura e non sono una spiegazione dottrinale già stabilita.";
+        approfondimento.appendChild(introduzione);
+        const domande = document.createElement("ul");
+        [
+            "Contesto: che cosa accade prima e dopo questo versetto nel capitolo?",
+            "Parole: quali parole o espressioni sono più importanti? Che cosa significano nel brano?",
+            "Destinatari: chi sta parlando e a chi si rivolge?",
+            "Scrittura: quali altri passi biblici possono aiutare a comprendere questo insegnamento?",
+            "Vita: quale invito concreto alla fede, all'amore o alla conversione emerge dal testo?"
+        ].forEach((domanda) => {
+            const voce = document.createElement("li");
+            voce.textContent = domanda;
+            domande.appendChild(voce);
+        });
+        approfondimento.appendChild(domande);
+        const riferimentoGuida = document.createElement("p");
+        riferimentoGuida.className = "bibbia-approfondimento-nota";
+        riferimentoGuida.textContent = "Per un confronto corretto, leggi sempre il capitolo nel suo insieme e verifica ogni spiegazione attraverso il testo biblico e fonti dichiarate.";
+        approfondimento.appendChild(riferimentoGuida);
+        scheda.appendChild(approfondimento);
         contenitore.appendChild(scheda);
     }
 
