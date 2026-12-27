@@ -458,6 +458,28 @@ jobs:
           if not re.search(r'\.rpc\("list_my_reflections"\)', html_source):
               errors.append("L'esportazione del diario deve usare la RPC proprietario list_my_reflections")
 
+          media_bucket_migration = Path("supabase/migrations/20261227194500_lock_down_testimony_media_bucket.sql")
+          if not media_bucket_migration.is_file():
+              errors.append("Migrazione di protezione degli allegati testimonianze non trovata")
+          else:
+              media_source = media_bucket_migration.read_text(encoding="utf-8")
+              media_requirements = {
+                  "bucket privato": r"set public = false",
+                  "limite massimo server-side di 25 MB": r"file_size_limit = 26214400",
+                  "tipi MIME consentiti espliciti": r"allowed_mime_types = array\\[",
+                  "rifiuto se il bucket non esiste": r"raise exception .*testimonianze-media"
+              }
+              for description, pattern in media_requirements.items():
+                  if not re.search(pattern, media_source, re.IGNORECASE | re.DOTALL):
+                      errors.append("Configurazione allegati non sicura o incompleta: " + description)
+
+          if not re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.createSignedUrl\(', html_source):
+              errors.append("Gli allegati delle testimonianze devono essere serviti con URL firmati")
+          if re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.getPublicUrl\(', html_source):
+              errors.append("Il bucket privato non deve usare URL pubblici per gli allegati")
+          if not re.search(r'user\.id\s*\+\s*"/"\s*\+\s*crypto\.randomUUID\(\)', html_source):
+              errors.append("Gli allegati devono essere caricati nella cartella personale con nome casuale")
+
           unsafe_dom_patterns = [
               (r'\.innerHTML\s*=', "assegnazione innerHTML"),
               (r'\.outerHTML\s*=', "assegnazione outerHTML"),
