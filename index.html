@@ -4455,7 +4455,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         const id=++richiesta;elenco.replaceChildren();
         const {data:{user},error:userError}=await supabaseClient.auth.getUser();
         if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze della comunità."));return;}
-        const {data:stanze,error}=await supabaseClient.from("studio_biblico_rooms") .select("id,host_id,title,bible_reference,description,study_notes,study_sources,room_type,status,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
+        const {data:stanze,error}=await supabaseClient.rpc("list_open_study_rooms");
         if(id!==richiesta)return;
         if(error){elenco.appendChild(paragrafo("Non è stato possibile caricare gli incontri. Riprova tra poco."));return;}
         if(!stanze?.length){elenco.appendChild(paragrafo("Non ci sono ancora stanze aperte. Puoi essere il primo a crearne una. ❤️"));return;}
@@ -4482,7 +4482,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             rif.hidden=tipo!=="studio_biblico";
             const desc=document.createElement("p");desc.textContent=stanza.description||(tipo==="adorazione"?"Uno spazio per lodare Dio insieme.":tipo==="preghiera"?"Uno spazio per pregare insieme.":"Incontro aperto allo studio e al confronto rispettoso.");
             const partecipazione=document.createElement("p");partecipazione.textContent="🎧 Audio facoltativo · microfono spento all'ingresso · puoi anche restare in ascolto";partecipazione.style.cssText="font-size:.92em;color:#5d4b68;background:#f7f2fa;border-radius:8px;padding:8px;margin:10px 0;";
-            const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
+            const host=document.createElement("small");host.textContent=stanza.is_host===true?"Creata da te":"Incontro creato da un membro";
             const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
             const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent=tipo==="adorazione"?"Entra nell'adorazione":tipo==="preghiera"?"Entra nella preghiera":"Entra nello studio biblico";
             scheda.append(categoria,versettoStanza,h,rif,desc,partecipazione);
@@ -4502,7 +4502,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             scheda.append(host,data,document.createElement("br"),entra);
             if(stanza.host_id===user.id){
                 const chiudi=document.createElement("button");chiudi.type="button";chiudi.textContent="Chiudi stanza";chiudi.style.marginLeft="8px";
-                chiudi.addEventListener("click",async()=>{chiudi.disabled=true;const {error:e}=await supabaseClient.from("studio_biblico_rooms").update({status:"closed"}).eq("id",stanza.id).eq("host_id",user.id);if(e){message.textContent="Non è stato possibile chiudere la stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa.";await caricaStanze();}});
+                chiudi.addEventListener("click",async()=>{chiudi.disabled=true;const {error:e}=await supabaseClient.from("studio_biblico_rooms").update({status:"closed"}).eq("id",stanza.id);if(e){message.textContent="Non è stato possibile chiudere la stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa.";await caricaStanze();}});
                 scheda.appendChild(chiudi);
                 if(tipo==="studio_biblico"){
                 const modifica=document.createElement("button");modifica.type="button";modifica.textContent="Modifica approfondimento e fonti";modifica.style.marginLeft="8px";
