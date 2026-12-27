@@ -246,6 +246,14 @@ nav {
     color: #fff; font-family: Georgia, serif; font-size: 21px;
     font-style: italic; line-height: 1.25;
 }
+.nav-group-label {
+    margin: 13px 10px 2px; padding: 0 3px;
+    color: rgba(255,255,255,.62); font-size: 10px;
+    font-weight: 800; letter-spacing: .12em; line-height: 1.4;
+}
+.nav-group-label:first-of-type { margin-top: 0; }
+.nav-group-secondary { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+
 nav a {
     display: flex; min-width: 0; min-height: 48px; flex-direction: row;
     align-items: center; justify-content: flex-start; gap: 13px;
@@ -269,7 +277,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
         flex-direction: initial; gap: 4px; overflow: visible; padding: 7px 8px;
     }
-    .nav-brand { display: none; }
+    .nav-brand, .nav-group-label { display: none; }
     nav a {
         min-height: 54px; flex-direction: column; justify-content: center;
         gap: 3px; padding: 5px 2px; font-size: 11px;
@@ -339,15 +347,20 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
 <nav aria-label="Navigazione principale">
     <div class="nav-brand" aria-hidden="true">✝ La Sposa di Cristo</div>
+    <div class="nav-group-label">INIZIO</div>
     <a href="#home" aria-current="page"><span class="nav-emoji" aria-hidden="true">🏠</span><span class="nav-label">Home</span></a>
     <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
+    <div class="nav-group-label">LA PAROLA</div>
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
     <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">📚</span><span class="nav-label">Studio biblico</span></a>
+    <div class="nav-group-label">IL MIO CAMMINO</div>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
+    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
+    <div class="nav-group-label">INSIEME NELLA FEDE</div>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
-    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
     <a href="#adorazione"><span class="nav-emoji" aria-hidden="true">🕊️</span><span class="nav-label">Adorazione</span></a>
+    <div class="nav-group-label nav-group-secondary">RISERVATEZZA</div>
     <a href="#privacy"><span class="nav-emoji" aria-hidden="true">🔒</span><span class="nav-label">Privacy</span></a>
 </nav>
 
