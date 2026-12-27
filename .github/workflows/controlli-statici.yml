@@ -317,6 +317,7 @@ jobs:
               "prefill del riferimento biblico selezionato": r'campoRiferimento\.value = riferimento\.slice\(0, 120\)',
               "caricamento stanze anche per sessione già attiva": r'evento==="INITIAL_SESSION"\|\|evento==="SIGNED_IN"[\s\S]*?caricaStanze\(\)',
               "versetto guida permanente Giovanni 8,32 nella sezione Bibbia": r'<div class="versetto-guida-bibbia"[\s\S]*?Conoscerete la verità e la verità vi farà liberi[\s\S]*?Giovanni 8,32',
+              "scheda di approfondimento sotto ogni versetto": r'className = "bibbia-approfondimento"[\s\S]*?Contesto:[\s\S]*?Destinatari:[\s\S]*?fonti dichiarate',
           }
           for description, pattern in community_study_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
