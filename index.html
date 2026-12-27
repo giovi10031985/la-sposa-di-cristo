@@ -394,6 +394,15 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         </div>
         <button type="submit">Accedi</button>
     </form>
+    <p><button id="richiedi-reset-password" type="button">Hai dimenticato la password?</button></p>
+    <form id="password-update-form" method="post" hidden>
+        <h3>🔐 Scegli una nuova password</h3>
+        <label for="nuova-password">Nuova password</label>
+        <input id="nuova-password" type="password" autocomplete="new-password"
+            minlength="6" aria-describedby="nuova-password-help" required>
+        <small id="nuova-password-help">Usa almeno 6 caratteri.</small>
+        <button type="submit">Salva la nuova password</button>
+    </form>
 
     <p id="auth-message" role="status" aria-live="polite"></p>
     <p id="account-status" role="status"></p>
@@ -1970,6 +1979,12 @@ let codaAggiornamentoSessione = Promise.resolve();
 supabaseClient.auth.onAuthStateChange((evento, sessione) => {
     if (evento === "INITIAL_SESSION") return; // Il ripristino iniziale è gestito da getSession().
 
+    if (evento === "PASSWORD_RECOVERY") {
+        document.getElementById("password-update-form").hidden = false;
+        document.getElementById("auth-message").textContent = "Crea una nuova password per il tuo account.";
+        return;
+    }
+
     if (evento === "SIGNED_IN" && sessione?.user) {
         if (utenteSessioneAttivo === sessione.user.id) return;
         utenteSessioneAttivo = sessione.user.id;
@@ -2155,6 +2170,7 @@ function collegaInvioProtetto(formId, gestore) {
     const messaggi = {
         "signup-form": "auth-message",
         "login-form": "auth-message",
+        "password-update-form": "auth-message",
         "diario-form": "diario-message",
         "testimonianza-form": "testimonianza-message",
         "intenzione-form": "intenzione-message",
@@ -2221,6 +2237,45 @@ collegaInvioProtetto("signup-form", async (e) => {
     } else {
         message.textContent = "Registrazione completata! Controlla la tua email e conferma l'indirizzo per attivare l'accesso.";
     }
+});
+
+// Recupero password tramite email, senza chiedere o mostrare la password attuale.
+document.getElementById("richiedi-reset-password").addEventListener("click", async () => {
+    const email = document.getElementById("login-email").value.trim();
+    const message = document.getElementById("auth-message");
+    if (!email) {
+        message.textContent = "Inserisci prima il tuo indirizzo email nel campo di accesso.";
+        document.getElementById("login-email").focus();
+        return;
+    }
+    const pulsante = document.getElementById("richiedi-reset-password");
+    pulsante.disabled = true;
+    try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: "https://giovi10031985.github.io/la-sposa-di-cristo/"
+        });
+        message.textContent = error
+            ? "Non è stato possibile inviare il messaggio. Controlla l'indirizzo e riprova."
+            : "Se l'indirizzo è associato a un account, riceverai un'email con le istruzioni per reimpostare la password.";
+    } catch (errore) {
+        message.textContent = "Connessione non disponibile. Riprova tra poco.";
+    } finally {
+        pulsante.disabled = false;
+    }
+});
+
+collegaInvioProtetto("password-update-form", async (e) => {
+    e.preventDefault();
+    const password = document.getElementById("nuova-password").value;
+    const message = document.getElementById("auth-message");
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) {
+        message.textContent = "Non è stato possibile aggiornare la password. Riprova.";
+        return;
+    }
+    document.getElementById("nuova-password").value = "";
+    document.getElementById("password-update-form").hidden = true;
+    message.textContent = "Password aggiornata correttamente. Puoi continuare a usare il tuo account.";
 });
 
 // ACCESSO
