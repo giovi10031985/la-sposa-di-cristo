@@ -237,6 +237,11 @@ button[hidden] { display: none; }
         <p>Per mantenere uno spazio rispettoso, anche i commenti vengono controllati prima di essere mostrati.</p>
         <p id="commenti-moderazione-message" role="status" aria-live="polite"></p>
         <div id="commenti-in-attesa"></div>
+        <hr>
+        <h3>🙏 Richieste di preghiera in attesa</h3>
+        <p>Prima di approvare, verifica che la richiesta non contenga informazioni personali o dettagli sensibili.</p>
+        <p id="richieste-preghiera-moderazione-message" role="status" aria-live="polite"></p>
+        <div id="richieste-preghiera-in-attesa"></div>
     </div>
 </section>
 
@@ -256,6 +261,20 @@ button[hidden] { display: none; }
     <p id="intenzione-message" role="status" aria-live="polite"></p>
     <div id="intenzioni-elenco" aria-live="polite">
         <p>Accedi per vedere le tue intenzioni personali.</p>
+    </div>
+
+    <hr>
+    <h2>🤍 Richieste di preghiera per la comunità</h2>
+    <p>Se lo desideri, puoi condividere una richiesta con la comunità. La richiesta non mostrerà il tuo nome e sarà pubblicata soltanto dopo una revisione.</p>
+    <p><strong>Per proteggere te e gli altri, non inserire nomi completi, indirizzi, numeri di telefono, diagnosi o dettagli che permettano di identificare qualcuno.</strong></p>
+    <form id="richiesta-preghiera-form">
+        <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
+        <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
+        <button type="submit">🙏 Invia la richiesta per la revisione</button>
+    </form>
+    <p id="richiesta-preghiera-message" role="status" aria-live="polite"></p>
+    <div id="richieste-preghiera-elenco" aria-live="polite">
+        <p>Caricamento delle richieste condivise...</p>
     </div>
 </section>
 
@@ -516,6 +535,7 @@ async function aggiornaAreaModerazione() {
     pannello.hidden = false;
     await caricaTestimonianzeInAttesa();
     await caricaCommentiInAttesa();
+    await caricaRichiestePreghieraInAttesa();
 }
 
 async function caricaTestimonianzeInAttesa() {
@@ -605,6 +625,81 @@ async function caricaCommentiInAttesa() {
             await caricaCommunity();
         });
         scheda.append(testo, data, approva);
+        elenco.appendChild(scheda);
+    });
+}
+
+async function caricaRichiestePreghieraInAttesa() {
+    const elenco = document.getElementById("richieste-preghiera-in-attesa");
+    const messaggio = document.getElementById("richieste-preghiera-moderazione-message");
+    const { data: richieste, error } = await supabaseClient.rpc("list_pending_prayer_requests");
+
+    if (error) {
+        messaggio.textContent = "Non riesco a caricare le richieste di preghiera in attesa.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!richieste || richieste.length === 0) {
+        elenco.textContent = "Non ci sono richieste di preghiera da revisionare. ❤️";
+        return;
+    }
+
+    richieste.forEach((richiesta) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
+        const testo = document.createElement("p");
+        testo.textContent = richiesta.content || "";
+        const data = document.createElement("small");
+        data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
+        const approva = document.createElement("button");
+        approva.type = "button";
+        approva.textContent = "Approva e condividi";
+        approva.addEventListener("click", async () => {
+            if (!window.confirm("Vuoi condividere questa richiesta di preghiera con la comunità? Verifica che non contenga dati personali.")) return;
+            approva.disabled = true;
+            const { data: riuscita, error: errore } = await supabaseClient
+                .rpc("approve_prayer_request", { p_request_id: richiesta.id });
+            if (errore || riuscita !== true) {
+                messaggio.textContent = "Non è stato possibile approvare la richiesta. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            messaggio.textContent = "Richiesta approvata e condivisa.";
+            await caricaRichiestePreghieraInAttesa();
+            await caricaRichiestePreghieraPubbliche();
+        });
+        scheda.append(testo, data, approva);
+        elenco.appendChild(scheda);
+    });
+}
+
+async function caricaRichiestePreghieraPubbliche() {
+    const elenco = document.getElementById("richieste-preghiera-elenco");
+    const { data: richieste, error } = await supabaseClient
+        .from("community_prayer_requests")
+        .select("id, content, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        elenco.textContent = "In questo momento non riesco a caricare le richieste condivise.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!richieste || richieste.length === 0) {
+        elenco.textContent = "Non ci sono ancora richieste condivise. Se lo desideri, puoi essere tra i primi a inviarne una. ❤️";
+        return;
+    }
+
+    richieste.forEach((richiesta) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+        const testo = document.createElement("p");
+        testo.textContent = richiesta.content;
+        const data = document.createElement("small");
+        data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
+        scheda.append(testo, data);
         elenco.appendChild(scheda);
     });
 }
@@ -802,6 +897,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
 // Carica i contenuti pubblici anche per chi visita senza account.
 caricaCommunity();
 caricaTestimonianze();
+caricaRichiestePreghieraPubbliche();
 
 // RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
 (async () => {
@@ -950,6 +1046,39 @@ document.getElementById("intenzione-form").addEventListener("submit", async (e) 
     await caricaIntenzioni();
 });
 
+
+// INVIA UNA RICHIESTA DI PREGHIERA PER LA REVISIONE
+document.getElementById("richiesta-preghiera-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const messaggio = document.getElementById("richiesta-preghiera-message");
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        messaggio.textContent = "Per condividere una richiesta devi prima accedere al tuo account.";
+        return;
+    }
+
+    const contenuto = document.getElementById("richiesta-preghiera-contenuto").value.trim();
+    if (!contenuto) {
+        messaggio.textContent = "Scrivi prima la tua richiesta di preghiera.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("community_prayer_requests")
+        .insert({ user_id: user.id, content: contenuto });
+
+    if (error) {
+        messaggio.textContent = "Non è stato possibile inviare la richiesta. Riprova.";
+        return;
+    }
+
+    document.getElementById("richiesta-preghiera-form").reset();
+    messaggio.textContent = "La richiesta è stata inviata in privato alla revisione. Sarà visibile solo dopo l'approvazione. ❤️";
+    if (document.getElementById("moderazione-testimonianze").hidden === false) {
+        await caricaRichiestePreghieraInAttesa();
+    }
+});
 
 // TIMER PER IL MOMENTO DI SILENZIO E MEDITAZIONE
 (() => {
