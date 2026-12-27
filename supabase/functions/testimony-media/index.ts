@@ -98,7 +98,10 @@ Deno.serve(async (req: Request) => {
   const { data: file, error: fileError } = await admin.storage.from(bucketName).download(testimony.media_path);
   if (fileError || !file) return json(404, { error: "Allegato non disponibile." }, responseHeaders);
 
-  const binaryHeaders = headers(origin, testimony.media_type);
+  // application/octet-stream makes supabase-js return a Blob consistently;
+  // the UI restores the validated MIME type from the database row.
+  const binaryHeaders = headers(origin, "application/octet-stream");
+  binaryHeaders["X-Media-Content-Type"] = testimony.media_type;
   binaryHeaders["Content-Disposition"] = "inline; filename=\"testimonianza-media\"";
   return new Response(file, { status: 200, headers: binaryHeaders });
 });
