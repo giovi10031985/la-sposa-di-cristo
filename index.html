@@ -739,10 +739,18 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
     rifiuta.addEventListener("click", async () => {
         if (!window.confirm("Vuoi rifiutare ed eliminare definitivamente questo contenuto ancora in attesa?")) return;
         rifiuta.disabled = true;
-        const { data: riuscita, error } = await supabaseClient.rpc(
-            "reject_pending_community_item",
-            { p_kind: tipo, p_item_id: id }
-        );
+        let risultatoRifiuto;
+        try {
+            risultatoRifiuto = await supabaseClient.rpc(
+                "reject_pending_community_item",
+                { p_kind: tipo, p_item_id: id }
+            );
+        } catch (errore) {
+            messaggio.textContent = "Connessione non disponibile: non è stato possibile rifiutare il contenuto. Riprova.";
+            rifiuta.disabled = false;
+            return;
+        }
+        const { data: riuscita, error } = risultatoRifiuto;
         if (error || riuscita !== true) {
             messaggio.textContent = "Non è stato possibile rifiutare il contenuto. Riprova.";
             rifiuta.disabled = false;
@@ -796,8 +804,16 @@ async function caricaTestimonianzeInAttesa() {
             const conferma = window.confirm("Vuoi rendere pubblica questa testimonianza? Controlla prima che non contenga dati personali o informazioni private.");
             if (!conferma) return;
             approva.disabled = true;
-            const { data: riuscita, error: erroreApprovazione } = await supabaseClient
-                .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
+            let risultatoApprovazione;
+            try {
+                risultatoApprovazione = await supabaseClient
+                    .rpc("approve_testimony", { p_testimony_id: testimonianza.id });
+            } catch (errore) {
+                messaggio.textContent = "Connessione non disponibile: la testimonianza non è stata approvata. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            const { data: riuscita, error: erroreApprovazione } = risultatoApprovazione;
             if (erroreApprovazione || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare questa testimonianza. Riprova.";
                 approva.disabled = false;
@@ -841,8 +857,16 @@ async function caricaCommentiInAttesa() {
         approva.addEventListener("click", async () => {
             if (!window.confirm("Vuoi rendere visibile questo commento nella Community?")) return;
             approva.disabled = true;
-            const { data: riuscita, error: errore } = await supabaseClient
-                .rpc("approve_community_comment", { p_comment_id: commento.id });
+            let risultatoApprovazione;
+            try {
+                risultatoApprovazione = await supabaseClient
+                    .rpc("approve_community_comment", { p_comment_id: commento.id });
+            } catch (errore) {
+                messaggio.textContent = "Connessione non disponibile: il commento non è stato approvato. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            const { data: riuscita, error: errore } = risultatoApprovazione;
             if (errore || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare il commento. Riprova.";
                 approva.disabled = false;
@@ -886,8 +910,16 @@ async function caricaRichiestePreghieraInAttesa() {
         approva.addEventListener("click", async () => {
             if (!window.confirm("Vuoi condividere questa richiesta di preghiera con la comunità? Verifica che non contenga dati personali.")) return;
             approva.disabled = true;
-            const { data: riuscita, error: errore } = await supabaseClient
-                .rpc("approve_prayer_request", { p_request_id: richiesta.id });
+            let risultatoApprovazione;
+            try {
+                risultatoApprovazione = await supabaseClient
+                    .rpc("approve_prayer_request", { p_request_id: richiesta.id });
+            } catch (errore) {
+                messaggio.textContent = "Connessione non disponibile: la richiesta non è stata approvata. Riprova.";
+                approva.disabled = false;
+                return;
+            }
+            const { data: riuscita, error: errore } = risultatoApprovazione;
             if (errore || riuscita !== true) {
                 messaggio.textContent = "Non è stato possibile approvare la richiesta. Riprova.";
                 approva.disabled = false;
