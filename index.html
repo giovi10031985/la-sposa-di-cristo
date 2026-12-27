@@ -1310,7 +1310,13 @@ async function caricaTestimonianze() {
     if (!testimonianze || testimonianze.length === 0) {
         const vuoto = document.createElement("p");
         vuoto.textContent = "Non ci sono ancora testimonianze pubblicate. Se lo desideri, puoi essere tra le prime persone a condividere la tua esperienza. ❤️";
-        elenco.appendChild(vuoto);
+        const invito = document.createElement("p");
+        invito.append("Per inviare la tua esperienza, ");
+        const collegamento = document.createElement("a");
+        collegamento.href = "#account";
+        collegamento.textContent = "accedi o crea un account";
+        invito.append(collegamento, ", poi torna qui: ogni testimonianza sarà letta prima della pubblicazione.");
+        elenco.append(vuoto, invito);
         return;
     }
 
@@ -1774,7 +1780,13 @@ async function caricaCommunity() {
     if (!riflessioni || riflessioni.length === 0) {
         const vuoto = document.createElement("p");
         vuoto.textContent = "Non ci sono ancora riflessioni condivise. Quando qualcuno sceglierà di pubblicarne una, la troverai qui. ❤️";
-        elenco.appendChild(vuoto);
+        const invito = document.createElement("p");
+        invito.append("Se desideri condividere un pensiero, puoi ");
+        const collegamento = document.createElement("a");
+        collegamento.href = "#diario";
+        collegamento.textContent = "scrivere una riflessione nel tuo diario";
+        invito.append(collegamento, ".");
+        elenco.append(vuoto, invito);
         return;
     }
 
