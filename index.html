@@ -184,6 +184,19 @@ button[hidden] { display: none; }
 .versetto-home strong { display: block; margin-top: 10px; color: #713b91; }
 .home-azioni { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
 .button-secondario { background: #eee5f4; color: #45205f; }
+.home-primi-passi { margin:24px 0; padding:20px; border:1px solid #e8d9ef; border-radius:16px; background:linear-gradient(145deg,#fff,#f8f2fb); }
+.home-primi-passi > p { color:#5f5265; }
+.home-primi-passi-griglia { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
+.home-passo { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; border:1px solid #eadcf2; border-radius:12px; background:#fff; }
+.home-passo > span { font-size:26px; }
+.home-passo h4, .home-passo p { margin:0; }
+.home-passo p { flex:1; color:#65586b; font-size:14px; }
+.home-passo a { display:inline-block; margin-top:6px; padding:9px 12px; border-radius:9px; background:#eee5f4; color:#45205f; font-weight:700; text-decoration:none; }
+.home-passo a:focus-visible { outline:3px solid #8a56a5; outline-offset:3px; }
+@media (max-width: 700px) {
+    .home-primi-passi-griglia { grid-template-columns:1fr; }
+    .home-passo { padding:14px; }
+}
 .home-bacheca { margin-top: 24px; padding-top: 18px; border-top: 1px solid #eadcf2; text-align: left; }
 .home-riflessione { background: #fbf8fd; border: 1px solid #eadcf2; border-radius: 12px; padding: 15px; margin: 12px 0; }
 .home-riflessione h4 { margin: 0 0 8px; color: #713b91; }
@@ -308,6 +321,30 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <div class="home-azioni">
         <a class="button" href="#bibbia">📖 Apri la Bibbia</a>
         <a class="button button-secondario" href="#diario">✍️ Scrivi una riflessione</a>
+    </div>
+    <div class="home-primi-passi" aria-labelledby="home-primi-passi-titolo">
+        <h3 id="home-primi-passi-titolo">🌱 Da dove vuoi cominciare?</h3>
+        <p>Puoi conoscere la piattaforma anche senza registrarti. Scegli il primo passo che senti più vicino.</p>
+        <div class="home-primi-passi-griglia">
+            <article class="home-passo">
+                <span aria-hidden="true">📖</span>
+                <h4>Ascolta la Parola</h4>
+                <p>Leggi i libri e i capitoli della Bibbia e cerca un versetto.</p>
+                <a href="#bibbia">Apri la Bibbia</a>
+            </article>
+            <article class="home-passo">
+                <span aria-hidden="true">🤝</span>
+                <h4>Incontra la comunità</h4>
+                <p>Leggi le riflessioni che gli altri hanno scelto di condividere.</p>
+                <a href="#community">Visita la Community</a>
+            </article>
+            <article class="home-passo">
+                <span aria-hidden="true">✍️</span>
+                <h4>Custodisci il tuo cammino</h4>
+                <p>Crea un account per salvare le tue riflessioni e ritrovarle nel tuo diario privato.</p>
+                <a href="#account">Crea il tuo account</a>
+            </article>
+        </div>
     </div>
     <div class="home-bacheca">
         <h3>🌿 Le mie ultime riflessioni</h3>
