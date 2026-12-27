@@ -11,7 +11,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 - Spazi Community e Testimonianze con indicazioni sui passaggi successivi quando non sono ancora presenti contenuti.
 - Bibbia Martini: indice dei 73 libri del canone cattolico, lettura dei capitoli e ricerca di versetti.
 - Diario spirituale personale, con possibilità di mantenere private le riflessioni o condividerle volontariamente.
-- Intenzioni di preghiera personali.
+- Intenzioni di preghiera personali e richieste inviate alla Community, con esportazione personale delle richieste create dal proprio account.
 - Community con commenti e richieste di preghiera sottoposti a moderazione.
 - Testimonianze con revisione prima della pubblicazione.
 - Sezione Adorazione con meditazione guidata e timer di cinque minuti, che si mette automaticamente in pausa quando si cambia sezione o si lascia la pagina.
@@ -45,7 +45,7 @@ Il progetto usa Supabase Auth e Row Level Security per separare i contenuti pers
 
 ## Controlli automatici
 
-- A ogni modifica su `main` e a ogni pull request vengono verificati gli ID HTML duplicati, i collegamenti interni senza destinazione, la presenza di una voce di navigazione per ogni sezione e di una sola voce attiva iniziale, le etichette accessibili dei campi, gli attributi `alt` delle immagini, la protezione dei link che aprono nuove schede, la sintassi degli script JavaScript inline, l'uso esplicito di un tipo valido per ogni pulsante, i riferimenti accessibili dei contatori di caratteri, il blocco di versione del client Supabase, il recupero e aggiornamento password, i controlli mostra/nascondi password, le protezioni di privacy del frontend e i controlli sull'esportazione: la copia deve essere limitata all'account autenticato, verificare che la sessione sia ancora valida e includere correttamente le diverse tipologie di contenuto. Il client è fissato alla versione `2.121.0` per evitare aggiornamenti automatici non verificati.
+- A ogni modifica su `main` e a ogni pull request vengono verificati gli ID HTML duplicati, i collegamenti interni senza destinazione, la presenza di una voce di navigazione per ogni sezione e di una sola voce attiva iniziale, le etichette accessibili dei campi, gli attributi `alt` delle immagini, la protezione dei link che aprono nuove schede, la sintassi degli script JavaScript inline, l'uso esplicito di un tipo valido per ogni pulsante, i riferimenti accessibili dei contatori di caratteri, il blocco di versione del client Supabase, il recupero e aggiornamento password, i controlli mostra/nascondi password, le protezioni di privacy del frontend e i controlli sull'esportazione: la copia deve essere limitata all'account autenticato, verificare che la sessione sia ancora valida e includere diario, intenzioni, testimonianze e richieste di preghiera del proprietario. Il client è fissato alla versione `2.121.0` per evitare aggiornamenti automatici non verificati.
 - I controlli sono eseguiti da GitHub Actions nel workflow `Controlli statici`; non sostituiscono il collaudo visivo e funzionale su browser e telefono.
 
 ## Sviluppo
