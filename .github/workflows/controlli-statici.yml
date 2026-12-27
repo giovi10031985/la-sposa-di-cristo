@@ -317,6 +317,8 @@ jobs:
               "adesione dell'utente alla stanza": r'from\("studio_biblico_members"\)[\s\S]*?\.insert\(\{ room_id: studyRoomId, user_id: user\.id \}\)',
               "chiusura stanza riservata al creatore": r'\.update\(\{\s*status:\s*"closed"\s*\}\)\.eq\("id",\s*stanza\.id\)\.eq\("host_id",\s*user\.id\)',
               "richiesta token distinta per ogni stanza comunitaria": r'body: \{ room: roomName, studyRoomId \}',
+              "spiegazione chiara della partecipazione audio facoltativa": r'Come funzionano gli incontri:[\s\S]*?L\'audio è facoltativo[\s\S]*?microfono resta spento[\s\S]*?anche in silenzio',
+              "indicazione audio e microfono su ogni scheda stanza": r'partecipazione\.textContent="🎧 Audio facoltativo · microfono spento all\'ingresso · puoi anche restare in ascolto"[\s\S]*?scheda\.append\(categoria,h,rif,desc,partecipazione\)',
               "etichette audio distinte per le tre tipologie": r'roomType === "adorazione" \? "Adorazione e lode"[\s\S]*?roomType === "preghiera" \? "Preghiera insieme"[\s\S]*?"Studio biblico"',
               "collegamento da ogni versetto allo studio comunitario": r'preparaStudioComunitario\(riferimento, testo\)[\s\S]*?Crea uno studio su questo versetto',
               "preselezione dello studio biblico dal versetto": r'tipoCampo\.value = "studio_biblico"[\s\S]*?dispatchEvent\(new Event\("change"',
