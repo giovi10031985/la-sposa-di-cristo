@@ -191,6 +191,7 @@ jobs:
               except (json.JSONDecodeError, OSError):
                   errors.append("Manifest PWA non è un JSON valido")
 
+          import re
           service_worker_path = Path("service-worker.js")
           if not service_worker_path.is_file():
               errors.append("Service worker PWA non trovato")
@@ -201,7 +202,6 @@ jobs:
               if 'key !== CACHE_VERSION' not in service_worker or 'caches.delete(key)' not in service_worker:
                   errors.append("Il service worker deve eliminare le vecchie cache della shell")
 
-          import re
           navigation_accessibility_requirements = {
               "collegamento per saltare al contenuto": r'<a class="skip-link" href="#contenuto-principale">',
               "contenuto principale raggiungibile": r'<main id="contenuto-principale" tabindex="-1">',
