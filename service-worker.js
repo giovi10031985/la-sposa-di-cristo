@@ -40,9 +40,16 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          const contentType = response.headers.get("content-type") || "";
+          const cacheControl = response.headers.get("cache-control") || "";
+          const isPublicHtml = response.ok
+            && response.type === "basic"
+            && contentType.toLowerCase().includes("text/html")
+            && !/\\b(no-store|private)\\b/i.test(cacheControl)
+            && !response.redirected;
+          if (isPublicHtml) {
             const copy = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(BASE_PATH, copy));
+            await caches.open(CACHE_VERSION).then((cache) => cache.put(BASE_PATH, copy));
           }
           return response;
         })
