@@ -3746,7 +3746,8 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         contatore.className="studio-contatore-caratteri";
         contatore.setAttribute("aria-live","polite");
         contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";
-        campo.insertAdjacentElement("afterend",contatore);
+        if(campo.parentNode)campo.insertAdjacentElement("afterend",contatore);
+        else campo._studioContatore=contatore;
         const aggiorna=()=>{contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";};
         campo.addEventListener("input",aggiorna);
         return aggiorna;
@@ -3801,7 +3802,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 const annulla=document.createElement("button");annulla.type="button";annulla.textContent="Annulla";annulla.style.marginLeft="8px";
                 const aggiornaContatoreNota=aggiungiContatore(inputNote,"Approfondimento");
                 const aggiornaContatoreFonti=aggiungiContatore(inputFonti,"Fonti");
-                editor.append(labelNote,inputNote,labelFonti,inputFonti,salva,annulla);
+                editor.append(labelNote,inputNote,inputNote._studioContatore,labelFonti,inputFonti,inputFonti._studioContatore,salva,annulla);
                 modifica.addEventListener("click",()=>{editor.hidden=!editor.hidden;});
                 annulla.addEventListener("click",()=>{inputNote.value=stanza.study_notes||"";inputFonti.value=stanza.study_sources||"";aggiornaContatoreNota?.();aggiornaContatoreFonti?.();editor.hidden=true;});
                 salva.addEventListener("click",async()=>{salva.disabled=true;message.textContent="Salvo l'approfondimento…";const {error:saveError}=await supabaseClient.from("studio_biblico_rooms").update({study_notes:inputNote.value.trim(),study_sources:inputFonti.value.trim()}).eq("id",stanza.id).eq("host_id",user.id);if(saveError){message.textContent="Non è stato possibile salvare le modifiche. Riprova.";salva.disabled=false;return;}message.textContent="Approfondimento e fonti aggiornati.";await caricaStanze();});
