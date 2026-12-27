@@ -233,6 +233,18 @@ jobs:
               if re.search(pattern, html_source, re.IGNORECASE):
                   errors.append("Possibile inserimento DOM non sicuro: " + description)
 
+          auth_requirements = {
+              "recupero password con destinazione HTTPS del sito": r'resetPasswordForEmail\(email,\s*\{\s*redirectTo:\s*"https://giovi10031985\.github\.io/la-sposa-di-cristo/"',
+              "conferma del link di recupero password": r'evento\s*===\s*"PASSWORD_RECOVERY"',
+              "conferma delle due password prima dell'aggiornamento": r'password\s*!==\s*conferma',
+              "aggiornamento password tramite Supabase Auth": r'supabaseClient\.auth\.updateUser\(\{\s*password\s*\}\)',
+              "messaggio di recupero che non rivela se l'account esiste": r"Se l'indirizzo è associato a un account, riceverai un'email",
+              "protezione dei link esterni aperti in nuova scheda": r'target="_blank"\s+rel="noopener noreferrer"'
+          }
+          for description, pattern in auth_requirements.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Controllo autenticazione mancante o modificato: " + description)
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
