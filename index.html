@@ -2930,18 +2930,20 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
                 immagineOriginale.close();
                 if (!immaginePulita) throw new Error("Impossibile preparare l'immagine");
                 fileDaCaricare = immaginePulita;
+                tipoMedia = immaginePulita.type;
+                if (!tipiMediaConsentiti[tipoMedia]) throw new Error("Formato immagine non supportato dal browser");
             } catch (errore) {
                 messaggio.textContent = "Non è stato possibile preparare l'immagine in modo sicuro. Prova con un altro file.";
                 return;
             }
         }
-        const estensione = tipoMedia;
+        const estensione = tipiMediaConsentiti[tipoMedia];
         percorsoMedia = user.id + "/" + crypto.randomUUID() + "." + estensione;
         const { error: erroreCaricamento } = await supabaseClient
             .storage
             .from("testimonianze-media")
             .upload(percorsoMedia, fileDaCaricare, {
-                contentType: fileAllegato.type,
+                contentType: tipoMedia,
                 cacheControl: "3600",
                 upsert: false
             });
@@ -2949,7 +2951,6 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
             messaggio.textContent = "Non è stato possibile caricare l'allegato. Controlla il formato e riprova.";
             return;
         }
-        tipoMedia = fileAllegato.type;
     }
 
     const { error } = await supabaseClient
