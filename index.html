@@ -568,9 +568,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
+        <label for="testimonianza-media"><strong>Immagine o video (facoltativo)</strong></label>
+        <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-describedby="testimonianza-media-aiuto">
+        <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. Il file resta riservato fino all'approvazione.</small>
         <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="testimonianza-consenso" type="checkbox" required>
-            <span>Confermo di aver evitato nomi, recapiti e dettagli identificativi e acconsento alla pubblicazione della testimonianza nella Community soltanto dopo la revisione.</span>
+            <span>Confermo di aver evitato nomi, recapiti e dettagli identificativi e acconsento alla pubblicazione del testo e dell'eventuale immagine o video nella Community soltanto dopo la revisione.</span>
         </label>
         <p style="font-size:13px;color:#684d78;">Puoi anche scegliere di non inviarla: il tuo diario personale resta privato. Una testimonianza inviata per la revisione è una proposta di condivisione, non un contenuto privato.</p>
         <button type="submit">🤍 Invia la testimonianza per la revisione</button>
@@ -1371,7 +1374,7 @@ async function caricaTestimonianze() {
     try {
         risultatoTestimonianze = await supabaseClient
         .from("diario_spirituale")
-        .select("id, titolo, contenuto, created_at, approvata")
+        .select("id, titolo, contenuto, created_at, approvata, media_path, media_type")
         .eq("tipo", "testimonianza")
         .order("created_at", { ascending: false });
     } catch (errore) {
@@ -1418,7 +1421,16 @@ async function caricaTestimonianze() {
         return;
     }
 
-    testimonianze.forEach((testimonianza) => {
+    const testimonianzeConMedia = await Promise.all(testimonianze.map(async (testimonianza) => {
+        if (!testimonianza.media_path) return { ...testimonianza, media_url: null };
+        const { data: fileFirmato, error: erroreFirma } = await supabaseClient
+            .storage.from("testimonianze-media")
+            .createSignedUrl(testimonianza.media_path, 3600);
+        return { ...testimonianza, media_url: erroreFirma ? null : fileFirmato?.signedUrl || null };
+    }));
+    if (idRichiesta !== richiestaTestimonianzeAttiva || utenteAlAvvio !== utenteSessioneAttivo) return;
+
+    testimonianzeConMedia.forEach((testimonianza) => {
         const scheda = document.createElement("article");
         scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
         const titolo = document.createElement("h3");
@@ -1428,6 +1440,24 @@ async function caricaTestimonianze() {
         const testo = document.createElement("p");
         testo.textContent = testimonianza.contenuto || "";
         scheda.appendChild(testo);
+
+        if (testimonianza.media_url && testimonianza.media_type?.startsWith("image/")) {
+            const immagine = document.createElement("img");
+            immagine.src = testimonianza.media_url;
+            immagine.alt = "Immagine allegata alla testimonianza: " + (testimonianza.titolo || "Testimonianza");
+            immagine.loading = "lazy";
+            immagine.style.cssText = "display:block;max-width:100%;max-height:420px;object-fit:contain;border-radius:10px;margin:12px 0;";
+            scheda.appendChild(immagine);
+        } else if (testimonianza.media_url && testimonianza.media_type?.startsWith("video/")) {
+            const video = document.createElement("video");
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+            video.src = testimonianza.media_url;
+            video.setAttribute("aria-label", "Video allegato alla testimonianza: " + (testimonianza.titolo || "Testimonianza"));
+            video.style.cssText = "display:block;width:100%;max-height:420px;border-radius:10px;margin:12px 0;background:#17121b;";
+            scheda.appendChild(video);
+        }
 
         if (!testimonianza.approvata) {
             const stato = document.createElement("small");
@@ -1454,6 +1484,15 @@ async function caricaTestimonianze() {
                     if (userError || !user || user.id !== proprietarioTestimonianze || utenteSessioneAttivo !== user.id) {
                         document.getElementById("testimonianza-message").textContent = "La sessione è cambiata. Accedi nuovamente prima di ritirare la testimonianza.";
                         return;
+                    }
+                    if (testimonianza.media_path) {
+                        const { error: erroreRimozioneMedia } = await supabaseClient
+                            .storage.from("testimonianze-media")
+                            .remove([testimonianza.media_path]);
+                        if (erroreRimozioneMedia) {
+                            document.getElementById("testimonianza-message").textContent = "Non è stato possibile rimuovere l'allegato. La testimonianza è ancora in attesa.";
+                            return;
+                        }
                     }
                     const { error: erroreEliminazione } = await supabaseClient
                         .from("diario_spirituale")
@@ -1491,7 +1530,7 @@ async function verificaSessioneModeratore() {
 }
 
 // RIFIUTO SICURO: elimina soltanto contenuti ancora in attesa, solo per moderatori.
-function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
+function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna, mediaPath = null) {
     const rifiuta = document.createElement("button");
     rifiuta.type = "button";
     rifiuta.textContent = "Rifiuta ed elimina";
@@ -1515,7 +1554,18 @@ function creaPulsanteRifiuta(tipo, id, messaggio, aggiorna) {
                 messaggio.textContent = "Non è stato possibile rifiutare il contenuto. Riprova.";
                 return;
             }
-            messaggio.textContent = "Contenuto rifiutato ed eliminato.";
+            if (mediaPath) {
+                const { error: erroreMedia } = await supabaseClient
+                    .storage.from("testimonianze-media")
+                    .remove([mediaPath]);
+                if (erroreMedia) {
+                    messaggio.textContent = "Contenuto eliminato; non è stato possibile rimuovere automaticamente l'allegato.";
+                } else {
+                    messaggio.textContent = "Contenuto e allegato rifiutati ed eliminati.";
+                }
+            } else {
+                messaggio.textContent = "Contenuto rifiutato ed eliminato.";
+            }
             await aggiorna();
         } catch (errore) {
             messaggio.textContent = "Connessione non disponibile: non è stato possibile rifiutare il contenuto. Riprova.";
@@ -1593,7 +1643,7 @@ async function caricaTestimonianzeInAttesa() {
         return;
     }
 
-    inAttesa.forEach((testimonianza) => {
+    for (const testimonianza of inAttesa) {
         const scheda = document.createElement("article");
         scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
         const titolo = document.createElement("h4");
@@ -1636,9 +1686,31 @@ async function caricaTestimonianzeInAttesa() {
             await caricaTestimonianzeInAttesa();
             await caricaTestimonianze();
         });
-        scheda.append(titolo, testo, approva, creaPulsanteRifiuta("testimonianza", testimonianza.id, messaggio, async () => { await caricaTestimonianzeInAttesa(); await caricaTestimonianze(); }));
+        if (testimonianza.media_path) {
+            const { data: fileFirmato, error: erroreFirma } = await supabaseClient
+                .storage.from("testimonianze-media")
+                .createSignedUrl(testimonianza.media_path, 3600);
+            if (!erroreFirma && fileFirmato?.signedUrl) {
+                if (testimonianza.media_type?.startsWith("image/")) {
+                    const immagine = document.createElement("img");
+                    immagine.src = fileFirmato.signedUrl;
+                    immagine.alt = "Immagine da revisionare: " + (testimonianza.titolo || "Testimonianza");
+                    immagine.style.cssText = "display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:8px;margin:12px 0;";
+                    scheda.appendChild(immagine);
+                } else if (testimonianza.media_type?.startsWith("video/")) {
+                    const video = document.createElement("video");
+                    video.src = fileFirmato.signedUrl;
+                    video.controls = true;
+                    video.preload = "metadata";
+                    video.playsInline = true;
+                    video.style.cssText = "display:block;width:100%;max-height:360px;border-radius:8px;margin:12px 0;background:#17121b;";
+                    scheda.appendChild(video);
+                }
+            }
+        }
+        scheda.append(titolo, testo, approva, creaPulsanteRifiuta("testimonianza", testimonianza.id, messaggio, async () => { await caricaTestimonianzeInAttesa(); await caricaTestimonianze(); }, testimonianza.media_path));
         elenco.appendChild(scheda);
-    });
+    }
 }
 
 let richiestaCommentiModerazioneAttiva = 0;
@@ -2797,6 +2869,7 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
 
     const titolo = document.getElementById("testimonianza-titolo").value.trim();
     const contenuto = document.getElementById("testimonianza-contenuto").value.trim();
+    const fileAllegato = document.getElementById("testimonianza-media")?.files?.[0] || null;
     if (!titolo || !contenuto) {
         messaggio.textContent = "Inserisci un titolo e il testo della testimonianza.";
         return;
@@ -2815,6 +2888,40 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
         return;
     }
 
+    const tipiMediaConsentiti = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp",
+        "video/mp4": "mp4",
+        "video/webm": "webm"
+    };
+    let percorsoMedia = null;
+    let tipoMedia = null;
+
+    if (fileAllegato) {
+        tipoMedia = tipiMediaConsentiti[fileAllegato.type] || null;
+        const limiteFile = fileAllegato.type.startsWith("image/") ? 8 * 1024 * 1024 : 25 * 1024 * 1024;
+        if (!tipoMedia || fileAllegato.size <= 0 || fileAllegato.size > limiteFile) {
+            messaggio.textContent = "Formato o dimensione non consentiti. Immagini: JPG, PNG o WebP fino a 8 MB; video: MP4 o WebM fino a 25 MB.";
+            return;
+        }
+        const estensione = tipoMedia;
+        percorsoMedia = user.id + "/" + crypto.randomUUID() + "." + estensione;
+        const { error: erroreCaricamento } = await supabaseClient
+            .storage
+            .from("testimonianze-media")
+            .upload(percorsoMedia, fileAllegato, {
+                contentType: fileAllegato.type,
+                cacheControl: "3600",
+                upsert: false
+            });
+        if (erroreCaricamento) {
+            messaggio.textContent = "Non è stato possibile caricare l'allegato. Controlla il formato e riprova.";
+            return;
+        }
+        tipoMedia = fileAllegato.type;
+    }
+
     const { error } = await supabaseClient
         .from("diario_spirituale")
         .insert({
@@ -2822,10 +2929,15 @@ collegaInvioProtetto("testimonianza-form", async (e) => {
             titolo: titolo,
             contenuto: contenuto,
             tipo: "testimonianza",
-            pubblicato: false
+            pubblicato: false,
+            media_path: percorsoMedia,
+            media_type: tipoMedia
         });
 
     if (error) {
+        if (percorsoMedia) {
+            await supabaseClient.storage.from("testimonianze-media").remove([percorsoMedia]);
+        }
         messaggio.textContent = "Non è stato possibile inviare la testimonianza. Verifica la connessione e riprova.";
         return;
     }
