@@ -575,6 +575,44 @@ jobs:
           if '.from("community_prayer_requests")' not in html_source or '.select("id, content, created_at")' not in html_source:
               errors.append("La bacheca pubblica deve leggere soltanto i campi anonimi previsti")
 
+          room_privacy_requirements = {
+              "elenco stanze caricato tramite RPC senza host_id": r'\.rpc\("list_open_study_rooms"\)',
+              "proprietario stanza identificato dal flag booleano": r'stanza\.is_host\s*===\s*true',
+              "nessuna lettura diretta host_id dal browser": r'\.from\("studio_biblico_rooms"\)\s*\.select\([^)]*host_id',
+          }
+          for description, pattern in room_privacy_requirements.items():
+              if description == "nessuna lettura diretta host_id dal browser":
+                  if re.search(pattern, html_source, re.IGNORECASE):
+                      errors.append("La UI non deve leggere direttamente host_id dalle stanze")
+              elif not re.search(pattern, html_source, re.IGNORECASE):
+                  errors.append("Protezione privacy stanze mancante: " + description)
+
+          room_migration_path = Path("supabase/migrations/20261227203000_protect_study_room_participant_identity.sql")
+          if not room_migration_path.is_file():
+              errors.append("Migrazione privacy delle stanze non trovata")
+          else:
+              room_migration = room_migration_path.read_text(encoding="utf-8")
+              for phrase in (
+                  "create or replace function public.list_open_study_rooms",
+                  "r.host_id = (select auth.uid()) as is_host",
+                  "revoke select on table public.studio_biblico_rooms from public, anon, authenticated",
+                  "grant select (id) on table public.studio_biblico_rooms to authenticated",
+                  "using (user_id = (select auth.uid()))",
+                  "revoke all on function public.list_open_study_rooms(uuid) from public, anon",
+              ):
+                  if phrase not in room_migration:
+                      errors.append("Migrazione privacy stanze incompleta: " + phrase)
+
+          livekit_path = Path("supabase/functions/livekit-token/index.ts")
+          if livekit_path.is_file():
+              livekit_source = livekit_path.read_text(encoding="utf-8")
+              if '.rpc("list_open_study_rooms", { p_room_id: body.studyRoomId as string })' not in livekit_source:
+                  errors.append("LiveKit deve verificare l'accesso tramite RPC senza leggere host_id")
+              if "studyRoom.is_host === true" not in livekit_source:
+                  errors.append("LiveKit deve determinare il proprietario senza esporre host_id")
+          else:
+              errors.append("Funzione LiveKit non trovata per il controllo privacy")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
