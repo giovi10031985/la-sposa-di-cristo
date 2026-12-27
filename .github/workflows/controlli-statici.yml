@@ -165,7 +165,7 @@ jobs:
               "pannello segnalazioni": 'segnalazioni-community-in-attesa'
           }
           for label, needle in reporting_requirements.items():
-              if needle not in html_source:
+              if needle not in path.read_text(encoding="utf-8"):
                   errors.append("Funzione di segnalazione Community mancante: " + label)
           report_migration = Path("supabase/migrations/20261227210000_add_private_community_reporting.sql")
           if not report_migration.is_file():
