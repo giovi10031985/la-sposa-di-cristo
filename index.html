@@ -2274,6 +2274,9 @@ async function caricaSegnalazioniCommunityInAttesa() {
             (etichetteMotivo[segnalazione.reason] || "Motivo non specificato");
         const data = document.createElement("small");
         data.textContent = "Segnalata il " + new Date(segnalazione.created_at).toLocaleDateString("it-IT");
+        const contenutoSegnalato = document.createElement("blockquote");
+        contenutoSegnalato.style.cssText = "white-space:pre-wrap;background:#fbf8fd;border-left:3px solid #9b65b5;padding:12px;margin:12px 0;";
+        contenutoSegnalato.textContent = segnalazione.target_content || "Il contenuto originale non è più disponibile.";
         const dettagli = document.createElement("p");
         dettagli.textContent = segnalazione.details || "Nessun dettaglio aggiuntivo.";
         const id = document.createElement("small");
@@ -2301,7 +2304,7 @@ async function caricaSegnalazioniCommunityInAttesa() {
             });
             azioni.appendChild(pulsante);
         }
-        scheda.append(titolo, document.createElement("br"), data, dettagli, id, azioni);
+        scheda.append(titolo, document.createElement("br"), data, contenutoSegnalato, dettagli, id, azioni);
         elenco.appendChild(scheda);
     }
 }
