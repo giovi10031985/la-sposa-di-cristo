@@ -165,6 +165,10 @@ button[hidden] { display: none; }
 .home-riflessione { background: #fbf8fd; border: 1px solid #eadcf2; border-radius: 12px; padding: 15px; margin: 12px 0; }
 .home-riflessione h4 { margin: 0 0 8px; color: #713b91; }
  .home-riflessione p { white-space: pre-wrap; }
+.stanze-adorazione { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:12px; margin:16px 0; }
+.stanza-adorazione { padding:15px; border:1px solid #e3d3ec; border-radius:12px; background:#fff; }
+.stanza-adorazione h4 { margin:0 0 8px; color:#5b287d; }
+.stanza-stato { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:20px; background:#f1e8f7; color:#684d78; font-size:12px; font-weight:700; }
 .contatore-caratteri { display:block; margin:-9px 0 12px; color:#725d7d; font-size:12px; text-align:right; }
 @media (prefers-reduced-motion: reduce) { .mani-preghiera, .luce-emblema { animation: none; } }
 
@@ -559,13 +563,24 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
         <h3>🎶 Lode e canto comunitario</h3>
         <p>Il desiderio è creare uno spazio in cui poter lodare Dio insieme, cantare, ascoltare e condividere momenti di adorazione nella comunione fraterna.</p>
-        <p><strong>Le stanze di canto comunitario sono in preparazione.</strong> Non sono ancora attive: realizzeremo questa funzione soltanto dopo aver scelto e verificato un servizio audio adeguato.</p>
-        <h4>Come immaginiamo questi incontri</h4>
-        <ul>
-            <li><strong>🎵 Lode e ringraziamento:</strong> uno spazio per cantare insieme e lodare Dio.</li>
-            <li><strong>📖 Ascolto della Parola:</strong> lettura di un brano biblico e breve meditazione condivisa.</li>
-            <li><strong>🤍 Preghiera comunitaria:</strong> un momento raccolto, con la possibilità di partecipare anche soltanto ascoltando.</li>
-        </ul>
+        <p><strong>Le stanze sono in preparazione.</strong> Puoi già vedere come saranno organizzati gli incontri, ma al momento non è ancora possibile entrare o collegare il microfono.</p>
+        <div class="stanze-adorazione" aria-label="Stanze comunitarie previste">
+            <div class="stanza-adorazione">
+                <h4>🎵 Lode e Gloria</h4>
+                <p>Per cantare insieme, lodare il Signore e condividere canti di ringraziamento.</p>
+                <span class="stanza-stato">In preparazione</span>
+            </div>
+            <div class="stanza-adorazione">
+                <h4>📖 Ascolto della Parola</h4>
+                <p>Per leggere un brano biblico, meditare e ascoltare una breve riflessione.</p>
+                <span class="stanza-stato">In preparazione</span>
+            </div>
+            <div class="stanza-adorazione">
+                <h4>🤍 Preghiera comunitaria</h4>
+                <p>Per pregare insieme, anche restando in ascolto senza parlare.</p>
+                <span class="stanza-stato">In preparazione</span>
+            </div>
+        </div>
         <h4>Le protezioni previste prima dell'apertura</h4>
         <ul>
             <li>Accesso riservato agli utenti registrati e identificati.</li>
