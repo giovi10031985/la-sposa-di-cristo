@@ -798,6 +798,18 @@ jobs:
               ):
                   errors.append("Le riletture devono revocare TRUNCATE, REFERENCES e TRIGGER agli utenti autenticati")
 
+          maintain_privileges_path = Path("supabase/migrations/20261227224500_revoke_unneeded_diary_reread_maintain_privilege.sql")
+          if not maintain_privileges_path.is_file():
+              errors.append("Migrazione di revoca del privilegio MAINTAIN sulle riletture mancante")
+          else:
+              maintain_privileges = maintain_privileges_path.read_text(encoding="utf-8").lower()
+              if not re.search(
+                  r"revoke\\s+maintain\\s+on\\s+table\\s+public\\.diario_riletture\\s+from\\s+authenticated",
+                  maintain_privileges,
+                  re.IGNORECASE | re.DOTALL
+              ):
+                  errors.append("Le riletture non devono concedere MAINTAIN agli utenti autenticati")
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
