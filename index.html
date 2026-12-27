@@ -184,6 +184,11 @@ button[hidden] { display: none; }
 .versetto-home strong { display: block; margin-top: 10px; color: #713b91; }
 .home-azioni { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
 .button-secondario { background: #eee5f4; color: #45205f; }
+.password-control { display:flex; align-items:stretch; gap:8px; width:100%; }
+.password-control input { flex:1; min-width:0; }
+.password-toggle { flex:0 0 auto; padding:8px 11px; border:1px solid #d8c8df; border-radius:9px; background:#f7f1fa; color:#45205f; font-size:14px; }
+.password-toggle:focus-visible { outline:3px solid #8a56a5; outline-offset:2px; }
+@media (max-width: 420px) { .password-control { flex-wrap:wrap; } .password-toggle { width:100%; } }
 .home-primi-passi { margin:24px 0; padding:20px; border:1px solid #e8d9ef; border-radius:16px; background:linear-gradient(145deg,#fff,#f8f2fb); }
 .home-primi-passi > p { color:#5f5265; }
 .home-primi-passi-griglia { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
@@ -365,8 +370,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <input id="signup-email" type="email" autocomplete="email"
             placeholder="La tua email" required>
         <label for="signup-password">Crea una password</label>
-        <input id="signup-password" type="password" autocomplete="new-password"
-            placeholder="Crea una password" minlength="6" aria-describedby="signup-password-help" required>
+        <div class="password-control">
+            <input id="signup-password" type="password" autocomplete="new-password"
+                placeholder="Crea una password" minlength="6" aria-describedby="signup-password-help" required>
+            <button type="button" class="password-toggle" data-password-target="signup-password" aria-controls="signup-password" aria-pressed="false">Mostra password</button>
+        </div>
         <small id="signup-password-help">Usa almeno 6 caratteri per la password.</small>
         <button type="submit">Registrati</button>
     </form>
@@ -379,8 +387,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <input id="login-email" type="email" autocomplete="email"
             placeholder="La tua email" required>
         <label for="login-password">Password</label>
-        <input id="login-password" type="password" autocomplete="current-password"
-            placeholder="La tua password" required>
+        <div class="password-control">
+            <input id="login-password" type="password" autocomplete="current-password"
+                placeholder="La tua password" required>
+            <button type="button" class="password-toggle" data-password-target="login-password" aria-controls="login-password" aria-pressed="false">Mostra password</button>
+        </div>
         <button type="submit">Accedi</button>
     </form>
 
@@ -2158,6 +2169,18 @@ function collegaInvioProtetto(formId, gestore) {
         }
     });
 }
+
+// Mostra o nasconde la password solo su richiesta dell'utente.
+document.querySelectorAll("[data-password-target]").forEach((pulsante) => {
+    pulsante.addEventListener("click", () => {
+        const campo = document.getElementById(pulsante.dataset.passwordTarget);
+        if (!campo) return;
+        const mostra = campo.type === "password";
+        campo.type = mostra ? "text" : "password";
+        pulsante.textContent = mostra ? "Nascondi password" : "Mostra password";
+        pulsante.setAttribute("aria-pressed", String(mostra));
+    });
+});
 
 // REGISTRAZIONE
 collegaInvioProtetto("signup-form", async (e) => {
