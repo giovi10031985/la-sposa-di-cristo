@@ -352,11 +352,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
     <div class="nav-group-label">LA PAROLA</div>
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
-    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">📚</span><span class="nav-label">Stanze</span></a>
     <div class="nav-group-label">IL MIO CAMMINO</div>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
     <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
     <div class="nav-group-label">INSIEME NELLA FEDE</div>
+    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🏠</span><span class="nav-label">Stanze</span></a>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
     <a href="#adorazione"><span class="nav-emoji" aria-hidden="true">🕊️</span><span class="nav-label">Adorazione</span></a>
@@ -524,9 +524,10 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <form id="studio-biblico-crea-form">
             <label for="studio-biblico-tipo">Che tipo di stanza vuoi creare?</label>
             <select id="studio-biblico-tipo" required>
+                <option value="" selected disabled>Seleziona il tipo di incontro</option>
                 <option value="adorazione">🕊️ Adorazione e lode</option>
                 <option value="preghiera">🙏 Preghiera insieme</option>
-                <option value="studio_biblico" selected>📖 Studio biblico</option>
+                <option value="studio_biblico">📖 Studio biblico</option>
             </select>
             <label for="studio-biblico-titolo">Titolo della stanza</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
             <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
@@ -557,6 +558,15 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <button type="button" id="adorazione-esci" disabled>Esci dalla stanza</button>
         <div id="adorazione-audio-remoti" aria-label="Audio dei partecipanti"></div>
     </div>
+    <h3>🛡️ Regole per tutte le stanze</h3>
+    <ul>
+        <li>Accesso riservato agli utenti registrati.</li>
+        <li>Il microfono è spento all'ingresso e si attiva soltanto con una scelta esplicita.</li>
+        <li>Rispettiamo chi parla, chi ascolta e chi preferisce restare in silenzio.</li>
+        <li>Non condividiamo dati personali nostri o di altre persone.</li>
+        <li>Le voci non vengono registrate automaticamente.</li>
+    </ul>
+    <p>L'accesso audio dipende dalla configurazione del servizio e dalle verifiche tecniche. Se non è disponibile, il sito mostrerà un messaggio senza attivare il microfono.</p>
     <h3>🛡️ Regole per gli incontri</h3>
     <ul>
         <li>Si studia il testo nel suo contesto e si distinguono le Scritture dalle interpretazioni personali.</li>
@@ -815,7 +825,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
 
 <section id="adorazione">
-    <h2>🕊️ Adorazione</h2>
+    <h2>🕊️ Adorazione personale guidata</h2>
     <p>
         Fermati alla presenza del Signore. Non servono parole perfette:
         puoi offrirgli il tuo tempo, il tuo silenzio e il tuo cuore.
@@ -860,19 +870,6 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p>Se desideri custodire una richiesta personale, puoi scriverla nella sezione <a href="#preghiere">Le mie intenzioni di preghiera</a>.</p>
     </article>
 
-    <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🤍 Il silenzio personale</h3>
-        <p>Questo spazio resta dedicato alla tua adorazione personale e guidata. Per incontrarti con altre persone, usa la sezione <a href="#studio-biblico">Stanze</a>, dove puoi scegliere tra adorazione, preghiera e studio biblico.</p>
-        <h4>Le protezioni previste prima dell'apertura</h4>
-        <ul>
-            <li>Accesso riservato agli utenti registrati e identificati.</li>
-            <li>Microfono disattivato all'ingresso, attivabile volontariamente.</li>
-            <li>Moderatore presente, con possibilità di silenziare o allontanare chi disturba.</li>
-            <li>Nessuna registrazione automatica delle voci.</li>
-            <li>Regole chiare: rispetto, niente pressioni, molestie o condivisione di dati personali.</li>
-        </ul>
-        <p style="margin-bottom:0;">L'accesso audio è subordinato alla configurazione del servizio e alle prove tecniche. Se non è ancora pronto, il sito mostrerà un messaggio e non attiverà il microfono.</p>
-    </article>
 </section>
 
 <section id="privacy">
