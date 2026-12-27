@@ -450,7 +450,7 @@ jobs:
 
       - name: Verifica sintassi JavaScript
         run: |
-          for file in inline-scripts/*.js; do
+          for file in inline-scripts/*.js service-worker.js; do
             echo "Controllo $file"
             node --check "$file"
           done
