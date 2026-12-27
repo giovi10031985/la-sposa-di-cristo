@@ -1,0 +1,91 @@
+name: Controlli statici
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    name: HTML, collegamenti e JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Configura Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verifica struttura HTML e collegamenti interni
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+
+          class Audit(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = []
+                  self.fragments = []
+                  self.inline_scripts = []
+                  self._script = None
+                  self.errors = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if attrs.get("id"):
+                      self.ids.append(attrs["id"])
+                  if tag == "a":
+                      href = attrs.get("href", "")
+                      if href.startswith("#") and len(href) > 1:
+                          self.fragments.append(href[1:])
+                  if tag == "script" and "src" not in attrs:
+                      self._script = []
+
+              def handle_data(self, data):
+                  if self._script is not None:
+                      self._script.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self._script is not None:
+                      self.inline_scripts.append("".join(self._script))
+                      self._script = None
+
+          path = Path("index.html")
+          if not path.is_file():
+              sys.exit("ERRORE: index.html non trovato")
+
+          audit = Audit()
+          audit.feed(path.read_text(encoding="utf-8"))
+          duplicates = sorted({item for item in audit.ids if audit.ids.count(item) > 1})
+          missing = sorted(set(audit.fragments) - set(audit.ids))
+
+          if duplicates:
+              print("ID duplicati:", ", ".join(duplicates))
+              sys.exit(1)
+          if missing:
+              print("Destinazioni interne mancanti:", ", ".join("#" + item for item in missing))
+              sys.exit(1)
+          if not audit.inline_scripts:
+              sys.exit("ERRORE: nessuno script JavaScript inline trovato")
+
+          Path("inline-scripts").mkdir(exist_ok=True)
+          for number, script in enumerate(audit.inline_scripts, 1):
+              Path(f"inline-scripts/script-{number}.js").write_text(script, encoding="utf-8")
+
+          print(f"OK: {len(audit.ids)} ID univoci, {len(audit.fragments)} collegamenti interni e {len(audit.inline_scripts)} script inline.")
+          PY
+
+      - name: Verifica sintassi JavaScript
+        run: |
+          for file in inline-scripts/*.js; do
+            echo "Controllo $file"
+            node --check "$file"
+          done
