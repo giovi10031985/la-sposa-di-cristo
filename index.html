@@ -3740,6 +3740,21 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 (() => {
     const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
     if(!form||!elenco||!message)return;
+    const aggiungiContatore=(campo,descrizione)=>{
+        if(!campo||!campo.maxLength||campo.maxLength<0)return null;
+        const contatore=document.createElement("small");
+        contatore.className="studio-contatore-caratteri";
+        contatore.setAttribute("aria-live","polite");
+        contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";
+        campo.insertAdjacentElement("afterend",contatore);
+        const aggiorna=()=>{contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";};
+        campo.addEventListener("input",aggiorna);
+        return aggiorna;
+    };
+    ["studio-biblico-descrizione","studio-biblico-approfondimento","studio-biblico-fonti"].forEach(id=>{
+        const campo=document.getElementById(id);
+        aggiungiContatore(campo,campo?.labels?.[0]?.textContent||"Testo");
+    });
     let richiesta=0;
     const paragrafo=(t)=>{const p=document.createElement("p");p.textContent=t;return p;};
     async function caricaStanze(){
@@ -3784,9 +3799,11 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 const labelFonti=document.createElement("label");labelFonti.htmlFor=idFonti;labelFonti.textContent="Fonti";const inputFonti=document.createElement("textarea");inputFonti.id=idFonti;inputFonti.maxLength=2000;inputFonti.rows=3;inputFonti.value=stanza.study_sources||"";inputFonti.style.width="100%";
                 const salva=document.createElement("button");salva.type="button";salva.textContent="Salva modifiche";
                 const annulla=document.createElement("button");annulla.type="button";annulla.textContent="Annulla";annulla.style.marginLeft="8px";
+                const aggiornaContatoreNota=aggiungiContatore(inputNote,"Approfondimento");
+                const aggiornaContatoreFonti=aggiungiContatore(inputFonti,"Fonti");
                 editor.append(labelNote,inputNote,labelFonti,inputFonti,salva,annulla);
                 modifica.addEventListener("click",()=>{editor.hidden=!editor.hidden;});
-                annulla.addEventListener("click",()=>{inputNote.value=stanza.study_notes||"";inputFonti.value=stanza.study_sources||"";editor.hidden=true;});
+                annulla.addEventListener("click",()=>{inputNote.value=stanza.study_notes||"";inputFonti.value=stanza.study_sources||"";aggiornaContatoreNota?.();aggiornaContatoreFonti?.();editor.hidden=true;});
                 salva.addEventListener("click",async()=>{salva.disabled=true;message.textContent="Salvo l'approfondimento…";const {error:saveError}=await supabaseClient.from("studio_biblico_rooms").update({study_notes:inputNote.value.trim(),study_sources:inputFonti.value.trim()}).eq("id",stanza.id).eq("host_id",user.id);if(saveError){message.textContent="Non è stato possibile salvare le modifiche. Riprova.";salva.disabled=false;return;}message.textContent="Approfondimento e fonti aggiornati.";await caricaStanze();});
                 scheda.append(modifica,editor);
             }
