@@ -26,7 +26,7 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 - La navigazione principale mostra una sezione alla volta, con icone ed etichette; su schermi piccoli le voci si dispongono su più righe. I controlli interattivi hanno un'altezza minima adatta al tocco e i campi di testo usano una dimensione che evita lo zoom automatico indesiderato su molti telefoni. I collegamenti interni aggiornano l'indirizzo, rispettano l'apertura in nuove schede e supportano la cronologia Indietro/Avanti. La compilazione e distribuzione GitHub Pages della modifica sono riuscite; resta da completare il collaudo visivo e funzionale su browser e telefono.
 
-- Le ultime modifiche alla sezione Bibbia includono un limite di attesa di 15 secondi per le richieste, controlli sui dati ricevuti e indicatori di caricamento accessibili. La distribuzione GitHub Pages delle modifiche al codice è stata completata con successo.
+- Le ultime modifiche alla sezione Bibbia includono un limite di attesa di 15 secondi per le richieste, controlli sui dati ricevuti e indicatori di caricamento accessibili e rispetto della preferenza di movimento ridotto anche quando un versetto viene trasferito nel diario. La distribuzione GitHub Pages delle modifiche al codice è stata completata con successo.
 - La presenza delle funzioni nel codice non sostituisce le prove reali: non è ancora stato completato un collaudo end-to-end da browser e telefono.
 - Il caricamento dei testi biblici dipende dal servizio esterno Parola Viva; la disponibilità dell'API deve essere verificata durante il collaudo.
 - Le funzioni audio non devono essere considerate operative finché configurazione, interfaccia e test descritti sotto non sono completati.
