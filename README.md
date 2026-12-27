@@ -42,7 +42,7 @@ Il progetto usa Supabase Auth e Row Level Security per separare i contenuti pers
 
 ## Controlli automatici
 
-- A ogni modifica su `main` e a ogni pull request vengono verificati gli ID HTML duplicati, i collegamenti interni senza destinazione, le etichette accessibili dei campi, gli attributi `alt` delle immagini, la protezione dei link che aprono nuove schede e la sintassi degli script JavaScript inline.
+- A ogni modifica su `main` e a ogni pull request vengono verificati gli ID HTML duplicati, i collegamenti interni senza destinazione, le etichette accessibili dei campi, gli attributi `alt` delle immagini, la protezione dei link che aprono nuove schede e la sintassi degli script JavaScript inline e il blocco di versione del client Supabase caricato dal CDN. Il client è fissato alla versione `2.121.0` per evitare aggiornamenti automatici non verificati.
 - I controlli sono eseguiti da GitHub Actions nel workflow `Controlli statici`; non sostituiscono il collaudo visivo e funzionale su browser e telefono.
 
 ## Sviluppo
