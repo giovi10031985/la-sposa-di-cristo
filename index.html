@@ -441,7 +441,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
     <form id="bibbia-ricerca-form" method="get">
         <label for="bibbia-ricerca">Cerca nella Bibbia</label>
-        <input id="bibbia-ricerca" type="search" minlength="2" maxlength="200" placeholder="Es. amore, misericordia, perdono" required>
+        <input id="bibbia-ricerca" type="search" minlength="2" maxlength="200" aria-describedby="bibbia-ricerca-help" placeholder="Es. amore, misericordia, perdono" required>
+        <small id="bibbia-ricerca-help">Inserisci almeno 2 caratteri; puoi usare parole o brevi espressioni.</small>
         <button type="submit">🔎 Cerca nei versetti</button>
     </form>
     <p id="bibbia-messaggio" role="status" aria-live="polite">Caricamento dell'indice biblico...</p>
