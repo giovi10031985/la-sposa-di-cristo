@@ -325,6 +325,7 @@ jobs:
               "salvataggio delle note e delle fonti nel database": r'study_notes:approfondimento,study_sources:fonti',
               "lettura delle note e delle fonti dal database": r'select\("id,host_id,title,bible_reference,description,study_notes,study_sources,status,created_at"\)',
               "contenuti degli approfondimenti inseriti in modo testuale sicuro": r'noteText\.textContent=stanza\.study_notes[\s\S]*?sourcesText\.textContent=stanza\.study_sources',
+              "modifica delle note riservata al creatore della stanza": r'if\\(stanza\\.host_id===user\\.id\\)[\\s\\S]*?Modifica approfondimento e fonti[\\s\\S]*?update\\(\\{study_notes:inputNote\\.value\\.trim\\(\\),study_sources:inputFonti\\.value\\.trim\\(\\)\\}\\)\\.eq\\("id",stanza\\.id\\)\\.eq\\("host_id",user\\.id\\)',
           }
           for description, pattern in community_study_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
