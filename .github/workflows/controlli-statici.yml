@@ -304,12 +304,11 @@ jobs:
                   errors.append("Controllo sicurezza audio mancante o modificato: " + description)
 
           community_study_requirements = {
-              "sezione Stanze nella navigazione": r'<a href="#studio-biblico">[\\s\\S]*?<span class="nav-label">Stanze</span>',
+              "sezione Stanze nella navigazione": r'<a href="#studio-biblico">[\s\S]*?<span class="nav-label">Stanze</span>',
               "sezione unica per gli incontri comunitari": r'<h2>🏠 Stanze della comunità</h2>',
-              "creazione stanza con scelta tra tre tipologie": r'id="studio-biblico-tipo"[\\s\\S]*?value="adorazione"[\\s\\S]*?value="preghiera"[\\s\\S]*?value="studio_biblico"',
-              "stanze personali guidate separate dagli incontri": r'Il silenzio personale[\\s\\S]*?usa la sezione <a href="#studio-biblico">Stanze</a>',
-              "
-              "form per creare una stanza di studio": r'<form id="studio-biblico-crea-form">',
+              "creazione stanza con scelta tra tre tipologie": r'id="studio-biblico-tipo"[\s\S]*?value="adorazione"[\s\S]*?value="preghiera"[\s\S]*?value="studio_biblico',
+              "stanze personali guidate separate dagli incontri": r'Il silenzio personale[\s\S]*?usa la sezione <a href="#studio-biblico">Stanze</a>',
+              "form per creare una stanza": r'<form id="studio-biblico-crea-form">',
               "riferimento richiesto solo per lo studio biblico": r'campoRiferimento\.required=studio',
               "creazione riservata alla sessione autenticata": r'utenteSessioneAttivo!==user\.id',
               "elenco stanze aperte dal database": r'from\("studio_biblico_rooms"\)[\s\S]*?\.eq\("status","open"\)',
@@ -327,7 +326,7 @@ jobs:
               "approfondimento del responsabile con limite e attribuzione distinta": r'id="studio-biblico-approfondimento"[\s\S]*?maxlength="3000"[\s\S]*?Spiegazione proposta dal responsabile: non è il testo biblico',
               "fonti dichiarate per gli approfondimenti": r'id="studio-biblico-fonti"[\s\S]*?maxlength="2000"[\s\S]*?Fonti dichiarate',
               "salvataggio delle note e delle fonti nel database": r'study_notes:approfondimento,study_sources:fonti',
-              "lettura delle note e delle fonti dal database": r'select\("id,host_id,title,bible_reference,description,study_notes,study_sources,status,created_at"\)',
+              "lettura delle note e delle fonti dal database": r'select\("id,host_id,title,bible_reference,description,study_notes,study_sources,room_type,status,created_at"\)',
               "contenuti degli approfondimenti inseriti in modo testuale sicuro": r'noteText\.textContent=stanza\.study_notes[\s\S]*?sourcesText\.textContent=stanza\.study_sources',
               "modifica delle note riservata al creatore della stanza": r'if\(stanza\.host_id===user\.id\)[\s\S]*?Modifica approfondimento e fonti[\s\S]*?update\(\{study_notes:inputNote\.value\.trim\(\),study_sources:inputFonti\.value\.trim\(\)\}\)\.eq\("id",stanza\.id\)\.eq\("host_id",user\.id\)',
               "campi di modifica con etichette accessibili": r'labelNote\.htmlFor=idNota[\s\S]*?inputNote\.id=idNota[\s\S]*?labelFonti\.htmlFor=idFonti[\s\S]*?inputFonti\.id=idFonti',
