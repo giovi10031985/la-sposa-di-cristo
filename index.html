@@ -516,7 +516,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
 <section id="studio-biblico">
     <h2>🏠 Stanze della comunità</h2>
-    <p>Un solo spazio per incontrarsi. Scegli se creare una stanza di adorazione, preghiera o studio biblico, oppure entra in un incontro già aperto.</p>
+    <p>Un solo spazio per gli incontri creati dalla comunità. Scegli tra adorazione, preghiera e studio biblico, oppure entra in una stanza già aperta. L'adorazione guidata personale resta nella sua sezione dedicata.</p>
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
         <h3>➕ Crea una stanza</h3>
         <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
@@ -529,6 +529,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
                 <option value="preghiera">🙏 Preghiera insieme</option>
                 <option value="studio_biblico">📖 Studio biblico</option>
             </select>
+            <p id="studio-biblico-tipo-descrizione" role="status" aria-live="polite">Scegli il tipo di incontro per vedere una breve descrizione.</p>
             <label for="studio-biblico-titolo">Titolo della stanza</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
             <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
             <div id="studio-biblico-riferimento-gruppo">
@@ -3736,13 +3737,14 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 (() => {
     const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
     const tipoCampo=document.getElementById("studio-biblico-tipo"), riferimentoGruppo=document.getElementById("studio-biblico-riferimento-gruppo"), approfondimentoGruppo=document.getElementById("studio-biblico-approfondimento-gruppo");
-    const campoRiferimento=document.getElementById("studio-biblico-riferimento"), titoloCampo=document.getElementById("studio-biblico-titolo");
+    const campoRiferimento=document.getElementById("studio-biblico-riferimento"), titoloCampo=document.getElementById("studio-biblico-titolo"), descrizioneTipo=document.getElementById("studio-biblico-tipo-descrizione");
     function aggiornaCampiTipo(){
         const tipo=tipoCampo.value, studio=tipo==="studio_biblico";
         riferimentoGruppo.hidden=!studio;
         approfondimentoGruppo.hidden=!studio;
         campoRiferimento.required=studio;
         titoloCampo.placeholder=tipo==="adorazione"?"Es. Un momento di lode e ringraziamento":tipo==="preghiera"?"Es. Preghiamo gli uni per gli altri":"Es. Conosciamo meglio il Vangelo di Giovanni";
+        descrizioneTipo.textContent=tipo==="adorazione"?"Per lodare Dio insieme, cantare o condividere un momento di adorazione.":tipo==="preghiera"?"Per pregare insieme e condividere intenzioni, rispettando la riservatezza.":tipo==="studio_biblico"?"Per leggere e approfondire un brano della Bibbia, considerando il contesto e le fonti.":"Scegli il tipo di incontro per vedere una breve descrizione.";
         if(!studio)campoRiferimento.value="";
     }
     tipoCampo.addEventListener("change",aggiornaCampiTipo);
