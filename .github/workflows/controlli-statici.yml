@@ -572,12 +572,8 @@ jobs:
               ):
                   errors.append("Inserimento richieste di preghiera con proprietario verificato mancante")
 
-          public_prayer_query = re.search(
-              r'from\(["\']community_prayer_requests["\']\)\s*\.select\(["\']([^"\']+)["\']\)',
-              html_source
-          )
-          if not public_prayer_query or "user_id" in public_prayer_query.group(1).lower():
-              errors.append("La bacheca pubblica non deve richiedere o mostrare user_id")
+          if '.from("community_prayer_requests")' not in html_source or '.select("id, content, created_at")' not in html_source:
+              errors.append("La bacheca pubblica deve leggere soltanto i campi anonimi previsti")
 
           if errors:
               print("\n".join(errors))
