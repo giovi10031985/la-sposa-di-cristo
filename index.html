@@ -1823,12 +1823,20 @@ async function caricaCommunity() {
             campoCommento.required = true;
             campoCommento.setAttribute("aria-label", "Scrivi un commento rispettoso");
             campoCommento.placeholder = "Scrivi una risposta rispettosa...";
+            const contatoreCommento = document.createElement("small");
+            contatoreCommento.id = "commento-contatore-" + riflessione.id;
+            contatoreCommento.className = "contatore-caratteri";
+            contatoreCommento.textContent = "0/2000 caratteri";
+            campoCommento.setAttribute("aria-describedby", contatoreCommento.id);
+            campoCommento.addEventListener("input", () => {
+                contatoreCommento.textContent = campoCommento.value.length + "/2000 caratteri";
+            });
             const inviaCommento = document.createElement("button");
             inviaCommento.type = "submit";
             inviaCommento.textContent = "Invia per la revisione";
             const statoCommento = document.createElement("p");
             statoCommento.setAttribute("role", "status");
-            formCommento.append(etichettaCommento, campoCommento, inviaCommento, statoCommento);
+            formCommento.append(etichettaCommento, campoCommento, contatoreCommento, inviaCommento, statoCommento);
             formCommento.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 if (formCommento.dataset.invioInCorso === "true") return;
