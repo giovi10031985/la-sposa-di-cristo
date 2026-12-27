@@ -568,8 +568,6 @@ button[hidden] { display: none; }
     if (!selettoreLibro || !selettoreCapitolo || !pulsanteCarica || !messaggio || !risultati || !moduloRicerca) return;
 
     let libriBiblici = [];
-    let capitoloCorrente = null;
-    const selezionati = new Set();
     let richiestaVisualizzazione = 0;
     let richiestaCapitoloAttiva = 0;
     let richiestaRicercaAttiva = 0;
@@ -658,7 +656,6 @@ button[hidden] { display: none; }
             const capitolo = await leggiJson(API_BIBBIA + "/bibbia/" + encodeURIComponent(libro.s) + "/" + numero + ".json");
             if (richiesta !== richiestaVisualizzazione) return;
             if (!Array.isArray(capitolo.v) || capitolo.v.length === 0) throw new Error("Il capitolo non contiene versetti leggibili.");
-            capitoloCorrente = { libro, numero, dati: capitolo };
             const titolo = document.createElement("h3");
             titolo.textContent = libro.n + " – Capitolo " + numero;
             risultati.appendChild(titolo);
