@@ -1035,13 +1035,21 @@ async function caricaCommunity() {
                 const testoCommento = campoCommento.value.trim();
                 if (!testoCommento) return;
                 inviaCommento.disabled = true;
-                const { error: erroreInvio } = await supabaseClient
-                    .from("community_comments")
-                    .insert({
-                        parent_reflection_id: riflessione.id,
-                        user_id: utente.id,
-                        content: testoCommento
-                    });
+                let erroreInvio = null;
+                try {
+                    const risultatoInvio = await supabaseClient
+                        .from("community_comments")
+                        .insert({
+                            parent_reflection_id: riflessione.id,
+                            user_id: utente.id,
+                            content: testoCommento
+                        });
+                    erroreInvio = risultatoInvio.error;
+                } catch (errore) {
+                    statoCommento.textContent = "Connessione non disponibile. Il commento non è stato inviato: riprova.";
+                    inviaCommento.disabled = false;
+                    return;
+                }
                 if (erroreInvio) {
                     statoCommento.textContent = "Non è stato possibile inviare il commento. Riprova.";
                     inviaCommento.disabled = false;
