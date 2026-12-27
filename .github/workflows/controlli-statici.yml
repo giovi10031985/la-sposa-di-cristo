@@ -308,7 +308,7 @@ jobs:
               "sezione unica per gli incontri comunitari": r'<h2>🏠 Stanze della comunità</h2>',
               "creazione stanza con scelta tra tre tipologie": r'id="studio-biblico-tipo"[\s\S]*?value="adorazione"[\s\S]*?value="preghiera"[\s\S]*?value="studio_biblico',
               "percorso personale guidato integrato nella preghiera": r'<h3>🕊️ Un momento personale guidato</h3>[\s\S]*?adorazione-timer[\s\S]*?adorazione-guida',
-              "menu presenta una sola voce Preghiera": r'<a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera</span></a>',
+              "menu presenta una sola voce Preghiera": r'<a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera guidata</span></a>',
               "form per creare una stanza": r'<form id="studio-biblico-crea-form">',
               "riferimento richiesto solo per lo studio biblico": r'campoRiferimento\.required=studio',
               "salvataggio del tipo di stanza scelto": r'room_type:tipo',
