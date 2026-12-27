@@ -352,7 +352,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
     <div class="nav-group-label">LA PAROLA</div>
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
-    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">📚</span><span class="nav-label">Studio biblico</span></a>
+    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">📚</span><span class="nav-label">Stanze</span></a>
     <div class="nav-group-label">IL MIO CAMMINO</div>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
     <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiere</span></a>
@@ -515,31 +515,48 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
 
 <section id="studio-biblico">
-    <h2>📚 Studio biblico comunitario</h2>
-    <p>Qui puoi creare un incontro di studio della Parola oppure unirti a una stanza aperta da un altro membro. Scegli un brano, condividi l'argomento e confrontatevi con rispetto, tenendo la Scrittura al centro.</p>
+    <h2>🏠 Stanze della comunità</h2>
+    <p>Un solo spazio per incontrarsi. Scegli se creare una stanza di adorazione, preghiera o studio biblico, oppure entra in un incontro già aperto.</p>
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
-        <h3>➕ Crea una stanza di studio</h3>
+        <h3>➕ Crea una stanza</h3>
         <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
         <p class="studio-biblico-privacy" role="note"><strong>Per proteggere la riservatezza:</strong> non inserire nomi completi, recapiti, informazioni sanitarie o altri dettagli personali tuoi o di altre persone. Titolo, descrizione, approfondimento e fonti saranno visibili ai membri che possono accedere alla stanza.</p>
         <form id="studio-biblico-crea-form">
-            <label for="studio-biblico-titolo">Titolo dell'incontro</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
+            <label for="studio-biblico-tipo">Che tipo di stanza vuoi creare?</label>
+            <select id="studio-biblico-tipo" required>
+                <option value="adorazione">🕊️ Adorazione e lode</option>
+                <option value="preghiera">🙏 Preghiera insieme</option>
+                <option value="studio_biblico" selected>📖 Studio biblico</option>
+            </select>
+            <label for="studio-biblico-titolo">Titolo della stanza</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
             <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
-            <label for="studio-biblico-riferimento">Brano o riferimento biblico</label><small id="studio-biblico-riferimento-help">Da 2 a 120 caratteri.</small>
-            <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32" required>
+            <div id="studio-biblico-riferimento-gruppo">
+                <label for="studio-biblico-riferimento">Brano o riferimento biblico</label><small id="studio-biblico-riferimento-help">Da 2 a 120 caratteri.</small>
+                <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32">
+            </div>
             <label for="studio-biblico-descrizione">Di cosa parlerete? (facoltativo)</label><small id="studio-biblico-descrizione-help">Massimo 1000 caratteri.</small>
             <textarea id="studio-biblico-descrizione" aria-describedby="studio-biblico-descrizione-help" maxlength="1000" rows="3" placeholder="Scrivi una breve presentazione dell'incontro."></textarea>
+            <div id="studio-biblico-approfondimento-gruppo">
             <label for="studio-biblico-approfondimento">Approfondimento di chi guida (facoltativo)</label><small id="studio-biblico-approfondimento-help">Massimo 3000 caratteri. Non sostituisce il testo biblico: indica una spiegazione o una traccia di studio.</small>
             <textarea id="studio-biblico-approfondimento" aria-describedby="studio-biblico-approfondimento-help" maxlength="3000" rows="5" placeholder="Puoi spiegare il contesto, le parole importanti e le domande per il gruppo. Distingui sempre i fatti dalle interpretazioni."></textarea>
             <label for="studio-biblico-fonti">Fonti dell'approfondimento (facoltativo)</label><small id="studio-biblico-fonti-help">Massimo 2000 caratteri. Scrivi autore, titolo, edizione e link, quando disponibili.</small>
             <textarea id="studio-biblico-fonti" aria-describedby="studio-biblico-fonti-help" maxlength="2000" rows="3" placeholder="Es. autore, titolo, editore, anno, pagina o URL."></textarea>
             <p><strong>Nota:</strong> il brano biblico resta distinto dall'approfondimento del responsabile e dalle sue fonti. Una riflessione personale non va presentata come Parola di Dio.</p>
+            </div>
             <button type="submit" id="studio-biblico-crea">Crea la stanza</button>
         </form>
         <p id="studio-biblico-message" role="status" aria-live="polite">Accedi al tuo account per creare o frequentare gli incontri.</p>
     </div>
-    <h3>🔎 Stanze aperte</h3>
-    <p>Le stanze aperte sono consultabili dai membri registrati. Prima di partecipare, leggi il brano indicato e rispetta chi sta condividendo.</p>
+    <h3>🔎 Incontri aperti</h3>
+    <p>Ogni stanza indica chiaramente il suo scopo. Entra soltanto negli incontri a cui desideri partecipare.</p>
     <div id="studio-biblico-elenco" aria-live="polite"><p>Accedi per vedere gli incontri disponibili.</p></div>
+    <div id="adorazione-audio-controlli" hidden style="background:#f1e8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin-top:14px;">
+        <p id="adorazione-audio-stato" role="status" aria-live="polite">Non sei collegato a una stanza.</p>
+        <p><strong>Il microfono è spento all'ingresso.</strong> Attivalo soltanto quando desideri parlare o cantare.</p>
+        <button type="button" id="adorazione-microfono" disabled>Attiva microfono</button>
+        <button type="button" id="adorazione-esci" disabled>Esci dalla stanza</button>
+        <div id="adorazione-audio-remoti" aria-label="Audio dei partecipanti"></div>
+    </div>
     <h3>🛡️ Regole per gli incontri</h3>
     <ul>
         <li>Si studia il testo nel suo contesto e si distinguono le Scritture dalle interpretazioni personali.</li>
@@ -844,38 +861,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </article>
 
     <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🎶 Lode e canto comunitario</h3>
-        <p>Il desiderio è creare uno spazio in cui poter lodare Dio insieme, cantare, ascoltare e condividere momenti di adorazione nella comunione fraterna.</p>
-        <p><strong>Le stanze sono in preparazione.</strong> Puoi già vedere come saranno organizzati gli incontri, ma al momento non è ancora possibile entrare o collegare il microfono.</p>
-        <div class="stanze-adorazione" aria-label="Stanze comunitarie">
-            <div class="stanza-adorazione">
-                <h4>🎵 Lode e Gloria</h4>
-                <p>Per cantare insieme, lodare il Signore e condividere canti di ringraziamento.</p>
-                <button type="button" class="entra-stanza-adorazione" data-room="lode">Prova a entrare</button>
-            </div>
-            <div class="stanza-adorazione">
-                <h4>📖 Ascolto della Parola</h4>
-                <p>Per leggere un brano biblico, meditare e ascoltare una breve riflessione.</p>
-                <button type="button" class="entra-stanza-adorazione" data-room="parola">Prova a entrare</button>
-            </div>
-            <div class="stanza-adorazione">
-                <h4>🤍 Preghiera comunitaria</h4>
-                <p>Per pregare insieme, anche restando in ascolto senza parlare.</p>
-                <button type="button" class="entra-stanza-adorazione" data-room="preghiera">Prova a entrare</button>
-            </div>
-            <div class="stanza-adorazione">
-                <h4>📚 Studio biblico</h4>
-                <p>Per approfondire le Scritture nel loro contesto, confrontare i passi biblici e conoscere meglio parole, storia e testi antichi. Gli incontri guidati indicheranno i riferimenti e le fonti, distinguendo il testo biblico dai dati storici e dalle diverse interpretazioni.</p>
-                <button type="button" class="entra-stanza-adorazione" data-room="studio">Entra nello studio</button>
-            </div>
-        </div>
-        <div id="adorazione-audio-controlli" hidden style="background:#f1e8f7;border-radius:12px;padding:16px;margin-top:14px;">
-            <p id="adorazione-audio-stato" role="status" aria-live="polite">Non sei collegato a una stanza.</p>
-            <p><strong>Il microfono è spento all'ingresso.</strong> Attivalo soltanto quando desideri parlare o cantare.</p>
-            <button type="button" id="adorazione-microfono" disabled>Attiva microfono</button>
-            <button type="button" id="adorazione-esci" disabled>Esci dalla stanza</button>
-            <div id="adorazione-audio-remoti" aria-label="Audio dei partecipanti"></div>
-        </div>
+        <h3>🤍 Il silenzio personale</h3>
+        <p>Questo spazio resta dedicato alla tua adorazione personale e guidata. Per incontrarti con altre persone, usa la sezione <a href="#studio-biblico">Stanze</a>, dove puoi scegliere tra adorazione, preghiera e studio biblico.</p>
         <h4>Le protezioni previste prima dell'apertura</h4>
         <ul>
             <li>Accesso riservato agli utenti registrati e identificati.</li>
@@ -3642,7 +3629,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         aggiornaStato(messaggio);
     }
 
-    async function entra(roomName, studyRoomId = null) {
+    async function entra(roomName, studyRoomId = null, roomType = "studio_biblico") {
         if (collegamentoInCorso) return;
         if (stanzaAttiva) await disconnetti("Chiusura della stanza precedente...");
         collegamentoInCorso = true;
@@ -3682,7 +3669,8 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             stanzaAttiva = stanza;
             microfono.disabled = false;
             esci.disabled = false;
-            aggiornaStato("Sei nella stanza " + (roomName === "lode" ? "Lode e Gloria" : roomName === "parola" ? "Ascolto della Parola" : roomName === "studio" ? "Studio biblico" : roomName === "studio_personale" ? "Studio biblico comunitario" : "Preghiera comunitaria") + ". Microfono spento.");
+            const nomeTipo = roomType === "adorazione" ? "Adorazione e lode" : roomType === "preghiera" ? "Preghiera insieme" : "Studio biblico";
+            aggiornaStato("Sei nella stanza: " + nomeTipo + ". Microfono spento.");
         } catch (errore) {
             aggiornaStato(errore?.message || "Non è stato possibile entrare. Riprova più tardi.");
         } finally {
@@ -3718,7 +3706,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
                 }
             }
         }
-        await entra(pulsante.dataset.room, studyRoomId);
+        await entra(pulsante.dataset.room, studyRoomId, pulsante.dataset.roomType || "studio_biblico");
     });
 
     microfono.addEventListener("click", async () => {
@@ -3738,7 +3726,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 
     esci.addEventListener("click", () => disconnetti());
     window.addEventListener("hashchange", () => {
-        if (window.location.hash !== "#adorazione" && stanzaAttiva) void disconnetti("Collegamento chiuso perché hai cambiato sezione.");
+        if (window.location.hash !== "#studio-biblico" && stanzaAttiva) void disconnetti("Collegamento chiuso perché hai cambiato sezione.");
     });
     window.addEventListener("pagehide", () => {
         if (stanzaAttiva) void stanzaAttiva.disconnect();
@@ -3752,6 +3740,17 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 <script>
 (() => {
     const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
+    const tipoCampo=document.getElementById("studio-biblico-tipo"), riferimentoGruppo=document.getElementById("studio-biblico-riferimento-gruppo"), approfondimentoGruppo=document.getElementById("studio-biblico-approfondimento-gruppo");
+    const campoRiferimento=document.getElementById("studio-biblico-riferimento");
+    function aggiornaCampiTipo(){
+        const studio=tipoCampo.value==="studio_biblico";
+        riferimentoGruppo.hidden=!studio;
+        approfondimentoGruppo.hidden=!studio;
+        campoRiferimento.required=studio;
+        if(!studio)campoRiferimento.value="";
+    }
+    tipoCampo.addEventListener("change",aggiornaCampiTipo);
+    aggiornaCampiTipo();
     if(!form||!elenco||!message)return;
     const aggiungiContatore=(campo,descrizione)=>{
         if(!campo||!campo.maxLength||campo.maxLength<0)return null;
@@ -3777,21 +3776,25 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     async function caricaStanze(){
         const id=++richiesta;elenco.replaceChildren();
         const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-        if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));return;}
-        const {data:stanze,error}=await supabaseClient.from("studio_biblico_rooms").select("id,host_id,title,bible_reference,description,study_notes,study_sources,status,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
+        if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze della comunità."));return;}
+        const {data:stanze,error}=await supabaseClient.from("studio_biblico_rooms") .select("id,host_id,title,bible_reference,description,study_notes,study_sources,room_type,status,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
         if(id!==richiesta)return;
         if(error){elenco.appendChild(paragrafo("Non è stato possibile caricare gli incontri. Riprova tra poco."));return;}
         if(!stanze?.length){elenco.appendChild(paragrafo("Non ci sono ancora stanze aperte. Puoi essere il primo a crearne una. ❤️"));return;}
         for(const stanza of stanze){
             const scheda=document.createElement("article");scheda.style.cssText="background:#fff;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+            const tipo=stanza.room_type||"studio_biblico";
+            const etichetta=tipo==="adorazione"?"🕊️ Adorazione e lode":tipo==="preghiera"?"🙏 Preghiera insieme":"📖 Studio biblico";
+            const categoria=document.createElement("p");categoria.textContent=etichetta;categoria.style.cssText="font-weight:700;color:#76518b;margin:0 0 6px;";
             const h=document.createElement("h4");h.textContent=stanza.title;
             const rif=document.createElement("p");rif.textContent="📖 "+stanza.bible_reference;
-            const desc=document.createElement("p");desc.textContent=stanza.description||"Incontro aperto allo studio e al confronto rispettoso.";
+            rif.hidden=tipo!=="studio_biblico";
+            const desc=document.createElement("p");desc.textContent=stanza.description||(tipo==="adorazione"?"Uno spazio per lodare Dio insieme.":tipo==="preghiera"?"Uno spazio per pregare insieme.":"Incontro aperto allo studio e al confronto rispettoso.");
             const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
             const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
-            const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.textContent="Partecipa allo studio";
-            scheda.append(h,rif,desc);
-            if(stanza.study_notes){
+            const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.dataset.roomType=tipo;entra.textContent="Entra nella stanza";
+            scheda.append(categoria,h,rif,desc);
+            if(tipo==="studio_biblico"&&stanza.study_notes){
                 const noteBox=document.createElement("section");noteBox.style.cssText="background:#f7f2fa;border-radius:10px;padding:12px;margin:12px 0;";
                 const noteTitle=document.createElement("h5");noteTitle.textContent="Approfondimento di chi guida";
                 const noteDisclaimer=document.createElement("p");noteDisclaimer.textContent="Spiegazione proposta dal responsabile: non è il testo biblico e va valutata alla luce delle Scritture.";
@@ -3829,12 +3832,12 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     }
     form.addEventListener("submit",async(evento)=>{
         evento.preventDefault();
-        const titolo=document.getElementById("studio-biblico-titolo").value.trim(),riferimento=document.getElementById("studio-biblico-riferimento").value.trim(),descrizione=document.getElementById("studio-biblico-descrizione").value.trim(),approfondimento=document.getElementById("studio-biblico-approfondimento").value.trim(),fonti=document.getElementById("studio-biblico-fonti").value.trim();
+        const tipo=tipoCampo.value,titolo=document.getElementById("studio-biblico-titolo").value.trim(),riferimento=document.getElementById("studio-biblico-riferimento").value.trim(),descrizione=document.getElementById("studio-biblico-descrizione").value.trim(),approfondimento=tipo==="studio_biblico"?document.getElementById("studio-biblico-approfondimento").value.trim():"",fonti=tipo==="studio_biblico"?document.getElementById("studio-biblico-fonti").value.trim():"";
         const {data:{user},error:userError}=await supabaseClient.auth.getUser();
         if(userError||!user||utenteSessioneAttivo!==user.id){message.textContent="Accedi al tuo account prima di creare una stanza.";return;}
         const submit=document.getElementById("studio-biblico-crea");submit.disabled=true;message.textContent="Creo la stanza…";
         try{
-            const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:riferimento,description:descrizione,study_notes:approfondimento,study_sources:fonti}).select("id").single();
+            const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:tipo==="studio_biblico"?riferimento:"Non previsto",description:descrizione,study_notes:approfondimento,study_sources:fonti,room_type:tipo}).select("id").single();
             if(error||!stanza)throw error||new Error("Stanza non creata.");
             const {error:membershipError}=await supabaseClient.from("studio_biblico_members").insert({room_id:stanza.id,user_id:user.id});
             if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id).eq("host_id",user.id);throw membershipError;}
