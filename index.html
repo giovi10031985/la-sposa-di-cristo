@@ -163,7 +163,7 @@ button[hidden] { display: none; }
     <h2>❤️ Entra nella famiglia Sposa di Cristo</h2>
     <p>Registrati per iniziare il tuo cammino spirituale.</p>
 
-    <form id="signup-form">
+    <form id="signup-form" method="post">
         <h3>Crea il tuo account</h3>
         <label for="signup-email">Indirizzo email</label>
         <input id="signup-email" type="email" autocomplete="email"
@@ -176,7 +176,7 @@ button[hidden] { display: none; }
 
     <hr>
 
-    <form id="login-form">
+    <form id="login-form" method="post">
         <h3>Hai già un account?</h3>
         <label for="login-email">Indirizzo email</label>
         <input id="login-email" type="email" autocomplete="email"
@@ -195,7 +195,7 @@ button[hidden] { display: none; }
     <h2>📖 Il mio cammino con Dio</h2>
     <p>Uno spazio personale per custodire ciò che la Parola di Dio semina nel tuo cuore.</p>
 
-    <form id="diario-form">
+    <form id="diario-form" method="post">
         <h3>✨ La mia riflessione</h3>
 
         <label for="titolo">Titolo della riflessione</label>
@@ -292,7 +292,7 @@ button[hidden] { display: none; }
         e approvata. Sarà visibile a tutti soltanto dopo la revisione.
         Non inserire dati personali, indirizzi o informazioni private di altre persone.
     </p>
-    <form id="testimonianza-form">
+    <form id="testimonianza-form" method="post">
         <label for="testimonianza-titolo"><strong>Titolo della testimonianza</strong></label>
         <input id="testimonianza-titolo" type="text" maxlength="120"
             placeholder="Dio non mi ha lasciata sola" required>
@@ -331,7 +331,7 @@ button[hidden] { display: none; }
         Affida a Dio ciò che porti nel cuore. Questo spazio è personale:
         le tue intenzioni saranno visibili soltanto a te dopo l'accesso.
     </p>
-    <form id="intenzione-form">
+    <form id="intenzione-form" method="post">
         <label for="intenzione-contenuto"><strong>Che cosa desideri affidare al Signore?</strong></label>
         <textarea id="intenzione-contenuto" rows="4"
             placeholder="Scrivi qui la tua intenzione di preghiera..."
@@ -348,7 +348,7 @@ button[hidden] { display: none; }
     <h2>🤍 Richieste di preghiera per la comunità</h2>
     <p>Se lo desideri, puoi condividere una richiesta con la comunità. La richiesta non mostrerà il tuo nome e sarà pubblicata soltanto dopo una revisione.</p>
     <p><strong>Per proteggere te e gli altri, non inserire nomi completi, indirizzi, numeri di telefono, diagnosi o dettagli che permettano di identificare qualcuno.</strong></p>
-    <form id="richiesta-preghiera-form">
+    <form id="richiesta-preghiera-form" method="post">
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
         <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
         <small id="richiesta-preghiera-contatore" aria-live="off">0/1500 caratteri</small>
