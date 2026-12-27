@@ -329,6 +329,7 @@ jobs:
               "campi di modifica con etichette accessibili": r'labelNote\.htmlFor=idNota[\s\S]*?inputNote\.id=idNota[\s\S]*?labelFonti\.htmlFor=idFonti[\s\S]*?inputFonti\.id=idFonti',
               "contatori caratteri per i campi di studio": r'aggiungiContatore[\s\S]*?campo\.value\.length[\s\S]*?studio-biblico-descrizione[\s\S]*?studio-biblico-approfondimento[\s\S]*?studio-biblico-fonti[\s\S]*?aggiornaContatoreNota[\s\S]*?aggiornaContatoreFonti',
               "contatori collegati ai campi tramite descrizione accessibile": r'contatore\.id=campo\.id\+"-contatore"[\s\S]*?campo\.setAttribute\("aria-describedby",[\s\S]*?contatore\.id',
+              "avviso di riservatezza nelle stanze di studio": r'studio-biblico-privacy[\s\S]*?non inserire nomi completi, recapiti, informazioni sanitarie[\s\S]*?Titolo, descrizione, approfondimento e fonti saranno visibili',
           }
           for description, pattern in community_study_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
