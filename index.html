@@ -581,7 +581,7 @@ button[hidden] { display: none; }
             selettoreCapitolo.appendChild(opzione);
         }
         selettoreCapitolo.disabled = false;
-        pulsanteCarica.disabled = false;
+        pulsanteCarica.disabled = true;
     }
 
     function aggiungiVersetto(contenitore, versetto, riferimento, testo) {
@@ -661,7 +661,9 @@ button[hidden] { display: none; }
     selettoreCapitolo.addEventListener("change", () => {
         richiestaVisualizzazione += 1;
         richiestaCapitoloAttiva += 1;
-        pulsanteCarica.disabled = !libriBiblici.some((libro) => libro.s === selettoreLibro.value);
+        const libro = libriBiblici.find((elemento) => elemento.s === selettoreLibro.value);
+        const numero = Number(selettoreCapitolo.value);
+        pulsanteCarica.disabled = !libro || !Number.isInteger(numero) || numero < 1 || numero > libro.c;
         risultati.replaceChildren();
         mostraMessaggio("Capitolo selezionato. Premi “Leggi il capitolo” per aprirlo.");
     });
