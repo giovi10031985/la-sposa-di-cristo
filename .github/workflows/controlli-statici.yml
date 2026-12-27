@@ -771,6 +771,20 @@ jobs:
           else:
               errors.append("Funzione LiveKit non trovata per il controllo privacy")
 
+          # Gli indici delle chiavi esterne rilevati dall'advisor devono restare nella migrazione.
+          fk_indexes_path = Path("supabase/migrations/20261227220000_add_missing_foreign_key_indexes.sql")
+          if not fk_indexes_path.is_file():
+              errors.append("Migrazione degli indici per le chiavi esterne non trovata")
+          else:
+              fk_indexes = fk_indexes_path.read_text(encoding="utf-8").lower()
+              for index_name in (
+                  "community_reports_reviewed_by_idx",
+                  "diario_riletture_riflessione_id_idx",
+                  "diario_riletture_user_id_idx",
+              ):
+                  if index_name not in fk_indexes:
+                      errors.append("Indice di chiave esterna mancante: " + index_name)
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
