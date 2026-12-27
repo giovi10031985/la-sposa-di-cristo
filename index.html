@@ -209,6 +209,76 @@ const supabaseClient = window.supabase.createClient(
     "https://zpjbyimdznyjfrmkblwn.supabase.co",
     "sb_publishable_Q_S1OJkmOx07_7oy1PFX_Q_CtXhBP9x"
 ); 
+    // CARICA LE RIFLESSIONI DELL'UTENTE
+async function caricaDiario() {
+    const message = document.getElementById("diario-message");
+    const elenco = document.getElementById("diario-elenco");
+
+    const { data: { user }, error: userError } =
+        await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        elenco.replaceChildren();
+        message.textContent = "Accedi per visualizzare il tuo diario spirituale.";
+        return;
+    }
+
+    const { data: riflessioni, error } = await supabaseClient
+        .from("diario_spirituale")
+        .select("*")
+        .eq("user_id", user.id);
+
+    if (error) {
+        message.textContent = "Non riesco a caricare il diario: " + error.message;
+        return;
+    }
+
+    elenco.replaceChildren();
+
+    if (!riflessioni || riflessioni.length === 0) {
+        message.textContent = "Il tuo diario è ancora vuoto. Puoi salvare qui la tua prima riflessione. ❤️";
+        return;
+    }
+
+    riflessioni.sort((a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+
+    message.textContent = "Le tue riflessioni salvate ❤️";
+
+    riflessioni.forEach((riflessione) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
+
+        const titolo = document.createElement("h3");
+        titolo.textContent = riflessione.titolo || "Riflessione";
+        scheda.appendChild(titolo);
+
+        const aggiungiCampo = (etichetta, valore) => {
+            if (!valore) return;
+            const paragrafo = document.createElement("p");
+            const forte = document.createElement("strong");
+            forte.textContent = etichetta + ": ";
+            paragrafo.appendChild(forte);
+            paragrafo.appendChild(document.createTextNode(valore));
+            scheda.appendChild(paragrafo);
+        };
+
+        aggiungiCampo("Versetto", riflessione.versetto);
+        aggiungiCampo("Riferimento biblico", riflessione.riferimento_biblico);
+        aggiungiCampo("Meditazione", riflessione.meditazione);
+        aggiungiCampo("Preghiera", riflessione.preghiera);
+
+        if (riflessione.created_at) {
+            const data = document.createElement("small");
+            data.textContent = new Date(riflessione.created_at).toLocaleString("it-IT");
+            scheda.appendChild(data);
+        }
+
+        elenco.appendChild(scheda);
+    });
+}
+
     // REGISTRAZIONE
 document.getElementById("signup-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -217,7 +287,7 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
     const password = document.getElementById("signup-password").value;
     const message = document.getElementById("auth-message");
 
-    const { data, error } = await supabaseClient.auth.signUp({
+    const { error } = await supabaseClient.auth.signUp({
         email: email,
         password: password,
         options: {
@@ -227,7 +297,7 @@ document.getElementById("signup-form").addEventListener("submit", async (e) => {
 
     message.textContent = error
         ? error.message
-        : "Registrazione completata! Controlla la tua email per confermare l'account.";
+        : "Registrazione completata! Se richiesto, controlla la tua email per confermare l'account.";
 });
 
 // ACCESSO
@@ -238,18 +308,30 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
     const password = document.getElementById("login-password").value;
     const message = document.getElementById("auth-message");
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
+    const { error } = await supabaseClient.auth.signInWithPassword({
         email: email,
         password: password
     });
 
-    message.textContent = error
-        ? error.message
-        : "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
-});
-    if (!error) {
-    await caricaDiario();
+    if (error) {
+        message.textContent = error.message;
+    } else {
+        message.textContent = "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
+        await caricaDiario();
     }
+});
+
+// RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
+(async () => {
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error) {
+        document.getElementById("diario-message").textContent =
+            "Non riesco a verificare l'accesso: " + error.message;
+    } else if (session) {
+        await caricaDiario();
+    }
+})();
+
     // SALVA NEL DIARIO SPIRITUALE
 document.getElementById("diario-form").addEventListener("submit", async (e) => {
     e.preventDefault();
