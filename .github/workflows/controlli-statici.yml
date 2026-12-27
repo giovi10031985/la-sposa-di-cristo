@@ -564,7 +564,7 @@ jobs:
                   if phrase not in media_lower:
                       errors.append("Configurazione allegati non sicura o incompleta: " + phrase)
 
-          if 'functions.invoke("testimony-media"' not in html_source:
+          if not re.search(r'functions\.invoke\(\s*"testimony-media"', html_source):
               errors.append("Gli allegati delle testimonianze devono passare dall'endpoint che protegge i percorsi Storage")
           if re.search(r'\.storage\.from\("testimonianze-media"\)\s*\.createSignedUrl\(', html_source):
               errors.append("La UI non deve creare URL firmati usando percorsi Storage esposti dal database")
