@@ -376,6 +376,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             <button type="button" class="password-toggle" data-password-target="signup-password" aria-controls="signup-password" aria-pressed="false">Mostra password</button>
         </div>
         <small id="signup-password-help">Usa almeno 6 caratteri per la password.</small>
+        <label for="signup-password-confirm">Conferma la password</label>
+        <div class="password-control">
+            <input id="signup-password-confirm" type="password" autocomplete="new-password"
+                placeholder="Ripeti la password" minlength="6" required>
+            <button type="button" class="password-toggle" data-password-target="signup-password-confirm" aria-controls="signup-password-confirm" aria-pressed="false">Mostra password</button>
+        </div>
         <button type="submit">Registrati</button>
     </form>
 
@@ -2220,7 +2226,14 @@ collegaInvioProtetto("signup-form", async (e) => {
 
     const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
+    const confermaPassword = document.getElementById("signup-password-confirm").value;
     const message = document.getElementById("auth-message");
+
+    if (password !== confermaPassword) {
+        message.textContent = "Le due password non coincidono. Controllale e riprova.";
+        document.getElementById("signup-password-confirm").focus();
+        return;
+    }
 
     const { data, error } = await supabaseClient.auth.signUp({
         email: email,
@@ -2236,6 +2249,7 @@ collegaInvioProtetto("signup-form", async (e) => {
     }
 
     document.getElementById("signup-password").value = "";
+    document.getElementById("signup-password-confirm").value = "";
     if (data.session && data.user) {
         message.textContent = "Registrazione completata! Ora fai parte della famiglia Sposa di Cristo. ❤️";
     } else {
