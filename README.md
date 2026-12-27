@@ -62,7 +62,8 @@ Il codice frontend per registrazione, conferma email e recupero password è pres
 1. Configurare un provider SMTP transazionale (per esempio Resend, Brevo, Postmark, SendGrid o AWS SES) in **Supabase → Authentication → Emails → SMTP Settings**. Verificare il dominio mittente e configurare SPF, DKIM e DMARC presso il provider.
 2. In **Authentication → URL Configuration**, impostare come Site URL `https://giovi10031985.github.io/la-sposa-di-cristo/` e consentire lo stesso URL tra i redirect URL. I flussi di registrazione e recupero password lo usano come destinazione.
 3. In **Authentication → Sign In / Providers → Email**, mantenere attiva la conferma dell'indirizzo email.
-4. Attivare **Leaked Password Protection** nelle impostazioni di sicurezza delle password, se disponibile per il piano del progetto.
-5. Eseguire prove con account di test: registrazione, ricezione e apertura della conferma, accesso, richiesta di recupero, apertura del link e salvataggio della nuova password. Non usare account personali reali per le prove distruttive.
+4. Attivare **Leaked Password Protection** nelle impostazioni di sicurezza delle password, se disponibile per il piano del progetto. Il controllo Supabase segnala attualmente questa protezione come disattivata.
+5. Configurare una protezione **CAPTCHA** per Supabase Auth (ad esempio Turnstile o hCaptcha), inserendo le chiavi esclusivamente nelle impostazioni protette di Supabase e verificando i flussi di registrazione e recupero. È una misura importante contro registrazioni automatiche e abuso del servizio email.
+6. Eseguire prove con account di test: registrazione, ricezione e apertura della conferma, accesso, richiesta di recupero, apertura del link e salvataggio della nuova password. Non usare account personali reali per le prove distruttive.
 
 Non salvare credenziali SMTP, chiavi API o segreti nel repository o nel codice frontend: inserirli esclusivamente nelle impostazioni protette del provider e di Supabase. Finché SMTP e prove email non sono completati, non considerare verificata la registrazione pubblica.
