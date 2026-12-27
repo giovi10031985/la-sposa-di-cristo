@@ -1099,12 +1099,7 @@ async function caricaDiario() {
 
     let risultatoDiario;
     try {
-        risultatoDiario = await supabaseClient
-        .from("diario_spirituale")
-        .select("id, tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, created_at, pubblicato")
-        .eq("user_id", user.id)
-        .eq("tipo", "riflessione")
-        .order("created_at", { ascending: false });
+        risultatoDiario = await supabaseClient.rpc("list_my_reflections");
     } catch (errore) {
         if (idRichiesta === richiestaDiarioAttiva && utenteSessioneAttivo === user.id) message.textContent = "Connessione non disponibile: non riesco a caricare il diario. Riprova.";
         return;
@@ -1185,8 +1180,7 @@ async function caricaDiario() {
                     risultatoRitiro = await supabaseClient
                         .from("diario_spirituale")
                         .update({ pubblicato: false })
-                        .eq("id", riflessione.id)
-                        .eq("user_id", user.id);
+                        .eq("id", riflessione.id);
                 } catch (errore) {
                     ritira.disabled = false;
                     ritira.textContent = "🔒 Ritira dalla Community";
@@ -1237,8 +1231,7 @@ async function caricaDiario() {
                 risultatoEliminazione = await supabaseClient
                     .from("diario_spirituale")
                     .delete()
-                    .eq("id", riflessione.id)
-                    .eq("user_id", user.id);
+                    .eq("id", riflessione.id);
             } catch (errore) {
                 eliminaRiflessione.disabled = false;
                 eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
@@ -1289,12 +1282,7 @@ async function caricaIntenzioni() {
 
     let risultatoIntenzioni;
     try {
-        risultatoIntenzioni = await supabaseClient
-        .from("diario_spirituale")
-        .select("id, contenuto, created_at")
-        .eq("user_id", user.id)
-        .eq("tipo", "intenzione")
-        .order("created_at", { ascending: false });
+        risultatoIntenzioni = await supabaseClient.rpc("list_my_intentions");
     } catch (errore) {
         if (idRichiesta === richiestaIntenzioniAttiva && utenteSessioneAttivo === user.id) messaggio.textContent = "Connessione non disponibile: non riesco a caricare le intenzioni. Riprova.";
         return;
@@ -1352,7 +1340,6 @@ async function caricaIntenzioni() {
                     .from("diario_spirituale")
                     .delete()
                     .eq("id", intenzione.id)
-                    .eq("user_id", user.id)
                     .eq("tipo", "intenzione");
 
                 if (deleteError) {
@@ -1408,12 +1395,7 @@ async function caricaTestimonianze() {
         const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
         if (!userError && user && utenteSessioneAttivo === user.id) {
             proprietarioTestimonianze = user.id;
-            const { data: mie, error: erroreMie } = await supabaseClient
-                .from("diario_spirituale")
-                .select("id")
-                .eq("user_id", user.id)
-                .eq("tipo", "testimonianza")
-                .eq("approvata", false);
+            const { data: mie, error: erroreMie } = await supabaseClient.rpc("list_my_pending_testimony_ids");
             if (!erroreMie && Array.isArray(mie)) {
                 mieTestimonianzeInAttesa = new Set(mie.map((elemento) => elemento.id));
             }
@@ -1477,7 +1459,6 @@ async function caricaTestimonianze() {
                         .from("diario_spirituale")
                         .delete()
                         .eq("id", testimonianza.id)
-                        .eq("user_id", user.id)
                         .eq("tipo", "testimonianza")
                         .eq("approvata", false);
                     if (erroreEliminazione) {
@@ -2405,10 +2386,7 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
         }
 
         const { data: contenuti, error } = await supabaseClient
-            .from("diario_spirituale")
-            .select("tipo, titolo, versetto, riferimento_biblico, meditazione, preghiera, contenuto, created_at, pubblicato, approvata")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: true });
+            .rpc("export_my_diary");
 
         if (error) {
             messaggio.textContent = "Non è stato possibile preparare la copia. Riprova.";
