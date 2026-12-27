@@ -666,6 +666,10 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
         <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" aria-describedby="richiesta-preghiera-contatore" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
         <small id="richiesta-preghiera-contatore" aria-live="off">0/1500 caratteri</small>
+        <label for="richiesta-preghiera-anonima" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
+            <input id="richiesta-preghiera-anonima" type="checkbox" required>
+            <span>Confermo di non aver inserito nomi o dettagli che possano identificare me o altre persone.</span>
+        </label>
         <button type="submit">🙏 Invia la richiesta per la revisione</button>
     </form>
     <p id="richiesta-preghiera-message" role="status" aria-live="polite"></p>
