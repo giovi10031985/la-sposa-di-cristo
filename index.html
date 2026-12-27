@@ -1455,7 +1455,7 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
 
     const aggiornaTempo = () => {
         if (scadenza === null) return;
-        rimanenti = Math.max(0, Math.ceil((scadenza - Date.now()) / 1000));
+        rimanenti = Math.max(0, Math.ceil((scadenza - performance.now()) / 1000));
         mostraTempo();
         aggiornaGuida();
         if (rimanenti === 0) {
@@ -1479,7 +1479,7 @@ document.getElementById("richiesta-preghiera-form").addEventListener("submit", a
         start.disabled = true;
         pause.disabled = false;
         message.textContent = "Prenditi questo tempo con calma, alla presenza del Signore.";
-        scadenza = Date.now() + rimanenti * 1000;
+        scadenza = performance.now() + rimanenti * 1000;
         intervallo = setInterval(aggiornaTempo, 250);
         aggiornaTempo();
     });
