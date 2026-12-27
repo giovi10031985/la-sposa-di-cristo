@@ -660,7 +660,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
     <hr>
     <h2>🤍 Richieste di preghiera per la comunità</h2>
-    <p>Se lo desideri, puoi condividere una richiesta con la comunità. La richiesta non mostrerà il tuo nome e sarà pubblicata soltanto dopo una revisione.</p>
+    <p>Se lo desideri, puoi condividere una richiesta con la comunità in forma anonima. Nella bacheca appariranno soltanto il testo approvato e la data: non verranno mostrati il tuo nome, il tuo profilo o il tuo identificativo. La richiesta sarà pubblicata soltanto dopo una revisione.</p>
     <p><strong>Per proteggere te e gli altri, non inserire nomi completi, indirizzi, numeri di telefono, diagnosi o dettagli che permettano di identificare qualcuno.</strong></p>
     <form id="richiesta-preghiera-form" method="post">
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
@@ -1855,11 +1855,14 @@ async function caricaRichiestePreghieraPubbliche() {
     richieste.forEach((richiesta) => {
         const scheda = document.createElement("article");
         scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+        const etichetta = document.createElement("strong");
+        etichetta.textContent = "🙏 Richiesta anonima";
+        etichetta.setAttribute("aria-label", "Richiesta condivisa in forma anonima");
         const testo = document.createElement("p");
         testo.textContent = richiesta.content;
         const data = document.createElement("small");
         data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
-        scheda.append(testo, data);
+        scheda.append(etichetta, testo, data);
         elenco.appendChild(scheda);
     });
 }
