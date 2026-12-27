@@ -577,6 +577,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <input id="testimonianza-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" aria-label="Allegato della testimonianza" aria-describedby="testimonianza-media-aiuto testimonianza-media-selezionato" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
         <small id="testimonianza-media-selezionato" role="status" aria-live="polite" style="display:block;margin:6px 0;"></small>
         <div id="testimonianza-media-anteprima" aria-label="Anteprima dell’allegato selezionato" style="display:none;margin:10px 0;max-width:100%;"></div>
+        <button id="testimonianza-media-rimuovi" type="button" style="display:none;background:#f4e9e9;color:#742b2b;margin:4px 0 10px;">Rimuovi allegato</button>
         <small id="testimonianza-media-aiuto" style="display:block;color:#684d78;margin:6px 0 14px;">Puoi allegare una sola immagine (JPG, PNG, WebP fino a 8 MB) oppure un video MP4/WebM fino a 25 MB. I primi due pulsanti aprono la fotocamera se il dispositivo e il browser lo consentono; il terzo apre la galleria. Il file resta riservato fino all'approvazione. Le immagini vengono rielaborate per rimuovere i metadati; per i video controlla e rimuovi eventuali dati di posizione. Non caricare volti, targhe, documenti, indirizzi o contenuti di altre persone senza il loro consenso.</small>
         <label for="testimonianza-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
             <input id="testimonianza-consenso" type="checkbox" required>
@@ -2905,8 +2906,19 @@ if (selettoreMediaTestimonianza) {
     document.getElementById("testimonianza-scegli-galleria")?.addEventListener("click", () => {
         apriSelettoreMedia("image/jpeg,image/png,image/webp,video/mp4,video/webm", false);
     });
+    const pulsanteRimuoviMediaTestimonianza = document.getElementById("testimonianza-media-rimuovi");
+    const aggiornaRimozioneMediaTestimonianza = (visibile) => {
+        if (pulsanteRimuoviMediaTestimonianza) pulsanteRimuoviMediaTestimonianza.style.display = visibile ? "inline-flex" : "none";
+    };
+    pulsanteRimuoviMediaTestimonianza?.addEventListener("click", () => {
+        selettoreMediaTestimonianza.value = "";
+        pulisciAnteprimaMediaTestimonianza();
+        if (statoMediaTestimonianza) statoMediaTestimonianza.textContent = "Allegato rimosso. Puoi inviare la testimonianza senza file.";
+        aggiornaRimozioneMediaTestimonianza(false);
+    });
     selettoreMediaTestimonianza.addEventListener("change", () => {
         const file = selettoreMediaTestimonianza.files?.[0];
+        aggiornaRimozioneMediaTestimonianza(Boolean(file));
         pulisciAnteprimaMediaTestimonianza();
         if (statoMediaTestimonianza) {
             statoMediaTestimonianza.textContent = file
@@ -2935,6 +2947,7 @@ if (selettoreMediaTestimonianza) {
     document.getElementById("testimonianza-form")?.addEventListener("reset", () => {
         if (statoMediaTestimonianza) statoMediaTestimonianza.textContent = "";
         pulisciAnteprimaMediaTestimonianza();
+        aggiornaRimozioneMediaTestimonianza(false);
         selettoreMediaTestimonianza.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
         selettoreMediaTestimonianza.removeAttribute("capture");
     });
