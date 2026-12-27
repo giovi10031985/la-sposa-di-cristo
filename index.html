@@ -233,6 +233,7 @@ button[hidden] { display: none; }
         <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000"
             placeholder="Racconta ciò che desideri condividere..." required></textarea>
+        <small id="testimonianza-contatore" aria-live="polite">0/5000 caratteri</small>
         <button type="submit">🤍 Invia la testimonianza per la revisione</button>
     </form>
     <p id="testimonianza-message" role="status" aria-live="polite"></p>
@@ -269,6 +270,7 @@ button[hidden] { display: none; }
         <textarea id="intenzione-contenuto" rows="4"
             placeholder="Scrivi qui la tua intenzione di preghiera..."
             maxlength="3000" required></textarea>
+        <small id="intenzione-contatore" aria-live="polite">0/3000 caratteri</small>
         <button type="submit">🙏 Salva la mia intenzione</button>
     </form>
     <p id="intenzione-message" role="status" aria-live="polite"></p>
@@ -283,6 +285,7 @@ button[hidden] { display: none; }
     <form id="richiesta-preghiera-form">
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
         <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
+        <small id="richiesta-preghiera-contatore" aria-live="polite">0/1500 caratteri</small>
         <button type="submit">🙏 Invia la richiesta per la revisione</button>
     </form>
     <p id="richiesta-preghiera-message" role="status" aria-live="polite"></p>
@@ -882,6 +885,21 @@ async function caricaCommunity() {
         ? "Sei entrata con: " + user.email
         : "Non hai ancora effettuato l’accesso.";
 }
+
+// CONTATORI DI CARATTERI: aiutano a rispettare i limiti dei moduli.
+[
+    ["testimonianza-contenuto", "testimonianza-contatore"],
+    ["intenzione-contenuto", "intenzione-contatore"],
+    ["richiesta-preghiera-contenuto", "richiesta-preghiera-contatore"]
+].forEach(([campoId, contatoreId]) => {
+    const campo = document.getElementById(campoId);
+    const contatore = document.getElementById(contatoreId);
+    const aggiorna = () => {
+        contatore.textContent = campo.value.length + "/" + campo.maxLength + " caratteri";
+    };
+    campo.addEventListener("input", aggiorna);
+    aggiorna();
+});
 
 // REGISTRAZIONE
 document.getElementById("signup-form").addEventListener("submit", async (e) => {
