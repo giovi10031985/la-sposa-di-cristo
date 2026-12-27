@@ -668,6 +668,13 @@ jobs:
               member_migration = member_migration_path.read_text(encoding="utf-8").lower()
               if "revoke select (user_id) on table public.studio_biblico_members" not in member_migration:
                   errors.append("La migrazione deve revocare la lettura diretta degli ID dei partecipanti")
+              limited_migration_path = Path("supabase/migrations/20261227175500_limit_study_room_membership_reads.sql")
+              if not limited_migration_path.is_file():
+                  errors.append("Migrazione dei permessi di lettura delle adesioni non trovata")
+              else:
+                  limited_migration = limited_migration_path.read_text(encoding="utf-8").lower()
+                  if "revoke select on table public.studio_biblico_members" not in limited_migration or "grant select (room_id, joined_at) on table public.studio_biblico_members" not in limited_migration:
+                      errors.append("Le adesioni devono esporre soltanto room_id e joined_at, mai user_id")
 
           livekit_path = Path("supabase/functions/livekit-token/index.ts")
           if livekit_path.is_file():
