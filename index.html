@@ -1919,7 +1919,7 @@ collegaInvioProtetto("login-form", async (e) => {
     });
 
     if (error) {
-        message.textContent = error.message;
+        message.textContent = "Accesso non riuscito. Controlla email e password e riprova.";
     } else {
         message.textContent = "Accesso effettuato! Benvenuta nella famiglia Sposa di Cristo. ❤️";
     }
