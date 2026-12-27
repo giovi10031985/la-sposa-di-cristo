@@ -210,12 +210,22 @@ button[hidden] { display: none; }
 </section>
 
 <section id="preghiere">
-    <h2>🙏 Preghiere</h2>
+    <h2>🙏 Le mie intenzioni di preghiera</h2>
     <p>
-        Uno spazio dedicato alla preghiera, all'intercessione
-        e alla condivisione delle intenzioni di chi ha bisogno
-        di conforto e speranza.
+        Affida a Dio ciò che porti nel cuore. Questo spazio è personale:
+        le tue intenzioni saranno visibili soltanto a te dopo l'accesso.
     </p>
+    <form id="intenzione-form">
+        <label for="intenzione-contenuto"><strong>Che cosa desideri affidare al Signore?</strong></label>
+        <textarea id="intenzione-contenuto" rows="4"
+            placeholder="Scrivi qui la tua intenzione di preghiera..."
+            maxlength="3000" required></textarea>
+        <button type="submit">🙏 Salva la mia intenzione</button>
+    </form>
+    <p id="intenzione-message" role="status" aria-live="polite"></p>
+    <div id="intenzioni-elenco" aria-live="polite">
+        <p>Accedi per vedere le tue intenzioni personali.</p>
+    </div>
 </section>
 
 </main>
@@ -257,18 +267,20 @@ async function caricaDiario() {
 
     elenco.replaceChildren();
 
-    if (!riflessioni || riflessioni.length === 0) {
+    const soleRiflessioni = (riflessioni || []).filter(r => r.tipo !== "intenzione");
+
+    if (soleRiflessioni.length === 0) {
         message.textContent = "Il tuo diario è ancora vuoto. Puoi salvare qui la tua prima riflessione. ❤️";
         return;
     }
 
-    riflessioni.sort((a, b) =>
+    soleRiflessioni.sort((a, b) =>
         new Date(b.created_at || 0) - new Date(a.created_at || 0)
     );
 
     message.textContent = "Le tue riflessioni salvate ❤️";
 
-    riflessioni.forEach((riflessione) => {
+    soleRiflessioni.forEach((riflessione) => {
         const scheda = document.createElement("article");
         scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
 
@@ -329,7 +341,53 @@ async function caricaDiario() {
     });
 }
 
-    // MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
+    // CARICA LE INTENZIONI PRIVATE DELL'UTENTE
+async function caricaIntenzioni() {
+    const elenco = document.getElementById("intenzioni-elenco");
+    const messaggio = document.getElementById("intenzione-message");
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        elenco.textContent = "Accedi per vedere e custodire le tue intenzioni personali.";
+        return;
+    }
+
+    const { data: intenzioni, error } = await supabaseClient
+        .from("diario_spirituale")
+        .select("id, contenuto, created_at")
+        .eq("user_id", user.id)
+        .eq("tipo", "intenzione")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        messaggio.textContent = "Non riesco a caricare le tue intenzioni in questo momento.";
+        return;
+    }
+
+    elenco.replaceChildren();
+    if (!intenzioni || intenzioni.length === 0) {
+        const vuoto = document.createElement("p");
+        vuoto.textContent = "Non hai ancora salvato intenzioni. Puoi affidare qui la tua prima preghiera. ❤️";
+        elenco.appendChild(vuoto);
+        return;
+    }
+
+    intenzioni.forEach((intenzione) => {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;";
+        const testo = document.createElement("p");
+        testo.textContent = intenzione.contenuto || "";
+        scheda.appendChild(testo);
+        if (intenzione.created_at) {
+            const data = document.createElement("small");
+            data.textContent = new Date(intenzione.created_at).toLocaleString("it-IT");
+            scheda.appendChild(data);
+        }
+        elenco.appendChild(scheda);
+    });
+}
+
+// MOSTRA SOLO LE RIFLESSIONI SCELTE PER LA COMMUNITY
 async function caricaCommunity() {
     const elenco = document.getElementById("community-elenco");
     const { data: riflessioni, error } = await supabaseClient
@@ -441,6 +499,7 @@ document.getElementById("login-form").addEventListener("submit", async (e) => {
         aggiornaInterfacciaAccount(user);
         await caricaDiario();
         await caricaCommunity();
+        await caricaIntenzioni();
     }
 });
 
@@ -456,6 +515,7 @@ caricaCommunity();
     } else if (session) {
         aggiornaInterfacciaAccount(session.user);
         await caricaDiario();
+        await caricaIntenzioni();
     } else {
         aggiornaInterfacciaAccount(null);
     }
@@ -472,6 +532,7 @@ document.getElementById("logout-button").addEventListener("click", async () => {
 
     aggiornaInterfacciaAccount(null);
     await caricaDiario();
+    await caricaIntenzioni();
     message.textContent = "Hai effettuato la disconnessione. A presto! ❤️";
 });
 
@@ -498,7 +559,8 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
             riferimento_biblico: document.getElementById("riferimento").value,
             meditazione: document.getElementById("meditazione").value,
             preghiera: document.getElementById("preghiera").value,
-            pubblicato: document.getElementById("pubblicato").checked
+            pubblicato: document.getElementById("pubblicato").checked,
+            tipo: "riflessione"
         });
 
     if (error) {
@@ -508,7 +570,45 @@ document.getElementById("diario-form").addEventListener("submit", async (e) => {
         document.getElementById("diario-form").reset();
         await caricaDiario();
         await caricaCommunity();
+        await caricaIntenzioni();
     }
+});
+
+// SALVA UN'INTENZIONE DI PREGHIERA, SEMPRE PRIVATA
+document.getElementById("intenzione-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const messaggio = document.getElementById("intenzione-message");
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+
+    if (userError || !user) {
+        messaggio.textContent = "Per salvare un'intenzione personale devi prima accedere.";
+        return;
+    }
+
+    const contenuto = document.getElementById("intenzione-contenuto").value.trim();
+    if (!contenuto) {
+        messaggio.textContent = "Scrivi prima la tua intenzione di preghiera.";
+        return;
+    }
+
+    const { error } = await supabaseClient
+        .from("diario_spirituale")
+        .insert({
+            user_id: user.id,
+            titolo: "Intenzione di preghiera",
+            contenuto: contenuto,
+            tipo: "intenzione",
+            pubblicato: false
+        });
+
+    if (error) {
+        messaggio.textContent = "Non sono riuscita a salvare l'intenzione: " + error.message;
+        return;
+    }
+
+    document.getElementById("intenzione-form").reset();
+    messaggio.textContent = "La tua intenzione è stata custodita nel tuo spazio personale. ❤️";
+    await caricaIntenzioni();
 });
 </script>
 </body>
