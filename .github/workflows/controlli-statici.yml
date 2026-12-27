@@ -286,18 +286,18 @@ jobs:
                   errors.append("Controllo allegati testimonianze mancante o modificato: " + description)
 
           adoration_audio_requirements = {
-              "tre stanze audio con identificatori ammessi": r'data-room="lode"[\\s\\S]*?data-room="parola"[\\s\\S]*?data-room="preghiera"',
-              "accesso audio autenticato tramite funzione token": r'functions\\.invoke\\("livekit-token", \\{ body: \\{ room: roomName \\} \\}\\)',
-              "endpoint audio validato come WebSocket sicuro": r'data\\?\\.serverUrl\\.startsWith\\("wss://"\\)',
-              "SDK audio caricato solo dopo richiesta esplicita": r'function caricaSdk\\(\\)[\\s\\S]*?script\\.src = "https://cdn\\.jsdelivr\\.net/npm/livekit-client/dist/livekit-client\\.umd\\.min\\.js"',
-              "connessione con token temporaneo": r'await stanza\\.connect\\(data\\.serverUrl, data\\.token\\)',
-              "microfono disattivato all'ingresso": r'Microfono spento all'ingresso',
-              "microfono attivato soltanto con clic esplicito": r'microfono\\.addEventListener\\("click"[,\\s\\S]*?setMicrophoneEnabled\\(!microfonoAttivo\\)',
-              "pulsante microfono inizialmente disabilitato": r'id="adorazione-microfono" disabled',
-              "uscita manuale dalla stanza": r'id="adorazione-esci" disabled',
-              "chiusura stanza quando si cambia sezione": r'window\\.addEventListener\\("hashchange"[,\\s\\S]*?disconnetti\\("Collegamento chiuso perché hai cambiato sezione',
-              "chiusura stanza al logout": r'evento === "SIGNED_OUT" && stanzaAttiva[\\s\\S]*?disconnetti\\("Collegamento chiuso perché sei uscito dall'account',
-              "nessuna registrazione automatica dichiarata": r'Nessuna registrazione automatica delle voci'
+              "tre stanze audio con identificatori ammessi": r"""data-room="lode"[\s\S]*?data-room="parola"[\s\S]*?data-room="preghiera"""",
+              "accesso audio autenticato tramite funzione token": r"""functions\.invoke\("livekit-token", \{ body: \{ room: roomName \} \}\)""",
+              "endpoint audio validato come WebSocket sicuro": r"""data\?\.serverUrl\.startsWith\("wss://"\)""",
+              "SDK audio caricato solo dopo richiesta esplicita": r"""function caricaSdk\(\)[\s\S]*?script\.src = "https://cdn\.jsdelivr\.net/npm/livekit-client/dist/livekit-client\.umd\.min\.js"""",
+              "connessione con token temporaneo": r"""await stanza\.connect\(data\.serverUrl, data\.token\)""",
+              "microfono disattivato all'ingresso": r"""Microfono spento all'ingresso""",
+              "microfono attivato soltanto con clic esplicito": r"""microfono\.addEventListener\("click"[, \s\S]*?setMicrophoneEnabled\(!microfonoAttivo\)""",
+              "pulsante microfono inizialmente disabilitato": r"""id="adorazione-microfono" disabled""",
+              "uscita manuale dalla stanza": r"""id="adorazione-esci" disabled""",
+              "chiusura stanza quando si cambia sezione": r"""window\.addEventListener\("hashchange"[, \s\S]*?disconnetti\("Collegamento chiuso perché hai cambiato sezione""",
+              "chiusura stanza al logout": r"""evento === "SIGNED_OUT" && stanzaAttiva[\s\S]*?disconnetti\("Collegamento chiuso perché sei uscito dall'account""",
+              "nessuna registrazione automatica dichiarata": r"""Nessuna registrazione automatica delle voci"""
           }
           for description, pattern in adoration_audio_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
