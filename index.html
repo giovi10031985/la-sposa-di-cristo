@@ -306,6 +306,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <a href="#home" aria-current="page"><span class="nav-emoji" aria-hidden="true">🏠</span><span class="nav-label">Home</span></a>
     <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
+    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">📚</span><span class="nav-label">Studio biblico</span></a>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
@@ -456,6 +457,36 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </div>
     <p class="bibbia-fonte">Testo: Bibbia Martini (1769–1781), in pubblico dominio. Dati strutturati: Giovanni Novelli – Parola Viva, distribuiti con licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it" target="_blank" rel="noopener noreferrer">Creative Commons Attribuzione 4.0 (CC BY 4.0)</a>. Questa edizione storica conserva la lingua dell'epoca.</p>
     <p><a href="https://parolaviva.art/opendata" target="_blank" rel="noopener noreferrer">Fonte, attribuzione e condizioni d’uso dei dati biblici</a></p>
+</section>
+
+
+<section id="studio-biblico">
+    <h2>📚 Studio biblico comunitario</h2>
+    <p>Qui puoi creare un incontro di studio della Parola oppure unirti a una stanza aperta da un altro membro. Scegli un brano, condividi l'argomento e confrontatevi con rispetto, tenendo la Scrittura al centro.</p>
+    <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
+        <h3>➕ Crea una stanza di studio</h3>
+        <p>La stanza sarà visibile agli utenti registrati. Chi la crea ne diventa responsabile e può chiuderla.</p>
+        <form id="studio-biblico-crea-form">
+            <label for="studio-biblico-titolo">Titolo dell'incontro</label>
+            <input id="studio-biblico-titolo" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
+            <label for="studio-biblico-riferimento">Brano o riferimento biblico</label>
+            <input id="studio-biblico-riferimento" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32" required>
+            <label for="studio-biblico-descrizione">Di cosa parlerete? (facoltativo)</label>
+            <textarea id="studio-biblico-descrizione" maxlength="1000" rows="3" placeholder="Scrivi una breve presentazione dell'incontro."></textarea>
+            <button type="submit" id="studio-biblico-crea">Crea la stanza</button>
+        </form>
+        <p id="studio-biblico-message" role="status" aria-live="polite">Accedi al tuo account per creare o frequentare gli incontri.</p>
+    </div>
+    <h3>🔎 Stanze aperte</h3>
+    <p>Le stanze aperte sono consultabili dai membri registrati. Prima di partecipare, leggi il brano indicato e rispetta chi sta condividendo.</p>
+    <div id="studio-biblico-elenco" aria-live="polite"><p>Accedi per vedere gli incontri disponibili.</p></div>
+    <h3>🛡️ Regole per gli incontri</h3>
+    <ul>
+        <li>Si studia il testo nel suo contesto e si distinguono le Scritture dalle interpretazioni personali.</li>
+        <li>Si ascolta senza interrompere, senza imporre convinzioni e senza giudicare le persone.</li>
+        <li>Non si condividono dati personali propri o altrui; nessuna registrazione automatica delle voci.</li>
+        <li>Il creatore gestisce il proprio incontro; le segnalazioni e la moderazione saranno sviluppate con ulteriori strumenti dedicati.</li>
+    </ul>
 </section>
 
 <section id="diario">
@@ -3444,7 +3475,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         aggiornaStato(messaggio);
     }
 
-    async function entra(roomName) {
+    async function entra(roomName, studyRoomId = null) {
         if (collegamentoInCorso) return;
         if (stanzaAttiva) await disconnetti("Chiusura della stanza precedente...");
         collegamentoInCorso = true;
@@ -3455,7 +3486,9 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             const { data: { user }, error: erroreUtente } = await supabaseClient.auth.getUser();
             if (erroreUtente || !user) throw new Error("Per entrare devi prima accedere al tuo account.");
             if (utenteSessioneAttivo !== user.id) throw new Error("La sessione non è aggiornata. Accedi nuovamente.");
-            const { data, error } = await supabaseClient.functions.invoke("livekit-token", { body: { room: roomName } });
+            const richiestaToken = { room: roomName };
+            if (studyRoomId) richiestaToken.studyRoomId = studyRoomId;
+            const { data, error } = await supabaseClient.functions.invoke("livekit-token", { body: richiestaToken });
             if (error) {
                 const messaggio = typeof data?.error === "string" ? data.error : "Non è stato possibile autorizzare l'accesso.";
                 throw new Error(messaggio);
@@ -3491,8 +3524,34 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         }
     }
 
-    document.querySelectorAll(".entra-stanza-adorazione").forEach((pulsante) => {
-        pulsante.addEventListener("click", () => entra(pulsante.dataset.room));
+    document.addEventListener("click", async (evento) => {
+        const origine = evento.target instanceof Element ? evento.target : evento.target?.parentElement;
+        const pulsante = origine?.closest(".entra-stanza-adorazione");
+        if (!pulsante) return;
+        const studyRoomId = pulsante.dataset.studyRoomId || null;
+        if (studyRoomId) {
+            pulsante.disabled = true;
+            const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+            if (userError || !user || utenteSessioneAttivo !== user.id) {
+                aggiornaStato("Accedi al tuo account per partecipare a questa stanza.");
+                pulsante.disabled = false; pannello.hidden = false; return;
+            }
+            const { data: existing, error: existingError } = await supabaseClient.from("studio_biblico_members")
+                .select("room_id").eq("room_id", studyRoomId).eq("user_id", user.id).maybeSingle();
+            if (existingError) {
+                aggiornaStato("Non è stato possibile verificare la tua partecipazione. Riprova.");
+                pulsante.disabled = false; pannello.hidden = false; return;
+            }
+            if (!existing) {
+                const { error: joinError } = await supabaseClient.from("studio_biblico_members")
+                    .insert({ room_id: studyRoomId, user_id: user.id });
+                if (joinError) {
+                    aggiornaStato("Non è stato possibile unirti alla stanza. Potrebbe essere stata chiusa.");
+                    pulsante.disabled = false; pannello.hidden = false; return;
+                }
+            }
+        }
+        await entra(pulsante.dataset.room, studyRoomId);
     });
 
     microfono.addEventListener("click", async () => {
@@ -3522,5 +3581,58 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     });
 })();
 </script>
+
+<script>
+(() => {
+    const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
+    if(!form||!elenco||!message)return;
+    let richiesta=0;
+    const paragrafo=(t)=>{const p=document.createElement("p");p.textContent=t;return p;};
+    async function caricaStanze(){
+        const id=++richiesta;elenco.replaceChildren();
+        const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+        if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));return;}
+        const {data:stanze,error}=await supabaseClient.from("studio_biblico_rooms").select("id,host_id,title,bible_reference,description,status,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
+        if(id!==richiesta)return;
+        if(error){elenco.appendChild(paragrafo("Non è stato possibile caricare gli incontri. Riprova tra poco."));return;}
+        if(!stanze?.length){elenco.appendChild(paragrafo("Non ci sono ancora stanze aperte. Puoi essere il primo a crearne una. ❤️"));return;}
+        for(const stanza of stanze){
+            const scheda=document.createElement("article");scheda.style.cssText="background:#fff;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+            const h=document.createElement("h4");h.textContent=stanza.title;
+            const rif=document.createElement("p");rif.textContent="📖 "+stanza.bible_reference;
+            const desc=document.createElement("p");desc.textContent=stanza.description||"Incontro aperto allo studio e al confronto rispettoso.";
+            const host=document.createElement("small");host.textContent=stanza.host_id===user.id?"Creata da te":"Incontro creato da un membro";
+            const data=document.createElement("small");data.textContent=" · Aperta il "+new Date(stanza.created_at).toLocaleDateString("it-IT");
+            const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=stanza.id;entra.textContent="Partecipa allo studio";
+            scheda.append(h,rif,desc,host,data,document.createElement("br"),entra);
+            if(stanza.host_id===user.id){
+                const chiudi=document.createElement("button");chiudi.type="button";chiudi.textContent="Chiudi stanza";chiudi.style.marginLeft="8px";
+                chiudi.addEventListener("click",async()=>{chiudi.disabled=true;const {error:e}=await supabaseClient.from("studio_biblico_rooms").update({status:"closed"}).eq("id",stanza.id).eq("host_id",user.id);if(e){message.textContent="Non è stato possibile chiudere la stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa.";await caricaStanze();}});
+                scheda.appendChild(chiudi);
+            }
+            elenco.appendChild(scheda);
+        }
+    }
+    form.addEventListener("submit",async(evento)=>{
+        evento.preventDefault();
+        const titolo=document.getElementById("studio-biblico-titolo").value.trim(),riferimento=document.getElementById("studio-biblico-riferimento").value.trim(),descrizione=document.getElementById("studio-biblico-descrizione").value.trim();
+        const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+        if(userError||!user||utenteSessioneAttivo!==user.id){message.textContent="Accedi al tuo account prima di creare una stanza.";return;}
+        const submit=document.getElementById("studio-biblico-crea");submit.disabled=true;message.textContent="Creo la stanza…";
+        try{
+            const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:riferimento,description:descrizione}).select("id").single();
+            if(error||!stanza)throw error||new Error("Stanza non creata.");
+            const {error:membershipError}=await supabaseClient.from("studio_biblico_members").insert({room_id:stanza.id,user_id:user.id});
+            if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id).eq("host_id",user.id);throw membershipError;}
+            form.reset();message.textContent="La tua stanza è stata creata. Ora puoi entrare e accogliere gli altri partecipanti.";await caricaStanze();
+        }catch(error){message.textContent="Non è stato possibile creare la stanza. Controlla i campi e riprova.";}
+        finally{submit.disabled=false;}
+    });
+    document.addEventListener("click",(evento)=>{const origin=evento.target instanceof Element?evento.target:evento.target?.parentElement;if(origin?.closest('a[href="#studio-biblico"]'))void caricaStanze();});
+    supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="SIGNED_IN")void caricaStanze();if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));message.textContent="La sessione è terminata."; }});
+    if(location.hash==="#studio-biblico")void caricaStanze();
+})();
+</script>
+
 </body>
 </html>
