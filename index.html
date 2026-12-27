@@ -768,7 +768,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </p>
 
     <hr>
-    <h3>🕊️ Il tuo momento con Dio</h3>
+    <h3>🕊️ Adorazione e silenzio</h3>
 
 <p>
         Fermati alla presenza del Signore. Non servono parole perfette:
@@ -776,7 +776,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </p>
 
     <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🤍 Silenzio e meditazione</h3>
+        <h4>🤍 Silenzio e meditazione</h4>
         <p>Ritagliati qualche minuto. Respira con calma, metti da parte le distrazioni e rileggi lentamente:</p>
         <blockquote style="margin:15px 0;padding-left:15px;border-left:3px solid #9b65b5;">
             «Fermatevi! Sappiate che io sono Dio.»
@@ -808,7 +808,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </article>
 
     <article style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:15px 0;">
-        <h3>🙏 Continua con la preghiera</h3>
+        <h4>🙏 La preghiera</h4>
         <p>Dopo il momento di silenzio, puoi seguire questi semplici passaggi, senza fretta:</p>
         <ol>
             <li><strong>Loda:</strong> riconosci la bontà e la presenza di Dio.</li>
@@ -3485,7 +3485,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
 
     window.addEventListener("hashchange", () => {
         if (window.location.hash !== "#preghiere") {
-            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni alla Preghiera.");
+            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni alla Preghiera guidata.");
         }
     });
 
@@ -3493,7 +3493,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
         const origine = evento.target instanceof Element ? evento.target : evento.target.parentElement;
         const link = origine && origine.closest('a[href^="#"]');
         if (link && link.getAttribute("href") !== "#preghiere") {
-            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni all'Adorazione.");
+            mettiInPausaAutomatica("Timer in pausa: hai cambiato sezione. Puoi riprendere quando torni alla Preghiera guidata.");
         }
     });
 
