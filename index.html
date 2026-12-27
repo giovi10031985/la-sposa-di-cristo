@@ -1782,7 +1782,7 @@ async function caricaCommunity() {
     accesso.hidden = Boolean(user);
     uscita.hidden = !user;
     stato.textContent = user
-        ? "Sei entrata con: " + user.email
+        ? "Account attivo: " + user.email
         : "Non hai ancora effettuato l’accesso.";
 }
 
