@@ -305,12 +305,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <a class="button button-secondario" href="#diario">✍️ Scrivi una riflessione</a>
     </div>
     <div class="home-bacheca">
-        <h3>🌿 Riflessioni condivise</h3>
-        <p>Qui trovi le riflessioni che le persone hanno scelto liberamente di pubblicare. Quelle custodite in privato nei diari personali non vengono mostrate.</p>
+        <h3>🌿 Le mie ultime riflessioni</h3>
+        <p>Qui ritrovi le riflessioni che hai salvato nel tuo diario. Questo riepilogo è personale: soltanto tu puoi vedere i tuoi contenuti. Per leggere ciò che condividono gli altri, visita la Community.</p>
         <div id="home-riflessioni-elenco" aria-live="polite">
-            <p>Caricamento delle riflessioni condivise...</p>
+            <p>Accedi per vedere le tue ultime riflessioni.</p>
         </div>
-        <p><a href="#community">Vai alla Community e partecipa alla condivisione →</a></p>
+        <p><a href="#diario">Apri il mio diario →</a> · <a href="#community">Entra nella Community →</a></p>
     </div>
 </section>
 <section id="account">
@@ -940,6 +940,7 @@ async function caricaDiario() {
     if (userError || !user || utenteSessioneAttivo !== user.id) {
         elenco.replaceChildren();
         message.textContent = "Accedi per visualizzare il tuo diario spirituale.";
+        mostraRiflessioniHome([], false);
         return;
     }
 
@@ -965,6 +966,7 @@ async function caricaDiario() {
     elenco.replaceChildren();
 
     const soleRiflessioni = riflessioni || [];
+    mostraRiflessioniHome(soleRiflessioni, true);
 
     if (soleRiflessioni.length === 0) {
         message.textContent = "Il tuo diario è ancora vuoto. Puoi salvare qui la tua prima riflessione. ❤️";
@@ -1624,14 +1626,21 @@ async function caricaRichiestePreghieraPubbliche() {
 }
 
 // HOME: mostra una breve anteprima delle sole riflessioni rese pubbliche.
-function mostraRiflessioniHome(riflessioni) {
+function mostraRiflessioniHome(riflessioni, autenticato = true) {
     const elencoHome = document.getElementById("home-riflessioni-elenco");
     if (!elencoHome) return;
     elencoHome.replaceChildren();
 
+    if (!autenticato) {
+        const accesso = document.createElement("p");
+        accesso.textContent = "Accedi per vedere le tue ultime riflessioni personali. I tuoi contenuti privati non sono visibili agli altri.";
+        elencoHome.appendChild(accesso);
+        return;
+    }
+
     if (!riflessioni || riflessioni.length === 0) {
         const vuoto = document.createElement("p");
-        vuoto.textContent = "Non ci sono ancora riflessioni pubblicate. Quando qualcuno sceglierà di condividerne una, apparirà qui. ❤️";
+        vuoto.textContent = "Non hai ancora salvato riflessioni nel tuo diario. Quando ne scriverai una, la ritroverai qui. ❤️";
         elencoHome.appendChild(vuoto);
         return;
     }
@@ -1689,7 +1698,6 @@ async function caricaCommunity() {
     } catch (errore) {
         if (idRichiesta === richiestaCommunityAttiva) {
             elenco.textContent = "Connessione non disponibile: non riesco a caricare la Community.";
-            mostraRiflessioniHome(null);
         }
         return;
     }
@@ -1697,13 +1705,9 @@ async function caricaCommunity() {
     const { data: riflessioni, error } = risultatoRiflessioni;
     if (error) {
         elenco.textContent = "In questo momento non riesco a caricare le riflessioni condivise.";
-        mostraRiflessioniHome(null);
-        const home = document.getElementById("home-riflessioni-elenco");
-        if (home) home.textContent = "Non è stato possibile aggiornare le riflessioni della Community.";
         return;
     }
 
-    mostraRiflessioniHome(riflessioni);
     elenco.replaceChildren();
 
     if (!riflessioni || riflessioni.length === 0) {
@@ -1916,6 +1920,7 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         // Invalida subito anche eventuali caricamenti Community avviati nella sessione precedente.
         richiestaCommunityAttiva++;
         aggiornaInterfacciaAccount(null);
+        mostraRiflessioniHome([], false);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Invalida e svuota anche gli elenchi riservati della sessione terminata.
         document.getElementById("testimonianze-in-attesa").replaceChildren();
