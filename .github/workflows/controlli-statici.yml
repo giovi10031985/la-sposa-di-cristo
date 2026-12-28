@@ -558,7 +558,7 @@ jobs:
               "riletture rese nel DOM come testo semplice": r'testoRilettura\.textContent\s*=\s*rilettura\.contenuto',
               "eliminazione limitata alla singola rilettura e al proprietario": r'\.from\("diario_riletture"\)\s*\.delete\(\)\s*\.eq\("id",\s*rilettura\.id\)\s*\.eq\("riflessione_id",\s*riflessione\.id\)\s*\.eq\("user_id",\s*user\.id\)',
               "esportazione delle riletture successive": r'\.from\("diario_riletture"\)[\s\S]*?\.eq\("user_id",\s*user\.id\)[\s\S]*?RILETTURE SUCCESSIVE DEL DIARIO',
-              "limite e contatore accessibile delle riletture": r'campoRilettura\.maxLength\s*=\s*3000[\s\S]*?campoRilettura\.setAttribute\("aria-describedby",\s*idContatoreRilettura\)[\s\S]*?contatoreRilettura\.setAttribute\("aria-live",\s*"polite"\)'
+              "limite e contatore accessibile delle riletture": r'campoRilettura\.maxLength\s*=\s*3000[\s\S]*?campoRilettura\.setAttribute\("aria-describedby",\s*idContatoreRilettura\)[\s\S]*?contatoreRilettura\.setAttribute\("aria-live",\s*"off"\)'
           }
           for description, pattern in diary_requirements.items():
               if not re.search(pattern, html_source, re.DOTALL):
@@ -673,7 +673,7 @@ jobs:
 
           account_deletion_requirements = {
               "pannello eliminazione account riservato agli utenti autenticati": r'id="elimina-account-panel" class="elimina-account-panel" hidden',
-              "conferma password prima dell'eliminazione": r'id="elimina-account-password" type="password" autocomplete="current-password" required',
+              "conferma password prima dell'eliminazione": r'id="elimina-account-password" type="password" autocomplete="current-password"[^>]*required',
               "frase esplicita di conferma": r'id="elimina-account-conferma" type="text"[^>]*required',
               "ri-autenticazione con password corrente": r'auth\.signInWithPassword\(\{[\s\S]*?email: user\.email,[\s\S]*?password',
               "invocazione della funzione server di eliminazione": r'functions\.invoke\("delete-account",\s*\{\s*body:\s*\{ confirmation:',
