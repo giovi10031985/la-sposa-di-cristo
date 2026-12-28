@@ -5737,14 +5737,29 @@ if (tiAscoltoForm) {
             return;
         }
         msg.textContent = "Invio in corso...";
-        const {error} = await supabaseClient.from("ti_ascolto_posts").insert({
-            user_id:currentUser.id, content, is_anonymous:anon.checked,
-            display_name:anon.checked ? null : (displayName || null), status:"pending"
-        });
-        if (error) { msg.textContent = "Non è stato possibile inviare il messaggio. Riprova."; submit.disabled = false; return; }
+        try {
+            const {error} = await supabaseClient.from("ti_ascolto_posts").insert({
+                user_id:currentUser.id, content, is_anonymous:anon.checked,
+                display_name:anon.checked ? null : (displayName || null), status:"pending"
+            });
+            if (error) {
+                msg.textContent = "Non è stato possibile inviare il messaggio. Riprova.";
+                submit.disabled = false;
+                return;
+            }
+        } catch (errore) {
+            msg.textContent = "Connessione non disponibile: il messaggio non è stato inviato. Riprova.";
+            submit.disabled = false;
+            return;
+        }
         tiAscoltoForm.reset(); anon.checked = true; nameWrap.hidden = true;
         msg.textContent = "Il tuo messaggio è stato inviato. Sarà pubblicato soltanto dopo la revisione. ❤️";
-        await caricaMieiMessaggiTiAscolto();
+        try {
+            await caricaMieiMessaggiTiAscolto();
+        } catch (errore) {
+            // L'invio è riuscito: un problema nel ricaricare l'elenco non deve
+            // trasformare il successo in un falso errore né bloccare il modulo.
+        }
         submit.disabled = false;
     });
 }
