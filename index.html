@@ -738,9 +738,17 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
     <form id="diario-form" method="post" class="diario-compositore">
         <h3>✍️ Custodisci un nuovo momento</h3>
-        <p>Non serve scrivere tanto: puoi lasciare anche un solo pensiero, un versetto che ti ha colpito o una preghiera.</p>
+        <p>Non serve scrivere tanto. Scegli che cosa desideri affidare al diario: potrai sempre rileggere questo momento nel tempo.</p>
 
-        <label for="titolo">Titolo della riflessione</label>
+        <label for="diario-nuova-categoria">Che tipo di momento vuoi custodire?</label>
+        <select id="diario-nuova-categoria" required>
+            <option value="pensiero">💭 Un pensiero</option>
+            <option value="meditazione" selected>🕊️ Una meditazione sulla Parola</option>
+            <option value="preghiera">🙏 Una preghiera</option>
+        </select>
+        <small>La categoria ti aiuterà a ritrovare più facilmente i tuoi momenti con i filtri del diario.</small>
+
+        <label for="titolo">Dai un titolo a questo momento</label>
         <input id="titolo" type="text"
             placeholder="Titolo della riflessione" maxlength="120" aria-describedby="titolo-contatore" required>
         <small id="titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
@@ -1592,9 +1600,11 @@ async function caricaDiario() {
     soleRiflessioni.forEach((riflessione) => {
         const scheda = document.createElement("article");
         scheda.className = "diario-voce";
-        const categoriaVoce = Boolean(riflessione.preghiera) && !riflessione.meditazione
-            ? "preghiera"
-            : (riflessione.versetto || riflessione.meditazione ? "meditazione" : "pensiero");
+        const categoriaVoce = ["pensiero", "meditazione", "preghiera"].includes(riflessione.categoria)
+            ? riflessione.categoria
+            : (Boolean(riflessione.preghiera) && !riflessione.meditazione
+                ? "preghiera"
+                : (riflessione.versetto || riflessione.meditazione ? "meditazione" : "pensiero"));
         scheda.dataset.categoria = categoriaVoce;
         const rilettureVoce = mappaRiletture.get(riflessione.id) || [];
         scheda.dataset.ricerca = [
@@ -1607,9 +1617,8 @@ async function caricaDiario() {
         intestazione.className = "diario-voce-intestazione";
         const categoria = document.createElement("span");
         categoria.className = "diario-categoria";
-        const soloPreghiera = Boolean(riflessione.preghiera) && !riflessione.meditazione;
-        categoria.textContent = soloPreghiera ? "🙏 Preghiera" :
-            (riflessione.versetto || riflessione.meditazione ? "🕊️ Meditazione" : "💭 Pensiero");
+        categoria.textContent = categoriaVoce === "preghiera" ? "🙏 Preghiera" :
+            (categoriaVoce === "pensiero" ? "💭 Pensiero" : "🕊️ Meditazione");
         intestazione.appendChild(categoria);
         if (riflessione.created_at) {
             const data = document.createElement("time");
@@ -4186,7 +4195,8 @@ collegaInvioProtetto("diario-form", async (e) => {
             meditazione: document.getElementById("meditazione").value,
             preghiera: document.getElementById("preghiera").value,
             pubblicato: condivisioneAttiva,
-            tipo: "riflessione"
+            tipo: "riflessione",
+            categoria: document.getElementById("diario-nuova-categoria").value
         });
 
     if (error) {
