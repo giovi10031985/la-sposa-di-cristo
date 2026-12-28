@@ -5439,9 +5439,26 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
     if (!stato || !pannello || !microfono || !esci || !contenitoreAudio) return;
 
     let stanzaAttiva = null;
+    let stanzaIdAttiva = null;
     let caricamentoSdk = null;
     let collegamentoInCorso = false;
     let microfonoAttivo = false;
+
+    async function rimuoviAdesione(studyRoomId) {
+        if (!studyRoomId) return;
+        try {
+            const { data: { user }, error } = await supabaseClient.auth.getUser();
+            if (error || !user) return;
+            const { error: deleteError } = await supabaseClient
+                .from("studio_biblico_members")
+                .delete()
+                .eq("room_id", studyRoomId)
+                .eq("user_id", user.id);
+            if (deleteError) console.warn("Non è stato possibile aggiornare l'adesione alla stanza.", deleteError);
+        } catch (errore) {
+            console.warn("Aggiornamento adesione non riuscito.", errore);
+        }
+    }
 
     function aggiornaStato(messaggio) {
         stato.textContent = messaggio;
@@ -5482,7 +5499,9 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
 
     async function disconnetti(messaggio = "Hai lasciato la stanza.") {
         const stanza = stanzaAttiva;
+        const roomId = stanzaIdAttiva;
         stanzaAttiva = null;
+        stanzaIdAttiva = null;
         microfonoAttivo = false;
         microfono.disabled = true;
         microfono.textContent = "Attiva microfono";
@@ -5491,6 +5510,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         if (stanza) {
             try { await stanza.disconnect(); } catch (errore) { console.warn("Chiusura stanza non riuscita.", errore); }
         }
+        await rimuoviAdesione(roomId);
         aggiornaStato(messaggio);
     }
 
@@ -5537,6 +5557,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             });
             await stanza.connect(data.serverUrl, data.token);
             stanzaAttiva = stanza;
+            stanzaIdAttiva = studyRoomId;
             microfono.disabled = false;
             esci.disabled = false;
             const nomeTipo = roomType === "adorazione" ? "Adorazione e lode" : roomType === "preghiera" ? "Preghiera insieme" : "Studio biblico";
