@@ -162,6 +162,20 @@ button:disabled {
 input, textarea, select {
     font-size: 16px;
 }
+select {
+    min-height: 44px;
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cdbbd8;
+    border-radius: 9px;
+    background-color: #fff;
+    color: #38244b;
+    font: inherit;
+}
+select:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
 @media (hover: hover) and (pointer: fine) {
     button:not(:disabled):hover {
         filter: brightness(.96);
