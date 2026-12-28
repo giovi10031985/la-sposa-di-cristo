@@ -3474,17 +3474,23 @@ function mostraVersettoPersonale(user, nuovoAccesso = false) {
     const contenitore = document.getElementById("versetto-benvenuto-personale");
     const testo = document.getElementById("versetto-benvenuto-testo");
     const riferimento = document.getElementById("versetto-benvenuto-riferimento");
-    if (!contenitore || !testo || !riferimento || !user?.id) return;
-    const chiave = "sposa-versetto-benvenuto-" + user.id;
+    if (!contenitore || !testo || !riferimento) return;
+
+    // Anche chi visita senza account riceve una Parola di benvenuto.
+    // Per gli ospiti resta stabile nella scheda; per gli account cambia a ogni nuovo accesso.
+    const ospite = !user?.id;
+    const archivio = ospite ? sessionStorage : localStorage;
+    const chiave = ospite ? "sposa-versetto-benvenuto-ospite" : "sposa-versetto-benvenuto-" + user.id;
     let indice = -1;
     try {
-        const precedente = localStorage.getItem(chiave);
-        const valido = Number.isInteger(Number(precedente)) && Number(precedente) >= 0 && Number(precedente) < versettiBenvenuto.length;
+        const precedente = archivio.getItem(chiave);
+        const valido = precedente !== null && Number.isInteger(Number(precedente))
+            && Number(precedente) >= 0 && Number(precedente) < versettiBenvenuto.length;
         if (!nuovoAccesso && valido) indice = Number(precedente);
         else {
             const candidati = versettiBenvenuto.map((_, i) => i).filter(i => !valido || i !== Number(precedente));
             indice = candidati[Math.floor(Math.random() * candidati.length)];
-            localStorage.setItem(chiave, String(indice));
+            archivio.setItem(chiave, String(indice));
         }
     } catch (_) {
         indice = Math.floor(Math.random() * versettiBenvenuto.length);
@@ -3583,7 +3589,7 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         // Invalida subito anche eventuali caricamenti Community avviati nella sessione precedente.
         richiestaCommunityAttiva++;
         aggiornaInterfacciaAccount(null);
-        nascondiVersettoPersonale();
+        mostraVersettoPersonale(null, false);
         mostraRiflessioniHome([], false);
         document.getElementById("moderazione-testimonianze").hidden = true;
         // Invalida e svuota anche gli elenchi riservati della sessione terminata.
@@ -4002,7 +4008,7 @@ caricaRichiestePreghieraPubbliche();
             await aggiornaAreaModerazione();
         } else {
             aggiornaInterfacciaAccount(null);
-            nascondiVersettoPersonale();
+            mostraVersettoPersonale(null, false);
         }
     } catch (errore) {
         messaggio.textContent = "Connessione non disponibile: non è stato possibile ripristinare la sessione. Riprova a ricaricare la pagina.";
