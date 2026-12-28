@@ -207,6 +207,19 @@ jobs:
               errors.append("Migrazione contenuto segnalato per moderatori non trovata")
           elif "drop function if exists public.list_pending_community_reports()" not in queue_migration.read_text(encoding="utf-8").lower():
               errors.append("Migrazione coda segnalazioni non aggiorna in modo esplicito il tipo restituito dalla funzione")
+          else:
+              queue_sql = queue_migration.read_text(encoding="utf-8").lower()
+              if "reporter_id" in queue_sql or "r.reporter_id" in queue_sql:
+                  errors.append("La coda dei moderatori non deve restituire l'identità di chi segnala")
+              for required in ("security definer", "set search_path = ''", "private.testimony_moderators", "auth.uid()"):
+                  if required not in queue_sql:
+                      errors.append("Controllo accesso coda segnalazioni incompleto: " + required)
+          if "reporter_id" in html_source:
+              errors.append("L'identità di chi segnala non deve essere richiesta o mostrata nel frontend")
+          report_sql_source = report_migration.read_text(encoding="utf-8").lower() if report_migration.is_file() else ""
+          for required in ("v_uid uuid := (select auth.uid())", "if v_uid is null", "insert into public.community_reports(reporter_id", "revoke all on table public.community_reports from anon, authenticated", "grant execute on function public.submit_community_report(text,uuid,text,text) to authenticated"):
+              if required not in report_sql_source:
+                  errors.append("Invio riservato delle segnalazioni incompleto: " + required)
 
           auth_requirements = {
               "conferma password in registrazione": 'id="signup-password-confirm"',
