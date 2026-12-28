@@ -946,7 +946,7 @@ jobs:
               ):
                   if required not in conversation_sql:
                       errors.append("Protezione conversazioni di sostegno incompleta: " + required)
-              if re.search(r"returns table\\s*\\([^)]*user_id", conversation_sql, re.IGNORECASE | re.DOTALL):
+              if re.search(r"returns table\s*\([^)]*user_id", conversation_sql, re.IGNORECASE | re.DOTALL):
                   errors.append("Le conversazioni non devono restituire identificativi dei mittenti")
           for required in (
               '.rpc("list_community_help_messages"',
