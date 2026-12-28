@@ -588,6 +588,16 @@ jobs:
               if re.search(r'grant select[^;]*user_id[^;]*on table public\.diario_spirituale', access_source, re.IGNORECASE | re.DOTALL):
                   errors.append("La migrazione non deve concedere la lettura di user_id nel diario")
 
+          public_content_privacy = {
+              "commenti pubblici senza user_id": r'\.from\("community_comments"\)[\s\S]*?\.select\("id, parent_reflection_id, content, created_at"\)[\s\S]*?\.eq\("approved", true\)',
+              "testimonianze pubbliche senza user_id o media_path": r'\.from\("diario_spirituale"\)[\s\S]*?\.select\("id, titolo, contenuto, created_at, approvata, media_type"\)[\s\S]*?\.eq\("tipo", "testimonianza"\)',
+              "coda testimonianze caricata tramite RPC moderatore": r'\.rpc\("list_pending_testimonies"\)',
+              "commenti personali caricati tramite RPC proprietario": r'\.rpc\("list_my_community_comments"\)'
+          }
+          for description, pattern in public_content_privacy.items():
+              if not re.search(pattern, html_source, re.DOTALL):
+                  errors.append("Protezione identità Community mancante: " + description)
+
           if not re.search(r'\.rpc\("list_my_reflections"\)', html_source):
               errors.append("L'esportazione del diario deve usare la RPC proprietario list_my_reflections")
 
