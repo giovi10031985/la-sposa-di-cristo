@@ -3554,7 +3554,10 @@ function creaPulsanteSegnala(tipo, idContenuto) {
         const motivi = { "1":"dati_personali", "2":"contenuto_inappropriato", "3":"molestie_odio", "4":"spam", "5":"altro" };
         const motivo = motivi[scelta.trim()];
         if (!motivo) { window.alert("Seleziona un numero da 1 a 5."); return; }
-        const dettagli = window.prompt("Aggiungi un dettaglio facoltativo (massimo 1000 caratteri). Non inserire altri dati personali.") || "";
+        const dettagliInseriti = window.prompt("Aggiungi un dettaglio facoltativo (massimo 1000 caratteri). Non inserire altri dati personali.");
+        // Annullare il secondo passaggio annulla l'intera segnalazione: non inviare senza conferma.
+        if (dettagliInseriti === null) return;
+        const dettagli = dettagliInseriti.trim();
         if (dettagli.length > 1000) { window.alert("Il dettaglio supera il limite di 1000 caratteri."); return; }
         pulsante.dataset.inCorso = "true";
         pulsante.disabled = true;
