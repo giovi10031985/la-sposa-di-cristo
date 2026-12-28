@@ -8,7 +8,8 @@ Uno spazio cristiano per la lettura della Parola, la preghiera, la crescita spir
 
 - Home con guida ai primi passi per visitatori e utenti registrati, collegamenti diretti a Bibbia, Community e account e anteprima privata delle ultime riflessioni personali.
 - Accesso e registrazione con comando facoltativo per mostrare o nascondere la password.
-- Spazi Community e Testimonianze con indicazioni sui passaggi successivi quando non sono ancora presenti contenuti.
+- Spazi Community e Testimonianze con revisione prima della pubblicazione.
+- Sezione «Ti ascolto» con messaggi e risposte anonimi o con nome scelto, revisione preventiva e area privata per consultare o ritirare i propri contenuti ancora in attesa.
 - Bibbia Martini: indice dei 73 libri del canone cattolico, lettura dei capitoli e ricerca di versetti.
 - Diario spirituale personale, con possibilità di mantenere private le riflessioni o condividerle volontariamente.
 - Intenzioni di preghiera personali e richieste inviate alla Community, con elenco privato delle richieste inviate, stato della revisione, cancellazione delle proprie richieste ed esportazione personale completa, inclusi i commenti personali.
