@@ -5746,7 +5746,13 @@ if (tiAscoltoForm) {
     const nameField = document.getElementById("ti-ascolto-nome");
     contentField.addEventListener("input", () => { document.getElementById("ti-ascolto-limite").textContent = contentField.value.length + "/2000 caratteri · minimo 20."; });
     nameField.addEventListener("input", () => { document.getElementById("ti-ascolto-nome-limite").textContent = nameField.value.length + "/40 caratteri."; });
-    anon.addEventListener("change", () => { nameWrap.hidden = anon.checked; });
+    anon.addEventListener("change", () => {
+        nameWrap.hidden = anon.checked;
+        if (anon.checked) {
+            nameField.value = "";
+            document.getElementById("ti-ascolto-nome-limite").textContent = "0/40 caratteri.";
+        }
+    });
     tiAscoltoForm.addEventListener("submit", async ev => {
         ev.preventDefault();
         const msg = document.getElementById("ti-ascolto-message");
@@ -5791,6 +5797,8 @@ if (tiAscoltoForm) {
             return;
         }
         tiAscoltoForm.reset(); anon.checked = true; nameWrap.hidden = true;
+        document.getElementById("ti-ascolto-limite").textContent = "0/2000 caratteri · minimo 20.";
+        document.getElementById("ti-ascolto-nome-limite").textContent = "0/40 caratteri.";
         msg.textContent = "Il tuo messaggio è stato inviato. Sarà pubblicato soltanto dopo la revisione. ❤️";
         try {
             await caricaMieiMessaggiTiAscolto();
