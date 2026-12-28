@@ -3546,44 +3546,148 @@ function creaPulsanteSegnala(tipo, idContenuto) {
     pulsante.textContent = "⚑ Segnala";
     pulsante.setAttribute("aria-label", "Segnala " + descrizioneSegnalazione);
     pulsante.title = "Invia una segnalazione riservata su " + descrizioneSegnalazione + ".";
+    pulsante.setAttribute("aria-expanded", "false");
     pulsante.style.cssText = "margin-top:10px;background:#eee5f4;color:#45205f;";
-    pulsante.addEventListener("click", async () => {
+
+    const modulo = document.createElement("form");
+    modulo.hidden = true;
+    modulo.style.cssText = "margin:10px 0;padding:14px;background:#faf7fc;border:1px solid #d9c6e5;border-radius:10px;";
+    modulo.setAttribute("aria-label", "Modulo riservato per segnalare " + descrizioneSegnalazione);
+
+    const titolo = document.createElement("p");
+    titolo.textContent = "Perché desideri segnalare " + descrizioneSegnalazione + "?";
+    titolo.style.fontWeight = "bold";
+    modulo.appendChild(titolo);
+
+    const motivi = [
+        ["dati_personali", "Dati personali o informazioni private"],
+        ["contenuto_inappropriato", "Contenuto inappropriato"],
+        ["molestie_odio", "Molestie o odio"],
+        ["spam", "Spam"],
+        ["altro", "Altro"]
+    ];
+    const gruppo = document.createElement("fieldset");
+    gruppo.style.cssText = "border:0;padding:0;margin:0 0 12px;";
+    const legenda = document.createElement("legend");
+    legenda.textContent = "Scegli il motivo";
+    gruppo.appendChild(legenda);
+    motivi.forEach(([valore, testo], indice) => {
+        const riga = document.createElement("label");
+        riga.style.cssText = "display:flex;align-items:flex-start;gap:9px;padding:7px 0;cursor:pointer;";
+        const radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "motivo-segnalazione";
+        radio.value = valore;
+        radio.required = true;
+        radio.style.cssText = "width:20px;height:20px;flex:0 0 auto;margin-top:1px;";
+        radio.id = "motivo-segnalazione-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + indice);
+        const etichetta = document.createElement("span");
+        etichetta.textContent = testo;
+        riga.append(radio, etichetta);
+        gruppo.appendChild(riga);
+    });
+    modulo.appendChild(gruppo);
+
+    const etichettaDettagli = document.createElement("label");
+    etichettaDettagli.textContent = "Dettaglio facoltativo (massimo 1000 caratteri)";
+    etichettaDettagli.style.cssText = "display:block;font-weight:bold;margin:10px 0 5px;";
+    const dettagli = document.createElement("textarea");
+    dettagli.rows = 3;
+    dettagli.maxLength = 1000;
+    dettagli.placeholder = "Non inserire altri dati personali.";
+    dettagli.style.cssText = "box-sizing:border-box;width:100%;max-width:100%;padding:10px;border:1px solid #9b83aa;border-radius:7px;font:inherit;";
+    etichettaDettagli.appendChild(dettagli);
+    modulo.appendChild(etichettaDettagli);
+
+    const messaggio = document.createElement("p");
+    messaggio.setAttribute("role", "status");
+    messaggio.setAttribute("aria-live", "polite");
+    messaggio.style.cssText = "min-height:1.4em;margin:8px 0;";
+    modulo.appendChild(messaggio);
+
+    const azioni = document.createElement("div");
+    azioni.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;";
+    const invia = document.createElement("button");
+    invia.type = "submit";
+    invia.textContent = "Invia segnalazione";
+    const annulla = document.createElement("button");
+    annulla.type = "button";
+    annulla.textContent = "Annulla";
+    annulla.style.cssText = "background:#eee;color:#333;";
+    azioni.append(invia, annulla);
+    modulo.appendChild(azioni);
+
+    pulsante.addEventListener("click", () => {
+        if (pulsante.disabled) return;
+        modulo.hidden = !modulo.hidden;
+        pulsante.setAttribute("aria-expanded", String(!modulo.hidden));
+        if (!modulo.hidden) {
+            const primaScelta = modulo.querySelector('input[type="radio"]');
+            primaScelta?.focus();
+        }
+    });
+    annulla.addEventListener("click", () => {
+        modulo.reset();
+        messaggio.textContent = "";
+        modulo.hidden = true;
+        pulsante.setAttribute("aria-expanded", "false");
+        pulsante.focus();
+    });
+    modulo.addEventListener("submit", async evento => {
+        evento.preventDefault();
         if (pulsante.dataset.inCorso === "true") return;
-        const scelta = window.prompt("Perché desideri segnalare questo contenuto?\n1 - Dati personali o informazioni private\n2 - Contenuto inappropriato\n3 - Molestie o odio\n4 - Spam\n5 - Altro");
-        if (scelta === null) return;
-        const motivi = { "1":"dati_personali", "2":"contenuto_inappropriato", "3":"molestie_odio", "4":"spam", "5":"altro" };
-        const motivo = motivi[scelta.trim()];
-        if (!motivo) { window.alert("Seleziona un numero da 1 a 5."); return; }
-        const dettagliInseriti = window.prompt("Aggiungi un dettaglio facoltativo (massimo 1000 caratteri). Non inserire altri dati personali.");
-        // Annullare il secondo passaggio annulla l'intera segnalazione: non inviare senza conferma.
-        if (dettagliInseriti === null) return;
-        const dettagli = dettagliInseriti.trim();
-        if (dettagli.length > 1000) { window.alert("Il dettaglio supera il limite di 1000 caratteri."); return; }
+        const selezionato = modulo.querySelector('input[name="motivo-segnalazione"]:checked');
+        if (!selezionato) {
+            messaggio.textContent = "Scegli un motivo prima di inviare la segnalazione.";
+            return;
+        }
+        const testoDettagli = dettagli.value.trim();
         pulsante.dataset.inCorso = "true";
-        pulsante.disabled = true;
+        invia.disabled = true;
+        annulla.disabled = true;
+        modulo.querySelectorAll("input, textarea").forEach(campo => { campo.disabled = true; });
+        messaggio.textContent = "Verifica della sessione e invio in corso...";
         try {
             const { data: sessione, error: erroreSessione } = await supabaseClient.auth.getUser();
             if (erroreSessione || !sessione?.user?.id || sessione.user.id !== utenteSessioneAttivo) {
-                window.alert("La sessione è cambiata. Accedi nuovamente per inviare la segnalazione.");
+                messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di inviare la segnalazione.";
                 return;
             }
             const { data, error } = await supabaseClient.rpc("submit_community_report", {
-                p_target_type: tipo, p_target_id: idContenuto, p_reason: motivo, p_details: dettagli.trim()
+                p_target_type: tipo, p_target_id: idContenuto, p_reason: selezionato.value, p_details: testoDettagli
             });
             if (error || data !== true) {
-                const messaggio = error?.message || "";
-                window.alert(messaggio.includes("già segnalato") ? "Hai già segnalato questo contenuto." : "Non è stato possibile inviare la segnalazione. Riprova.");
+                const errore = error?.message || "";
+                messaggio.textContent = errore.includes("già segnalato")
+                    ? "Hai già segnalato questo contenuto."
+                    : "Non è stato possibile inviare la segnalazione. Riprova.";
                 return;
             }
-            window.alert("Segnalazione inviata in forma riservata. Grazie per averci aiutato a proteggere la Community.");
+            messaggio.textContent = "Segnalazione inviata in forma riservata. Grazie per averci aiutato a proteggere la Community. ❤️";
             pulsante.textContent = "Segnalazione inviata";
+            pulsante.disabled = true;
+            modulo.hidden = false;
+            pulsante.setAttribute("aria-expanded", "true");
+            modulo.querySelectorAll("input, textarea, button").forEach(campo => { campo.disabled = true; });
         } catch (errore) {
-            window.alert("Connessione non disponibile. La segnalazione non è stata inviata.");
+            messaggio.textContent = "Connessione non disponibile: la segnalazione non è stata inviata. Riprova.";
         } finally {
             pulsante.dataset.inCorso = "false";
-            pulsante.disabled = pulsante.textContent === "Segnalazione inviata";
+            if (pulsante.textContent !== "Segnalazione inviata") {
+                invia.disabled = false;
+                annulla.disabled = false;
+                modulo.querySelectorAll("input, textarea").forEach(campo => { campo.disabled = false; });
+            }
         }
     });
+
+    // Il modulo viene aggiunto accanto al pulsante solo quando la persona lo apre.
+    const inserisciModulo = () => {
+        if (!modulo.isConnected && pulsante.parentNode) {
+            pulsante.insertAdjacentElement("afterend", modulo);
+        }
+    };
+    pulsante.addEventListener("click", inserisciModulo);
     return pulsante;
 }
 
