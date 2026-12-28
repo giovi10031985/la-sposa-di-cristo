@@ -500,7 +500,7 @@ jobs:
               "creazione riservata alla sessione autenticata": r'utenteSessioneAttivo!==user\.id',
               "elenco stanze aperte dal database senza esporre host_id": r'\.rpc\("list_open_study_rooms"\)',
               "adesione dell'utente alla stanza": r'from\("studio_biblico_members"\)[\s\S]*?\.insert\(\{ room_id: studyRoomId, user_id: user\.id \}\)',
-              "chiusura stanza riservata al creatore tramite RLS": r'\.update\(\{\s*status:\s*"closed"\s*\}\)\.eq\("id",\s*stanza\.id\)',
+              "chiusura stanza riservata al creatore tramite funzione protetta": r'functions\.invoke\("close-study-room",\s*\{body:\{studyRoomId:stanza\.id\}\}\)[\s\S]*?chiusura\?\.closed!==true[\s\S]*?chiusura\?\.disconnected!==true',
               "richiesta token distinta per ogni stanza comunitaria": r'body: \{ room: roomName, studyRoomId \}',
               "spiegazione chiara della partecipazione audio facoltativa": r"Come funzionano gli incontri[\s\S]*?anche in silenzio",
               "indicazione audio e microfono su ogni scheda stanza": r"partecipazione\.textContent=\"🎧 Audio facoltativo · microfono spento all'ingresso · puoi anche restare in ascolto\"[\s\S]*?scheda\.append\(categoria,versettoStanza,h,rif,desc,partecipazione\)",
