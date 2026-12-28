@@ -441,6 +441,13 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 .diario-filtri input:focus-visible, .diario-filtri select:focus-visible {
     outline: 3px solid #a77ab8; outline-offset: 2px;
 }
+.diario-filtri-reset {
+    justify-self: start; padding: 8px 12px; border: 1px solid #d9c8e1;
+    border-radius: 20px; background: #f3edf6; color: #563568;
+    font: inherit; font-size: .86rem; cursor: pointer;
+}
+.diario-filtri-reset:hover { background: #ece1f1; }
+.diario-filtri-reset:focus-visible { outline: 3px solid #a77ab8; outline-offset: 2px; }
 .diario-filtri-message { min-height: 1.2em; margin: 5px 2px 10px; color: #6a5872; font-size: .88rem; }
 @media (max-width: 480px) { .diario-filtri { grid-template-columns: 1fr; gap: 6px; } }
 
@@ -859,6 +866,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             <option value="meditazione">Meditazioni</option>
             <option value="pensiero">Pensieri</option>
         </select>
+        <button id="diario-filtri-reset" type="button" class="diario-filtri-reset">Azzera ricerca e filtri</button>
     </div>
     <p id="diario-filtri-message" class="diario-filtri-message" role="status" aria-live="polite"></p>
     <div id="diario-elenco" class="diario-feed" aria-live="polite"></div>
@@ -4212,6 +4220,14 @@ function applicaFiltriDiario() {
 }
 document.getElementById("diario-cerca")?.addEventListener("input", applicaFiltriDiario);
 document.getElementById("diario-categoria")?.addEventListener("change", applicaFiltriDiario);
+document.getElementById("diario-filtri-reset")?.addEventListener("click", () => {
+    const ricerca = document.getElementById("diario-cerca");
+    const categoria = document.getElementById("diario-categoria");
+    if (ricerca) ricerca.value = "";
+    if (categoria) categoria.value = "tutti";
+    applicaFiltriDiario();
+    ricerca?.focus();
+});
 
 // La conferma privacy compare soltanto quando si sceglie la condivisione pubblica.
 const selettorePubblicazione = document.getElementById("pubblicato");
