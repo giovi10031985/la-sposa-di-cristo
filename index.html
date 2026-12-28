@@ -5541,7 +5541,10 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             stanza.on(sdk.RoomEvent.TrackUnsubscribed, (track) => scollegaAudioRemoto(track));
             stanza.on(sdk.RoomEvent.Disconnected, () => {
                 if (stanzaAttiva === stanza) {
+                    const roomId = stanzaIdAttiva;
                     stanzaAttiva = null;
+                    stanzaIdAttiva = null;
+                    void rimuoviAdesione(roomId);
                     microfonoAttivo = false;
                     microfono.disabled = true;
                     microfono.textContent = "Attiva microfono";
