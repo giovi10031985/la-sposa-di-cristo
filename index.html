@@ -5715,13 +5715,28 @@ if (tiAscoltoForm) {
         const submit = tiAscoltoForm.querySelector('button[type="submit"]');
         const content = document.getElementById("ti-ascolto-contenuto").value.trim();
         const displayName = document.getElementById("ti-ascolto-nome").value.trim();
+        if (submit.disabled) return;
         if (content.length < 20 || content.length > 2000) { msg.textContent = "Il messaggio deve contenere da 20 a 2000 caratteri."; return; }
         if (!anon.checked && displayName && displayName.length < 2) { msg.textContent = "Il nome deve contenere almeno 2 caratteri."; return; }
-        const {data:sessionData,error:sessionError} = await supabaseClient.auth.getUser();
-        const currentUser = sessionData?.user;
-        if (sessionError || !currentUser || utenteSessioneAttivo !== currentUser.id) { msg.textContent = "Per condividere un messaggio devi prima accedere."; return; }
         if (!document.getElementById("ti-ascolto-consenso").checked) { msg.textContent = "Conferma di aver letto le indicazioni sulla privacy."; return; }
-        submit.disabled = true; msg.textContent = "Invio in corso...";
+        // Blocca subito il doppio invio, anche mentre viene verificata la sessione.
+        submit.disabled = true;
+        msg.textContent = "Verifica della sessione...";
+        let sessionData, sessionError;
+        try {
+            ({data:sessionData,error:sessionError} = await supabaseClient.auth.getUser());
+        } catch (errore) {
+            msg.textContent = "Connessione non disponibile. Riprova tra poco.";
+            submit.disabled = false;
+            return;
+        }
+        const currentUser = sessionData?.user;
+        if (sessionError || !currentUser || utenteSessioneAttivo !== currentUser.id) {
+            msg.textContent = "Per condividere un messaggio devi prima accedere.";
+            submit.disabled = false;
+            return;
+        }
+        msg.textContent = "Invio in corso...";
         const {error} = await supabaseClient.from("ti_ascolto_posts").insert({
             user_id:currentUser.id, content, is_anonymous:anon.checked,
             display_name:anon.checked ? null : (displayName || null), status:"pending"
