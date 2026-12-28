@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_VERSION = "la-sposa-shell-v24";
+const CACHE_VERSION = "la-sposa-shell-v25";
 const BASE_PATH = "/la-sposa-di-cristo/";
 const APP_SHELL = [
   BASE_PATH,
