@@ -5802,10 +5802,30 @@ async function caricaModerazioneTiAscolto() {
             for (const approve of [true,false]) {
                 const button = document.createElement("button"); button.type = "button"; button.textContent = approve ? "Approva" : "Rifiuta";
                 button.addEventListener("click", async () => {
-                    button.disabled = true;
-                    const {data,error} = await supabaseClient.rpc("moderate_ti_ascolto_item",{p_kind:kind,p_item_id:item.id,p_approve:approve});
-                    if (error || data !== true) { message.textContent = "Non è stato possibile completare la revisione."; button.disabled = false; return; }
-                    await caricaModerazioneTiAscolto(); await caricaTiAscolto();
+                    const pulsanti = [...actions.querySelectorAll("button")];
+                    if (pulsanti.some(p => p.disabled)) return;
+                    pulsanti.forEach(p => { p.disabled = true; });
+                    message.textContent = "Verifica della sessione di moderazione...";
+                    try {
+                        if (!(await verificaSessioneModeratore())) {
+                            message.textContent = "La sessione non è più autorizzata. Accedi nuovamente prima di moderare.";
+                            pulsanti.forEach(p => { p.disabled = false; });
+                            return;
+                        }
+                        message.textContent = "Revisione in corso...";
+                        const {data,error} = await supabaseClient.rpc("moderate_ti_ascolto_item",{p_kind:kind,p_item_id:item.id,p_approve:approve});
+                        if (error || data !== true) {
+                            message.textContent = "Non è stato possibile completare la revisione. Riprova.";
+                            pulsanti.forEach(p => { p.disabled = false; });
+                            return;
+                        }
+                        message.textContent = approve ? "Contenuto approvato." : "Contenuto rifiutato.";
+                        await caricaModerazioneTiAscolto();
+                        await caricaTiAscolto();
+                    } catch (errore) {
+                        message.textContent = "Connessione non disponibile: la revisione non è stata completata. Riprova.";
+                        pulsanti.forEach(p => { p.disabled = false; });
+                    }
                 });
                 actions.appendChild(button);
             }
