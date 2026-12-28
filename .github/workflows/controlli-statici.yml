@@ -882,8 +882,46 @@ jobs:
               ):
                   errors.append("Le future tabelle public non devono concedere privilegi amministrativi ai ruoli browser")
 
+          # Le richieste di sostegno sono private e non devono apparire nella bacheca pubblica.
+          help_migration_path = Path("supabase/migrations/20261228143000_add_private_community_help_requests.sql")
+          if not help_migration_path.is_file():
+              errors.append("Migrazione delle richieste di sostegno riservate non trovata")
+          else:
+              help_sql = help_migration_path.read_text(encoding="utf-8").lower()
+              for required in (
+                  "create table if not exists public.community_help_requests",
+                  "alter table public.community_help_requests enable row level security",
+                  "revoke all on table public.community_help_requests from anon, authenticated",
+                  "create or replace function public.submit_community_help_request",
+                  "create or replace function public.list_my_community_help_requests",
+                  "create or replace function public.delete_my_community_help_request",
+                  "create or replace function public.list_pending_community_help_requests",
+                  "create or replace function public.update_community_help_request_status",
+                  "security definer",
+                  "set search_path = ''",
+                  "private.testimony_moderators",
+                  "grant execute on function public.list_pending_community_help_requests() to authenticated",
+              ):
+                  if required not in help_sql:
+                      errors.append("Protezione richieste di sostegno incompleta: " + required)
+              if re.search(r"returns table\\s*\\([^)]*user_id", help_sql, re.IGNORECASE | re.DOTALL):
+                  errors.append("Le RPC delle richieste di sostegno non devono restituire user_id")
+          if '.from("community_help_requests")' in html_source or '.from("community_help_requests")' in html_source.lower():
+              errors.append("Il browser non deve leggere direttamente la tabella delle richieste di sostegno")
+          for required in (
+              'id="aiuto"',
+              'id="richiesta-aiuto-form"',
+              '.rpc("submit_community_help_request"',
+              '.rpc("list_my_community_help_requests")',
+              '.rpc("list_pending_community_help_requests")',
+              '.rpc("delete_my_community_help_request"',
+              '.rpc("update_community_help_request_status"',
+          ):
+              if required not in html_source:
+                  errors.append("Funzione di richiesta di sostegno mancante: " + required)
+
           if errors:
-              print("\n".join(errors))
+              print("\\n".join(errors))
               sys.exit(1)
 
           Path("inline-scripts").mkdir(exist_ok=True)
