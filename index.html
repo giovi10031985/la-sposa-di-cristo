@@ -2742,6 +2742,145 @@ async function caricaMieRichiestePreghiera() {
     });
 }
 
+async function caricaMieRichiesteAiuto() {
+    const idRichiesta = ++richiestaMieAiutoAttiva;
+    const elenco = document.getElementById("mie-richieste-aiuto-elenco");
+    elenco.replaceChildren();
+    let sessione;
+    try { sessione = await supabaseClient.auth.getUser(); }
+    catch (errore) {
+        if (idRichiesta === richiestaMieAiutoAttiva) elenco.textContent = "Non riesco a verificare la sessione. Riprova.";
+        return;
+    }
+    if (idRichiesta !== richiestaMieAiutoAttiva) return;
+    const { data: { user }, error: userError } = sessione;
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        elenco.textContent = "Accedi per vedere le tue richieste riservate.";
+        return;
+    }
+    let risultato;
+    try { risultato = await supabaseClient.rpc("list_my_community_help_requests"); }
+    catch (errore) {
+        if (idRichiesta === richiestaMieAiutoAttiva && utenteSessioneAttivo === user.id) elenco.textContent = "Connessione non disponibile: non riesco a caricare le tue richieste.";
+        return;
+    }
+    if (idRichiesta !== richiestaMieAiutoAttiva || utenteSessioneAttivo !== user.id) return;
+    const { data: richieste, error } = risultato;
+    if (error) { elenco.textContent = "Non è stato possibile caricare le tue richieste. Riprova."; return; }
+    elenco.replaceChildren();
+    if (!richieste?.length) { elenco.textContent = "Non hai ancora inviato richieste di sostegno."; return; }
+    const categorie = { ascolto: "Ascolto", supporto_pratico: "Sostegno pratico", orientamento_servizi: "Servizi e associazioni", altro: "Altro" };
+    const stati = { pending: "⏳ In attesa di lettura", in_carico: "🤝 Presa in carico", chiusa: "✓ Richiesta chiusa" };
+    for (const richiesta of richieste) {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+        const titolo = document.createElement("strong");
+        titolo.textContent = categorie[richiesta.category] || "Richiesta di sostegno";
+        const testo = document.createElement("p");
+        testo.textContent = richiesta.content || "";
+        const data = document.createElement("small");
+        data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
+        const stato = document.createElement("p");
+        stato.textContent = stati[richiesta.status] || "Stato non disponibile";
+        const elimina = document.createElement("button");
+        elimina.type = "button";
+        elimina.textContent = "🗑️ Elimina la mia richiesta";
+        elimina.style.cssText = "margin-top:8px;padding:10px 16px;border:0;border-radius:20px;background:#eadcf2;color:#45205f;cursor:pointer;";
+        elimina.addEventListener("click", async () => {
+            if (elimina.dataset.inCorso === "true" || !window.confirm("Vuoi eliminare definitivamente questa richiesta riservata?")) return;
+            elimina.dataset.inCorso = "true";
+            elimina.disabled = true;
+            elimina.textContent = "Eliminazione...";
+            try {
+                const sessioneCorrente = await supabaseClient.auth.getUser();
+                if (sessioneCorrente.error || sessioneCorrente.data?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+                    elenco.textContent = "La sessione è cambiata. Accedi nuovamente prima di eliminare la richiesta.";
+                    return;
+                }
+                const { data: eliminata, error: errore } = await supabaseClient.rpc("delete_my_community_help_request", { p_request_id: richiesta.id });
+                if (errore || eliminata !== true) {
+                    elimina.disabled = false;
+                    elimina.dataset.inCorso = "false";
+                    elimina.textContent = "🗑️ Elimina la mia richiesta";
+                    elenco.insertAdjacentText("afterbegin", "Non è stato possibile eliminare la richiesta. Riprova. ");
+                    return;
+                }
+                await caricaMieRichiesteAiuto();
+            } catch (errore) {
+                elimina.disabled = false;
+                elimina.dataset.inCorso = "false";
+                elimina.textContent = "🗑️ Elimina la mia richiesta";
+                elenco.insertAdjacentText("afterbegin", "Connessione non disponibile: la richiesta non è stata eliminata. Riprova. ");
+            }
+        });
+        scheda.append(titolo, testo, data, stato, elimina);
+        elenco.appendChild(scheda);
+    }
+}
+
+async function caricaRichiesteAiutoInAttesa() {
+    const idRichiesta = ++richiestaAiutoModerazioneAttiva;
+    const elenco = document.getElementById("richieste-aiuto-in-attesa");
+    const messaggio = document.getElementById("richieste-aiuto-moderazione-message");
+    elenco.replaceChildren();
+    let risultato;
+    try { risultato = await supabaseClient.rpc("list_pending_community_help_requests"); }
+    catch (errore) {
+        if (idRichiesta === richiestaAiutoModerazioneAttiva) messaggio.textContent = "Non riesco a caricare le richieste di sostegno.";
+        return;
+    }
+    if (idRichiesta !== richiestaAiutoModerazioneAttiva) return;
+    const { data: richieste, error } = risultato;
+    if (error) { messaggio.textContent = "Non riesco a caricare le richieste di sostegno."; return; }
+    messaggio.textContent = "";
+    if (!richieste?.length) { elenco.textContent = "Non ci sono richieste di sostegno in attesa. ❤️"; return; }
+    const categorie = { ascolto: "Ascolto", supporto_pratico: "Sostegno pratico", orientamento_servizi: "Servizi e associazioni", altro: "Altro" };
+    for (const richiesta of richieste) {
+        const scheda = document.createElement("article");
+        scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
+        const titolo = document.createElement("strong");
+        titolo.textContent = (categorie[richiesta.category] || "Richiesta") + (richiesta.status === "in_carico" ? " · In carico" : " · Nuova");
+        const testo = document.createElement("p");
+        testo.textContent = richiesta.content || "";
+        const data = document.createElement("small");
+        data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
+        const azioni = document.createElement("div");
+        azioni.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+        const creaAzione = (etichetta, stato) => {
+            const pulsante = document.createElement("button");
+            pulsante.type = "button";
+            pulsante.textContent = etichetta;
+            pulsante.addEventListener("click", async () => {
+                if (pulsante.disabled || !window.confirm(stato === "in_carico" ? "Confermi di prendere in carico questa richiesta?" : "Confermi di chiudere questa richiesta?")) return;
+                pulsante.disabled = true;
+                try {
+                    if (!(await verificaSessioneModeratore())) {
+                        messaggio.textContent = "La sessione è cambiata o non è più valida. Accedi nuovamente.";
+                        pulsante.disabled = false;
+                        return;
+                    }
+                    const { data: aggiornata, error: errore } = await supabaseClient.rpc("update_community_help_request_status", { p_request_id: richiesta.id, p_status: stato });
+                    if (errore || aggiornata !== true) {
+                        messaggio.textContent = "Non è stato possibile aggiornare lo stato. Riprova.";
+                        pulsante.disabled = false;
+                        return;
+                    }
+                    messaggio.textContent = "Stato della richiesta aggiornato.";
+                    await caricaRichiesteAiutoInAttesa();
+                } catch (errore) {
+                    messaggio.textContent = "Connessione non disponibile. Riprova.";
+                    pulsante.disabled = false;
+                }
+            });
+            return pulsante;
+        };
+        if (richiesta.status === "pending") azioni.appendChild(creaAzione("🤝 Prendi in carico", "in_carico"));
+        azioni.appendChild(creaAzione("✓ Chiudi richiesta", "chiusa"));
+        scheda.append(titolo, testo, data, azioni);
+        elenco.appendChild(scheda);
+    }
+}
+
 async function caricaRichiestePreghieraPubbliche() {
     const idRichiesta = ++richiestaPreghierePubblicheAttiva;
     const elenco = document.getElementById("richieste-preghiera-elenco");
@@ -4296,6 +4435,37 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
     if (document.getElementById("moderazione-testimonianze").hidden === false) {
         await caricaRichiestePreghieraInAttesa();
     }
+});
+
+// INVIA UNA RICHIESTA DI SOSTEGNO RISERVATA, SEPARATA DALLE INTENZIONI DI PREGHIERA.
+collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
+    e.preventDefault();
+    const messaggio = document.getElementById("richiesta-aiuto-message");
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione non è valida. Accedi nuovamente per inviare la richiesta.";
+        return;
+    }
+    const categoria = document.getElementById("richiesta-aiuto-categoria").value;
+    const contenuto = document.getElementById("richiesta-aiuto-contenuto").value.trim();
+    const consenso = document.getElementById("richiesta-aiuto-consenso");
+    if (!categoria) { messaggio.textContent = "Scegli una categoria."; return; }
+    if (contenuto.length < 20 || contenuto.length > 2000) { messaggio.textContent = "La richiesta deve contenere da 20 a 2000 caratteri."; return; }
+    if (!consenso?.checked) { messaggio.textContent = "Conferma di aver letto le indicazioni sulla riservatezza."; consenso?.focus(); return; }
+    const sessioneCorrente = await supabaseClient.auth.getUser();
+    if (sessioneCorrente.error || sessioneCorrente.data?.user?.id !== user.id || utenteSessioneAttivo !== user.id) {
+        messaggio.textContent = "La sessione è cambiata. Accedi nuovamente prima di inviare la richiesta.";
+        return;
+    }
+    const { data, error } = await supabaseClient.rpc("submit_community_help_request", { p_category: categoria, p_content: contenuto });
+    if (error || !data) {
+        messaggio.textContent = "Non è stato possibile inviare la richiesta. Riprova.";
+        return;
+    }
+    document.getElementById("richiesta-aiuto-form").reset();
+    messaggio.textContent = "La tua richiesta è stata inviata in modo riservato. Puoi seguirne lo stato qui sotto. ❤️";
+    await caricaMieRichiesteAiuto();
+    if (document.getElementById("moderazione-testimonianze").hidden === false) await caricaRichiesteAiutoInAttesa();
 });
 
 // TIMER PER IL MOMENTO DI SILENZIO E MEDITAZIONE
