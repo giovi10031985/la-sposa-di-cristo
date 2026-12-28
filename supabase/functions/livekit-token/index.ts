@@ -12,6 +12,7 @@ function corsHeaders(origin: string | null) {
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Content-Type": "application/json",
+    "Cache-Control": "no-store",
   };
   if (origin && allowedOrigins.has(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
@@ -146,7 +147,6 @@ Deno.serve(async (req: Request) => {
       serverUrl: livekitUrl,
       room: roomName,
       expiresIn: 600,
-      moderator: isStudyHost,
     }, headers);
   } catch {
     return json(500, { error: "Non è stato possibile preparare l'accesso alla stanza." }, headers);
