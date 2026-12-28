@@ -5760,9 +5760,22 @@ if (tiAscoltoForm) {
         const content = document.getElementById("ti-ascolto-contenuto").value.trim();
         const displayName = document.getElementById("ti-ascolto-nome").value.trim();
         if (submit.disabled) return;
-        if (content.length < 20 || content.length > 2000) { msg.textContent = "Il messaggio deve contenere da 20 a 2000 caratteri."; return; }
-        if (!anon.checked && displayName && displayName.length < 2) { msg.textContent = "Il nome deve contenere almeno 2 caratteri."; return; }
-        if (!document.getElementById("ti-ascolto-consenso").checked) { msg.textContent = "Conferma di aver letto le indicazioni sulla privacy."; return; }
+        if (content.length < 20 || content.length > 2000) {
+            msg.textContent = "Il messaggio deve contenere da 20 a 2000 caratteri.";
+            contentField.focus();
+            return;
+        }
+        if (!anon.checked && displayName && displayName.length < 2) {
+            msg.textContent = "Il nome da mostrare deve contenere almeno 2 caratteri, oppure puoi lasciarlo vuoto.";
+            nameField.focus();
+            return;
+        }
+        const consentField = document.getElementById("ti-ascolto-consenso");
+        if (!consentField.checked) {
+            msg.textContent = "Per continuare, conferma di aver letto le indicazioni sulla privacy.";
+            consentField.focus();
+            return;
+        }
         // Blocca il doppio invio e impedisce modifiche ai campi mentre i dati sono in verifica/invio.
         const formControls = Array.from(tiAscoltoForm.querySelectorAll("textarea, input"));
         const riattivaModulo = () => {
