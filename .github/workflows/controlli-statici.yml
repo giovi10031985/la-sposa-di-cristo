@@ -927,6 +927,35 @@ jobs:
               if required not in html_source:
                   errors.append("Funzione di richiesta di sostegno mancante: " + required)
 
+          help_conversation_migration = Path("supabase/migrations/20261228153000_add_private_help_request_conversations.sql")
+          if not help_conversation_migration.is_file():
+              errors.append("Migrazione delle conversazioni riservate non trovata")
+          else:
+              conversation_sql = help_conversation_migration.read_text(encoding="utf-8").lower()
+              for required in (
+                  "create table if not exists public.community_help_messages",
+                  "alter table public.community_help_messages enable row level security",
+                  "revoke all on table public.community_help_messages from public, anon, authenticated",
+                  "create or replace function public.list_community_help_messages",
+                  "create or replace function public.send_community_help_message",
+                  "security definer",
+                  "set search_path = ''",
+                  "is_current_session_active()",
+                  "private.testimony_moderators",
+                  "grant execute on function public.send_community_help_message(uuid, text) to authenticated",
+              ):
+                  if required not in conversation_sql:
+                      errors.append("Protezione conversazioni di sostegno incompleta: " + required)
+              if re.search(r"returns table\\s*\\([^)]*user_id", conversation_sql, re.IGNORECASE | re.DOTALL):
+                  errors.append("Le conversazioni non devono restituire identificativi dei mittenti")
+          for required in (
+              '.rpc("list_community_help_messages"',
+              '.rpc("send_community_help_message"',
+              "aggiungiConversazioneAiuto",
+          ):
+              if required not in html_source:
+                  errors.append("Conversazione riservata incompleta: " + required)
+
           if errors:
               print("\n".join(errors))
               sys.exit(1)
