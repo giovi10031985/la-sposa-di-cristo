@@ -531,11 +531,25 @@ main > section, main [id] {
     scroll-margin-top: 16px;
 }
 
+/* Annuncio discreto dei cambi di sezione per i lettori di schermo. */
+.sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
 </style>
 </head>
 
 <body>
 <a class="skip-link" href="#contenuto-principale">Salta al contenuto principale</a>
+<div id="annuncio-navigazione" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <header>
     <h1>❤️ La Sposa di Cristo ❤️</h1>
@@ -5126,7 +5140,12 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         // Aggiorna il titolo della scheda in base alla sezione, così è più facile
         // riconoscere il punto della piattaforma anche con lettori di schermo.
         const titoloSezione = attiva.querySelector("h2");
-        if (titoloSezione) document.title = `${titoloSezione.textContent.trim()} | La Sposa di Cristo`;
+        if (titoloSezione) {
+            const nomeSezione = titoloSezione.textContent.trim();
+            document.title = `${nomeSezione} | La Sposa di Cristo`;
+            const annuncio = document.getElementById("annuncio-navigazione");
+            if (annuncio) annuncio.textContent = `Sezione aperta: ${nomeSezione}`;
+        }
         if (portaInVista) {
             const destinazione = document.getElementById(id);
             const comportamento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
