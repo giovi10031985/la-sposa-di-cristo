@@ -3406,6 +3406,8 @@ async function caricaRichiestePreghieraPubbliche() {
         prega.textContent = richiesta.i_am_praying ? "🙏 Stai pregando per questa intenzione" : "🙏 Sto pregando per te";
         prega.style.cssText = "padding:10px 15px;border:1px solid #d9c4e6;border-radius:22px;background:#f1e7f7;color:#45205f;cursor:pointer;";
         const numeroPreghiere = document.createElement("small");
+        numeroPreghiere.setAttribute("role", "status");
+        numeroPreghiere.setAttribute("aria-live", "polite");
         const aggiornaNumeroPreghiere = () => {
             const totale = Number(richiesta.prayer_count) || 0;
             numeroPreghiere.textContent = totale === 0
