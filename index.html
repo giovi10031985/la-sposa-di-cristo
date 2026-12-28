@@ -185,6 +185,15 @@ button[hidden] { display: none; }
 .elimina-account-button { justify-self: start; padding: 10px 16px; border: 0; border-radius: 20px; background: #8b3030; color: white; cursor: pointer; }
 .elimina-account-panel button:disabled { opacity: .6; cursor: wait; }
 
+.home-missione {
+    margin: 20px auto; max-width: 860px; padding: 18px 20px;
+    border: 1px solid #dfcde9; border-left: 4px solid #9b65b5;
+    border-radius: 14px; background: #f8f3fc; color: #45205f;
+    text-align: left;
+}
+.home-missione h3 { margin: 0 0 8px; color: #5b287d; }
+.home-missione p { margin: 0 0 9px; line-height: 1.65; }
+.home-missione strong { color: #5b287d; }
 .home-hero { text-align: center; overflow: hidden; background: radial-gradient(circle at 50% 0%, #f5eafa 0, #fff 58%); }
 .home-emblema { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 92px; height: 92px; margin: 4px auto 10px; border-radius: 50%; background: #f3e8fa; box-shadow: 0 0 0 8px rgba(155,101,181,.08); }
 .mani-preghiera { display: inline-block; font-size: 46px; animation: mani-respiro 3.8s ease-in-out infinite; transform-origin: 50% 70%; }
@@ -510,19 +519,16 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 
 <nav aria-label="Navigazione principale">
     <div class="nav-brand" aria-hidden="true">✝ La Sposa di Cristo</div>
-    <div class="nav-group-label">INIZIO</div>
+    <div class="nav-group-label">BENVENUTO</div>
     <a href="#home" aria-current="page"><span class="nav-emoji" aria-hidden="true">🏠</span><span class="nav-label">Home</span></a>
     <a href="#account"><span class="nav-emoji" aria-hidden="true">👤</span><span class="nav-label">Account</span></a>
-    <div class="nav-group-label">LA PAROLA</div>
+    <div class="nav-group-label">LA PAROLA E IL CAMMINO</div>
     <a href="#bibbia"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Bibbia</span></a>
-    <div class="nav-group-label">IL MIO CAMMINO</div>
     <a href="#diario"><span class="nav-emoji" aria-hidden="true">✍️</span><span class="nav-label">Diario</span></a>
-    <div class="nav-group-label">INSIEME NELLA FEDE</div>
-    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🚪</span><span class="nav-label">Stanze</span></a>
-    <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
-    <a href="#aiuto"><span class="nav-emoji" aria-hidden="true">🫶</span><span class="nav-label">Chiedi aiuto</span></a>
-    <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
-    <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera guidata</span></a>
+    <div class="nav-group-label">VIVIAMO LA FEDE INSIEME</div>
+    <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera e stanze</span></a>
+    <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Comunità e testimonianze</span></a>
+    <a href="#aiuto"><span class="nav-emoji" aria-hidden="true">🫶</span><span class="nav-label">Accanto a te</span></a>
     <div class="nav-group-label nav-group-secondary">RISERVATEZZA</div>
     <a href="#privacy"><span class="nav-emoji" aria-hidden="true">🔒</span><span class="nav-label">Privacy</span></a>
 </nav>
@@ -536,6 +542,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         condividere una riflessione e chiedere sostegno quando la vita diventa difficile.
         Puoi iniziare anche soltanto leggendo: qui c’è posto per il tuo cammino.
     </p>
+    <aside class="home-missione" aria-labelledby="home-missione-titolo">
+        <h3 id="home-missione-titolo">🕊️ Una casa per chi si sente solo</h3>
+        <p>Questo spazio è dedicato in modo particolare agli oppressi, agli anziani, agli emarginati e a chi si sente solo, abbandonato o dimenticato. Vogliamo offrire un luogo di ascolto, preghiera, fraternità e orientamento verso un aiuto concreto, senza lasciare indietro nessuno.</p>
+        <strong>Qui c’è posto anche per te.</strong>
+    </aside>
     <blockquote id="versetto-benvenuto-personale" class="versetto-home" hidden aria-live="polite">
         <span id="versetto-benvenuto-testo"></span>
         <strong id="versetto-benvenuto-riferimento"></strong>
@@ -709,7 +720,8 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         «Dove sono due o tre riuniti nel mio nome, io sono in mezzo a loro».
         <strong>Matteo 18,20</strong>
     </blockquote>
-    <p>Un solo spazio per gli incontri creati dalla comunità. Scegli tra adorazione, preghiera e studio biblico, oppure entra in una stanza già aperta. Il momento personale guidato, con silenzio, meditazione e preghiera, si trova qui nella sezione Preghiera.</p>
+    <p>Un unico spazio per vivere la fede insieme: puoi entrare in una stanza di adorazione, preghiera o studio biblico, oppure partecipare prima a un momento personale di silenzio e preghiera guidata.</p>
+    <p><a class="button button-secondario" href="#preghiere">🙏 Vai alla preghiera guidata e alle intenzioni</a></p>
     <p><strong>Come funzionano gli incontri:</strong> in ogni stanza puoi ascoltare e partecipare anche in silenzio. L'audio è facoltativo e il microfono resta spento quando entri: lo attivi solo se vuoi parlare o cantare. Lo studio biblico mostra anche il riferimento alle Scritture.</p>
     <div style="background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:18px;margin:16px 0;">
         <h3>➕ Crea una stanza</h3>
@@ -1034,6 +1046,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         chiedere perdono, affidargli ciò che vivi e pregare per gli altri.
         Non servono parole perfette: puoi presentarti a Lui con sincerità.
     </p>
+    <p><a class="button button-secondario" href="#studio-biblico">🚪 Entra nelle stanze di preghiera, adorazione e studio biblico</a></p>
 
     <hr>
     <h3>🕊️ Adorazione e silenzio</h3>
