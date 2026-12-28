@@ -159,6 +159,14 @@ jobs:
           # Protezione anti-XSS: i contenuti inseriti dagli utenti devono essere
           # renderizzati come testo, mai interpretati come markup o JavaScript.
           html_source = path.read_text(encoding="utf-8")
+          # Il service worker non deve memorizzare risposte HTML private o no-store.
+          service_worker_path = Path("service-worker.js")
+          if not service_worker_path.is_file():
+              errors.append("Service worker non trovato")
+          else:
+              service_worker_source = service_worker_path.read_text(encoding="utf-8")
+              if r"&& !/\b(no-store|private)\b/i.test(cacheControl)" not in service_worker_source:
+                  errors.append("Il service worker deve escludere correttamente le risposte private e no-store dalla cache")
           unsafe_dom_patterns = {
               "innerHTML": r"innerHTML\s*=",
               "outerHTML": r"outerHTML\s*=",
