@@ -5783,13 +5783,27 @@ async function caricaModerazioneTiAscolto() {
     const message = document.getElementById("ti-ascolto-moderazione-message");
     if (!postBox || !replyBox || !message) return;
     postBox.replaceChildren(); replyBox.replaceChildren();
-    const [postsResult,repliesResult] = await Promise.all([
-        supabaseClient.rpc("list_pending_ti_ascolto_posts"),
-        supabaseClient.rpc("list_pending_ti_ascolto_replies")
-    ]);
-    if (id !== richiestaModerazioneTiAscolto) return;
-    if (postsResult.error || repliesResult.error) { message.textContent = "Non è stato possibile caricare la coda di revisione."; return; }
-    message.textContent = "";
+    message.textContent = "Verifica delle autorizzazioni...";
+    try {
+        if (!(await verificaSessioneModeratore())) {
+            if (id === richiestaModerazioneTiAscolto) message.textContent = "Accedi con un account autorizzato alla moderazione per visualizzare questa coda.";
+            return;
+        }
+        message.textContent = "Caricamento dei contenuti da revisionare...";
+        const [postsResult,repliesResult] = await Promise.all([
+            supabaseClient.rpc("list_pending_ti_ascolto_posts"),
+            supabaseClient.rpc("list_pending_ti_ascolto_replies")
+        ]);
+        if (id !== richiestaModerazioneTiAscolto) return;
+        if (postsResult.error || repliesResult.error) {
+            message.textContent = "Non è stato possibile caricare la coda di revisione. Riprova.";
+            return;
+        }
+        message.textContent = "";
+        // La costruzione delle schede avviene solo dopo la verifica della sessione.
+        const renderQueue = (items, box, kind) => {
+            if (!items.length) { box.textContent = kind === "post" ? "Nessun nuovo messaggio in attesa." : "Nessuna risposta in attesa."; return; }
+            items.forEach(item => {
     const renderQueue = (items, box, kind) => {
         if (!items.length) { box.textContent = kind === "post" ? "Nessun nuovo messaggio in attesa." : "Nessuna risposta in attesa."; return; }
         items.forEach(item => {
@@ -5832,8 +5846,18 @@ async function caricaModerazioneTiAscolto() {
             card.append(who,date,body,actions); box.appendChild(card);
         });
     };
-    renderQueue(postsResult.data || [],postBox,"post");
-    renderQueue(repliesResult.data || [],replyBox,"reply");
+            renderQueue(postsResult.data || [],postBox,"post");
+            renderQueue(repliesResult.data || [],replyBox,"reply");
+        };
+        renderQueue(postsResult.data || [],postBox,"post");
+        renderQueue(repliesResult.data || [],replyBox,"reply");
+    } catch (errore) {
+        if (id === richiestaModerazioneTiAscolto) {
+            postBox.replaceChildren();
+            replyBox.replaceChildren();
+            message.textContent = "Connessione non disponibile o sessione non valida: non riesco a caricare la coda di revisione.";
+        }
+    }
 }
 
 </script>
