@@ -3276,6 +3276,62 @@ async function caricaRichiestePreghieraPubbliche() {
         const data = document.createElement("small");
         data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
         scheda.append(etichetta, testo, data);
+
+        const sostegno = document.createElement("div");
+        sostegno.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;";
+        const prega = document.createElement("button");
+        prega.type = "button";
+        prega.setAttribute("aria-pressed", richiesta.i_am_praying ? "true" : "false");
+        prega.textContent = richiesta.i_am_praying ? "🙏 Stai pregando per questa intenzione" : "🙏 Sto pregando per te";
+        prega.style.cssText = "padding:10px 15px;border:1px solid #d9c4e6;border-radius:22px;background:#f1e7f7;color:#45205f;cursor:pointer;";
+        const numeroPreghiere = document.createElement("small");
+        const aggiornaNumeroPreghiere = () => {
+            const totale = Number(richiesta.prayer_count) || 0;
+            numeroPreghiere.textContent = totale === 0
+                ? "Puoi unirti alla preghiera."
+                : totale === 1 ? "1 persona si unisce alla preghiera." : totale + " persone si uniscono alla preghiera.";
+        };
+        aggiornaNumeroPreghiere();
+        if (!utenteSessioneAttivo) {
+            prega.textContent = "🙏 Accedi per unirti alla preghiera";
+            prega.addEventListener("click", () => {
+                const avviso = document.createElement("p");
+                avviso.textContent = "Accedi al tuo account per far sapere, in forma anonima, che stai pregando per questa intenzione.";
+                avviso.setAttribute("role", "status");
+                sostegno.appendChild(avviso);
+            });
+        } else {
+            prega.addEventListener("click", async () => {
+                if (prega.disabled) return;
+                prega.disabled = true;
+                const testoOriginale = prega.textContent;
+                prega.textContent = "Aggiorno...";
+                try {
+                    const sessione = await supabaseClient.auth.getUser();
+                    if (sessione.error || sessione.data?.user?.id !== utenteSessioneAttivo) {
+                        throw new Error("Sessione non valida");
+                    }
+                    const { data: totale, error } = await supabaseClient.rpc("set_prayer_support", {
+                        p_request_id: richiesta.id,
+                        p_support: !richiesta.i_am_praying
+                    });
+                    if (error || !Number.isFinite(Number(totale))) throw error || new Error("Aggiornamento non riuscito");
+                    richiesta.i_am_praying = !richiesta.i_am_praying;
+                    richiesta.prayer_count = Number(totale);
+                    prega.setAttribute("aria-pressed", richiesta.i_am_praying ? "true" : "false");
+                    prega.textContent = richiesta.i_am_praying ? "🙏 Stai pregando per questa intenzione" : "🙏 Sto pregando per te";
+                    aggiornaNumeroPreghiere();
+                } catch (errore) {
+                    prega.textContent = testoOriginale;
+                    numeroPreghiere.textContent = "Non è stato possibile aggiornare il sostegno. Riprova.";
+                } finally {
+                    prega.disabled = false;
+                }
+            });
+        }
+        sostegno.append(prega, numeroPreghiere);
+        scheda.appendChild(sostegno);
+
         if (utenteSessioneAttivo) {
             const segnalaRichiesta = creaPulsanteSegnala("richiesta_preghiera", richiesta.id);
             if (segnalaRichiesta) scheda.appendChild(segnalaRichiesta);
