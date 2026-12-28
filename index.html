@@ -325,9 +325,15 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 }
 @media (max-width: 360px) {
     nav { gap: 3px; padding-inline: 5px; }
-    .nav-label { font-size: 11px; }
+    .nav-label { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
     nav a { transition: none; }
     main > section.is-active { animation: none; }
 }
