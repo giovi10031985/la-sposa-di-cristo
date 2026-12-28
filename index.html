@@ -474,6 +474,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <div class="nav-group-label">INSIEME NELLA FEDE</div>
     <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🚪</span><span class="nav-label">Stanze</span></a>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
+    <a href="#aiuto"><span class="nav-emoji" aria-hidden="true">🫶</span><span class="nav-label">Chiedi aiuto</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
     <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera guidata</span></a>
     <div class="nav-group-label nav-group-secondary">RISERVATEZZA</div>
@@ -844,6 +845,35 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </div>
 </section>
 
+<section id="aiuto">
+    <h2>🫶 Chiedi aiuto, con discrezione</h2>
+    <p>Non devi affrontare tutto da solo. Puoi inviare una richiesta riservata per chiedere ascolto, sostegno pratico o indicazioni su servizi e associazioni. La richiesta non viene pubblicata nella Community: sarà leggibile soltanto da chi è autorizzato alla revisione.</p>
+    <p><strong>Per proteggere la tua privacy, non scrivere nomi completi, indirizzi, numeri di telefono, password, dati bancari, diagnosi o informazioni identificative di altre persone.</strong></p>
+    <p class="studio-biblico-privacy" role="note">La richiesta resta collegata al tuo account per permetterti di ritrovarla ed eliminarla. I moderatori autorizzati potranno leggerne il contenuto e aggiornare lo stato, ma questa funzione non è una chat e non garantisce una risposta immediata. Non usarla per emergenze: in caso di pericolo immediato chiama il 112.</p>
+    <form id="richiesta-aiuto-form" method="post">
+        <label for="richiesta-aiuto-categoria"><strong>Di quale tipo di sostegno hai bisogno?</strong></label>
+        <select id="richiesta-aiuto-categoria" required>
+            <option value="">Scegli una categoria</option>
+            <option value="ascolto">Vorrei essere ascoltato/a</option>
+            <option value="supporto_pratico">Ho bisogno di un aiuto pratico</option>
+            <option value="orientamento_servizi">Cerco informazioni su servizi o associazioni</option>
+            <option value="altro">Un'altra difficoltà</option>
+        </select>
+        <label for="richiesta-aiuto-contenuto"><strong>Racconta in che cosa possiamo provare ad aiutarti</strong></label>
+        <textarea id="richiesta-aiuto-contenuto" rows="5" maxlength="2000" aria-describedby="richiesta-aiuto-contatore" placeholder="Scrivi soltanto ciò che ti senti di condividere..." required></textarea>
+        <small id="richiesta-aiuto-contatore" aria-live="off">0/2000 caratteri</small>
+        <label for="richiesta-aiuto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
+            <input id="richiesta-aiuto-consenso" type="checkbox" required>
+            <span>Ho compreso che la richiesta è riservata ai moderatori autorizzati e che non devo inserire dati personali o informazioni sensibili non necessarie.</span>
+        </label>
+        <button type="submit">🫶 Invia la richiesta in modo riservato</button>
+    </form>
+    <p id="richiesta-aiuto-message" role="status" aria-live="polite"></p>
+    <h3>Le mie richieste di sostegno</h3>
+    <p>Puoi controllare lo stato delle richieste inviate ed eliminare quelle che non desideri più conservare.</p>
+    <div id="mie-richieste-aiuto-elenco" aria-live="polite"><p>Accedi per vedere le tue richieste riservate.</p></div>
+</section>
+
 <section id="testimonianze">
     <h2>✨ Testimonianze</h2>
     <blockquote class="versetto-guida-bibbia">
@@ -912,6 +942,11 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p>Le segnalazioni sono riservate: la coda non mostra l'identità di chi le ha inviate. Esamina il contenuto segnalato e registra l'esito.</p>
         <p id="segnalazioni-moderazione-message" role="status" aria-live="polite"></p>
         <div id="segnalazioni-community-in-attesa"></div>
+        <hr>
+        <h3>🫶 Richieste di sostegno riservate</h3>
+        <p>Queste richieste non sono pubbliche. Leggile con discrezione e aggiorna soltanto lo stato, senza copiare o diffondere i contenuti.</p>
+        <p id="richieste-aiuto-moderazione-message" role="status" aria-live="polite"></p>
+        <div id="richieste-aiuto-in-attesa"></div>
     </div>
 </section>
 
@@ -1453,6 +1488,8 @@ const supabaseClient = window.supabase.createClient(
     // CARICA LE RIFLESSIONI DELL'UTENTE
 let richiestaDiarioAttiva = 0;
 let richiestaMiePreghiereAttiva = 0;
+let richiestaMieAiutoAttiva = 0;
+let richiestaAiutoModerazioneAttiva = 0;
 async function caricaDiario() {
     const idRichiesta = ++richiestaDiarioAttiva;
     const message = document.getElementById("diario-message");
@@ -2333,6 +2370,8 @@ async function aggiornaAreaModerazione() {
     document.getElementById("testimonianze-in-attesa").replaceChildren();
     document.getElementById("commenti-in-attesa").replaceChildren();
     document.getElementById("richieste-preghiera-in-attesa").replaceChildren();
+    document.getElementById("richieste-aiuto-in-attesa").replaceChildren();
+    document.getElementById("richieste-aiuto-moderazione-message").textContent = "";
     document.getElementById("commenti-moderazione-message").textContent = "";
     document.getElementById("richieste-preghiera-moderazione-message").textContent = "";
     let verifica;
@@ -2360,6 +2399,7 @@ async function aggiornaAreaModerazione() {
         caricaTestimonianzeInAttesa(),
         caricaCommentiInAttesa(),
         caricaRichiestePreghieraInAttesa(),
+        caricaRichiesteAiutoInAttesa(),
         caricaSegnalazioniCommunityInAttesa()
     ]);
 }
@@ -3249,6 +3289,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
             richiestaDiarioAttiva++;
             richiestaIntenzioniAttiva++;
             richiestaMiePreghiereAttiva++;
+            richiestaMieAiutoAttiva++;
+            richiestaAiutoModerazioneAttiva++;
             richiestaTestimonianzeAttiva++;
             richiestaModerazioneAttiva++;
             richiestaTestimonianzeModerazioneAttiva++;
@@ -3260,6 +3302,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
                 "diario-elenco",
                 "intenzioni-elenco",
                 "mie-richieste-preghiera-elenco",
+                "mie-richieste-aiuto-elenco",
+                "richieste-aiuto-in-attesa",
                 "miei-commenti-elenco",
                 "testimonianze-in-attesa",
                 "commenti-in-attesa",
@@ -3279,6 +3323,7 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
                 await caricaDiario();
                 await caricaIntenzioni();
                 await caricaMieRichiestePreghiera();
+                await caricaMieRichiesteAiuto();
                 await caricaTestimonianze();
                 await aggiornaAreaModerazione();
                 await caricaCommunity();
@@ -3294,6 +3339,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         richiestaDiarioAttiva++;
         richiestaIntenzioniAttiva++;
         richiestaMiePreghiereAttiva++;
+        richiestaMieAiutoAttiva++;
+        richiestaAiutoModerazioneAttiva++;
         richiestaTestimonianzeAttiva++;
         richiestaModerazioneAttiva++;
         richiestaTestimonianzeModerazioneAttiva++;
@@ -3309,6 +3356,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         document.getElementById("testimonianze-in-attesa").replaceChildren();
         document.getElementById("commenti-in-attesa").replaceChildren();
         document.getElementById("richieste-preghiera-in-attesa").replaceChildren();
+        document.getElementById("richieste-aiuto-in-attesa").replaceChildren();
+        document.getElementById("richieste-aiuto-moderazione-message").textContent = "";
         document.getElementById("moderazione-message").textContent = "";
         document.getElementById("commenti-moderazione-message").textContent = "";
         document.getElementById("richieste-preghiera-moderazione-message").textContent = "";
@@ -3317,6 +3366,8 @@ supabaseClient.auth.onAuthStateChange((evento, sessione) => {
         document.getElementById("intenzioni-elenco").replaceChildren();
         document.getElementById("mie-richieste-preghiera-elenco").replaceChildren();
         document.getElementById("mie-richieste-preghiera-elenco").textContent = "Accedi per vedere le tue richieste personali.";
+        document.getElementById("mie-richieste-aiuto-elenco").replaceChildren();
+        document.getElementById("mie-richieste-aiuto-elenco").textContent = "Accedi per vedere le tue richieste riservate.";
         document.getElementById("miei-commenti-elenco").replaceChildren();
         document.getElementById("miei-commenti-elenco").textContent = "Accedi per vedere i tuoi commenti personali.";
         richiestaMieiCommentiAttiva++;
@@ -3515,7 +3566,8 @@ document.getElementById("esporta-diario").addEventListener("click", async () => 
     ["testimonianza-titolo", "testimonianza-titolo-contatore"],
     ["testimonianza-contenuto", "testimonianza-contatore"],
     ["intenzione-contenuto", "intenzione-contatore"],
-    ["richiesta-preghiera-contenuto", "richiesta-preghiera-contatore"]
+    ["richiesta-preghiera-contenuto", "richiesta-preghiera-contatore"],
+    ["richiesta-aiuto-contenuto", "richiesta-aiuto-contatore"]
 ].forEach(([campoId, contatoreId]) => {
     const campo = document.getElementById(campoId);
     const contatore = document.getElementById(contatoreId);
@@ -3544,7 +3596,8 @@ function collegaInvioProtetto(formId, gestore) {
         "diario-form": "diario-message",
         "testimonianza-form": "testimonianza-message",
         "intenzione-form": "intenzione-message",
-        "richiesta-preghiera-form": "richiesta-preghiera-message"
+        "richiesta-preghiera-form": "richiesta-preghiera-message",
+        "richiesta-aiuto-form": "richiesta-aiuto-message"
     };
     form.addEventListener("submit", async (evento) => {
         if (form.dataset.invioInCorso === "true") {
@@ -3710,6 +3763,7 @@ caricaRichiestePreghieraPubbliche();
             await caricaCommunity();
             await caricaIntenzioni();
             await caricaMieRichiestePreghiera();
+            await caricaMieRichiesteAiuto();
             await caricaTestimonianze();
             await aggiornaAreaModerazione();
         } else {
