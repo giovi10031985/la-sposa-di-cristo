@@ -710,7 +710,7 @@ main > section, main [id] {
     <form id="signup-form" method="post">
         <h3>Crea il tuo account</h3>
         <label for="signup-email">Indirizzo email</label>
-        <input id="signup-email" type="email" autocomplete="email"
+        <input id="signup-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"
             placeholder="La tua email" aria-describedby="signup-email-help" required>
         <small id="signup-email-help">Usa un indirizzo email a cui puoi accedere: ti servirà per confermare la registrazione e recuperare la password.</small>
         <label for="signup-password">Crea una password</label>
@@ -735,7 +735,7 @@ main > section, main [id] {
     <form id="login-form" method="post">
         <h3>Hai già un account?</h3>
         <label for="login-email">Indirizzo email</label>
-        <input id="login-email" type="email" autocomplete="email"
+        <input id="login-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"
             placeholder="La tua email" required>
         <label for="login-password">Password</label>
         <div class="password-control">
