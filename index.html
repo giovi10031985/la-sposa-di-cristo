@@ -2709,10 +2709,7 @@ async function caricaRichiestePreghieraPubbliche() {
     let risultatoRichieste;
     try {
         risultatoRichieste = await supabaseClient
-        .from("community_prayer_requests")
-        .select("id, content, created_at")
-        .eq("approved", true)
-        .order("created_at", { ascending: false });
+        .rpc("list_approved_prayer_requests");
     } catch (errore) {
         if (idRichiesta === richiestaPreghierePubblicheAttiva) elenco.textContent = "Connessione non disponibile: non riesco a caricare le richieste condivise.";
         return;
