@@ -704,7 +704,7 @@ main > section, main [id] {
     </form>
 
     <p id="auth-message" role="status" aria-live="polite"></p>
-    <p id="account-status" role="status"></p>
+    <p id="account-status" role="status" aria-live="polite"></p>
     <button id="logout-button" type="button" hidden>Esci dal tuo account</button>
     <div id="elimina-account-panel" class="elimina-account-panel" hidden>
         <h3>Eliminare definitivamente il tuo account?</h3>
@@ -778,10 +778,10 @@ main > section, main [id] {
             </select>
             <p id="studio-biblico-tipo-descrizione" role="status" aria-live="polite">Scegli il tipo di incontro per vedere una breve descrizione.</p>
             <label for="studio-biblico-titolo">Titolo della stanza</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
-            <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required>
+            <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required autocapitalize="sentences" spellcheck="true">
             <div id="studio-biblico-riferimento-gruppo">
                 <label for="studio-biblico-riferimento">Brano o riferimento biblico</label><small id="studio-biblico-riferimento-help">Da 2 a 120 caratteri.</small>
-                <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32">
+                <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32" autocapitalize="sentences" spellcheck="true">
             </div>
             <label for="studio-biblico-descrizione">Descrizione dell'incontro (facoltativa)</label><small id="studio-biblico-descrizione-help">Massimo 1000 caratteri.</small>
             <textarea id="studio-biblico-descrizione" aria-describedby="studio-biblico-descrizione-help" maxlength="1000" rows="3" placeholder="Racconta brevemente cosa farete insieme." autocapitalize="sentences" spellcheck="true"></textarea>
@@ -862,17 +862,17 @@ main > section, main [id] {
 
         <label for="titolo">Dai un titolo a questo momento</label>
         <input id="titolo" type="text"
-            placeholder="Titolo della riflessione" maxlength="120" aria-describedby="titolo-contatore" required>
+            placeholder="Titolo della riflessione" maxlength="120" aria-describedby="titolo-contatore" required autocapitalize="sentences" spellcheck="true">
         <small id="titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="versetto">Versetto biblico</label>
         <input id="versetto" type="text"
-            placeholder="Versetto biblico" maxlength="300" aria-describedby="versetto-contatore">
+            placeholder="Versetto biblico" maxlength="300" aria-describedby="versetto-contatore" autocapitalize="sentences" spellcheck="true">
         <small id="versetto-contatore" class="contatore-caratteri">0/300 caratteri</small>
 
         <label for="riferimento">Riferimento biblico</label>
         <input id="riferimento" type="text"
-            placeholder="Riferimento biblico" maxlength="120" aria-describedby="riferimento-contatore">
+            placeholder="Riferimento biblico" maxlength="120" aria-describedby="riferimento-contatore" autocapitalize="sentences" spellcheck="true">
         <small id="riferimento-contatore" class="contatore-caratteri">0/120 caratteri</small>
 
         <label for="meditazione">La mia meditazione</label>
@@ -991,7 +991,7 @@ main > section, main [id] {
         </label>
         <div id="ti-ascolto-nome-wrap" hidden>
             <label for="ti-ascolto-nome"><strong>Nome da mostrare (facoltativo)</strong></label>
-            <input id="ti-ascolto-nome" type="text" maxlength="40" autocomplete="off" aria-describedby="ti-ascolto-nome-limite" placeholder="Come desideri essere chiamato/a">
+            <input id="ti-ascolto-nome" type="text" maxlength="40" autocomplete="off" aria-describedby="ti-ascolto-nome-limite" placeholder="Come desideri essere chiamato/a" autocapitalize="words" spellcheck="false">
             <small id="ti-ascolto-nome-limite" class="contatore-caratteri">0/40 caratteri. Non usare dati che non desideri rendere pubblici.</small>
         </div>
         <label for="ti-ascolto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
@@ -1059,7 +1059,7 @@ main > section, main [id] {
     <form id="testimonianza-form" method="post">
         <label for="testimonianza-titolo"><strong>Titolo della testimonianza</strong></label>
         <input id="testimonianza-titolo" type="text" maxlength="120" aria-describedby="testimonianza-titolo-contatore"
-            placeholder="Dio non mi ha lasciata sola" required>
+            placeholder="Dio non mi ha lasciata sola" required autocapitalize="sentences" spellcheck="true">
         <small id="testimonianza-titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
         <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
