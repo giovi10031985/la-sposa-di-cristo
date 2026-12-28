@@ -784,12 +784,12 @@ main > section, main [id] {
                 <input id="studio-biblico-riferimento" aria-describedby="studio-biblico-riferimento-help" type="text" minlength="2" maxlength="120" placeholder="Es. Giovanni 8, 31-32">
             </div>
             <label for="studio-biblico-descrizione">Descrizione dell'incontro (facoltativa)</label><small id="studio-biblico-descrizione-help">Massimo 1000 caratteri.</small>
-            <textarea id="studio-biblico-descrizione" aria-describedby="studio-biblico-descrizione-help" maxlength="1000" rows="3" placeholder="Racconta brevemente cosa farete insieme."></textarea>
+            <textarea id="studio-biblico-descrizione" aria-describedby="studio-biblico-descrizione-help" maxlength="1000" rows="3" placeholder="Racconta brevemente cosa farete insieme." autocapitalize="sentences" spellcheck="true"></textarea>
             <div id="studio-biblico-approfondimento-gruppo">
             <label for="studio-biblico-approfondimento">Approfondimento di chi guida (facoltativo)</label><small id="studio-biblico-approfondimento-help">Massimo 3000 caratteri. Non sostituisce il testo biblico: indica una spiegazione o una traccia di studio.</small>
-            <textarea id="studio-biblico-approfondimento" aria-describedby="studio-biblico-approfondimento-help" maxlength="3000" rows="5" placeholder="Puoi spiegare il contesto, le parole importanti e le domande per il gruppo. Distingui sempre i fatti dalle interpretazioni."></textarea>
+            <textarea id="studio-biblico-approfondimento" aria-describedby="studio-biblico-approfondimento-help" maxlength="3000" rows="5" placeholder="Puoi spiegare il contesto, le parole importanti e le domande per il gruppo. Distingui sempre i fatti dalle interpretazioni." autocapitalize="sentences" spellcheck="true"></textarea>
             <label for="studio-biblico-fonti">Fonti dell'approfondimento (facoltativo)</label><small id="studio-biblico-fonti-help">Massimo 2000 caratteri. Scrivi autore, titolo, edizione e link, quando disponibili.</small>
-            <textarea id="studio-biblico-fonti" aria-describedby="studio-biblico-fonti-help" maxlength="2000" rows="3" placeholder="Es. autore, titolo, editore, anno, pagina o URL."></textarea>
+            <textarea id="studio-biblico-fonti" aria-describedby="studio-biblico-fonti-help" maxlength="2000" rows="3" placeholder="Es. autore, titolo, editore, anno, pagina o URL." autocapitalize="sentences" spellcheck="true"></textarea>
             <p><strong>Nota:</strong> il brano biblico resta distinto dall'approfondimento del responsabile e dalle sue fonti. Una riflessione personale non va presentata come Parola di Dio.</p>
             </div>
             <button type="submit" id="studio-biblico-crea">Crea la stanza</button>
@@ -878,13 +878,13 @@ main > section, main [id] {
         <label for="meditazione">La mia meditazione</label>
         <textarea id="meditazione" maxlength="5000" aria-describedby="meditazione-contatore"
             placeholder="Scrivi qui la tua meditazione..."
-            rows="5"></textarea>
+            rows="5" autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="meditazione-contatore" class="contatore-caratteri">0/5000 caratteri</small>
 
         <label for="preghiera">La mia preghiera</label>
         <textarea id="preghiera" maxlength="3000" aria-describedby="preghiera-contatore"
             placeholder="Scrivi qui la tua preghiera..."
-            rows="5"></textarea>
+            rows="5" autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="preghiera-contatore" class="contatore-caratteri">0/3000 caratteri</small>
 
         <label style="display:block;margin:15px 0;padding:12px;background:#f8f3fc;border-radius:10px;">
@@ -983,7 +983,7 @@ main > section, main [id] {
     <p class="studio-biblico-privacy" role="note">Per proteggere tutti, i messaggi e le risposte vengono controllati prima della pubblicazione. Non inserire indirizzi, numeri di telefono, nomi completi, dati sanitari o informazioni che permettano di identificare te o altre persone. Questo spazio non è un servizio di emergenza e non garantisce una risposta immediata; in caso di pericolo immediato chiama il 112.</p>
     <form id="ti-ascolto-form" method="post">
         <label for="ti-ascolto-contenuto"><strong>Che cosa desideri condividere?</strong></label>
-        <textarea id="ti-ascolto-contenuto" rows="5" maxlength="2000" minlength="20" aria-describedby="ti-ascolto-limite" placeholder="Scrivi liberamente, soltanto ciò che ti senti di raccontare..." required></textarea>
+        <textarea id="ti-ascolto-contenuto" rows="5" maxlength="2000" minlength="20" aria-describedby="ti-ascolto-limite" placeholder="Scrivi liberamente, soltanto ciò che ti senti di raccontare..." required autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="ti-ascolto-limite" class="contatore-caratteri">0/2000 caratteri · minimo 20.</small>
         <label for="ti-ascolto-anonimo" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="ti-ascolto-anonimo" type="checkbox" checked>
@@ -1026,7 +1026,7 @@ main > section, main [id] {
             <option value="altro">Ho un'altra necessità di aiuto concreto</option>
         </select>
         <label for="richiesta-aiuto-contenuto"><strong>Descrivi quale aiuto concreto ti sarebbe utile</strong></label>
-        <textarea id="richiesta-aiuto-contenuto" rows="5" maxlength="2000" aria-describedby="richiesta-aiuto-contatore" placeholder="Descrivi l’aiuto pratico o l’orientamento di cui hai bisogno..." required></textarea>
+        <textarea id="richiesta-aiuto-contenuto" rows="5" maxlength="2000" aria-describedby="richiesta-aiuto-contatore" placeholder="Descrivi l’aiuto pratico o l’orientamento di cui hai bisogno..." required autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="richiesta-aiuto-contatore" aria-live="off">0/2000 caratteri</small>
         <label for="richiesta-aiuto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="richiesta-aiuto-consenso" type="checkbox" required>
@@ -1063,7 +1063,7 @@ main > section, main [id] {
         <small id="testimonianza-titolo-contatore" class="contatore-caratteri">0/120 caratteri</small>
         <label for="testimonianza-contenuto"><strong>La tua testimonianza</strong></label>
         <textarea id="testimonianza-contenuto" rows="6" maxlength="5000" aria-describedby="testimonianza-contatore"
-            placeholder="Racconta ciò che desideri condividere..." required></textarea>
+            placeholder="Racconta ciò che desideri condividere..." required autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="testimonianza-contatore" aria-live="off">0/5000 caratteri</small>
         <strong id="testimonianza-media-etichetta" style="display:block;margin-bottom:8px;">Aggiungi una foto o un video (facoltativo)</strong>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;">
@@ -1293,7 +1293,7 @@ main > section, main [id] {
         <p><em>Signore Gesù, eccomi davanti a Te. Ti adoro e ti ringrazio per il tuo amore. Perdonami dove ho sbagliato, guidami con la tua Parola e donami la forza di compiere il bene. Ti affido ciò che porto nel cuore e ricordo davanti a Te chi attraversa una prova. Insegnami ad amare come Tu ci hai amati. Sia fatta la tua volontà. Amen.</em></p>
         <p>Se lo desideri, puoi concludere con il <strong>Padre nostro</strong> (Matteo 6,9-13).</p>
         <label for="adorazione-nota-diario"><strong>Che cosa desideri custodire di questo momento?</strong></label>
-        <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" aria-describedby="adorazione-nota-diario-contatore" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..."></textarea>
+        <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" aria-describedby="adorazione-nota-diario-contatore" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..." autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="adorazione-nota-diario-contatore" aria-live="polite">0/3000 caratteri</small>
         <button id="salva-adorazione-diario" type="button">📖 Custodisci questo momento nel Diario</button>
         <p id="salva-adorazione-message" role="status" aria-live="polite"></p>
@@ -1310,7 +1310,7 @@ main > section, main [id] {
         <label for="intenzione-contenuto"><strong>Che cosa desideri affidare al Signore?</strong></label>
         <textarea id="intenzione-contenuto" rows="4"
             placeholder="Scrivi qui la tua intenzione di preghiera..."
-            maxlength="3000" aria-describedby="intenzione-contatore" required></textarea>
+            maxlength="3000" aria-describedby="intenzione-contatore" required autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="intenzione-contatore" aria-live="off">0/3000 caratteri</small>
         <button type="submit">🙏 Salva la mia intenzione</button>
     </form>
@@ -1326,7 +1326,7 @@ main > section, main [id] {
     <p class="studio-biblico-privacy" role="note"><strong>Una precisazione sulla riservatezza:</strong> la tua identità non sarà mostrata nella bacheca pubblica. Il servizio conserva però un collegamento tecnico con il tuo account per permetterti di ritrovare ed eliminare la richiesta. Quindi è anonima per gli altri visitatori, non nei dati interni del servizio.</p>
     <form id="richiesta-preghiera-form" method="post">
         <label for="richiesta-preghiera-contenuto"><strong>Per che cosa desideri che la comunità preghi?</strong></label>
-        <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" aria-describedby="richiesta-preghiera-contatore" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required></textarea>
+        <textarea id="richiesta-preghiera-contenuto" rows="4" maxlength="1500" aria-describedby="richiesta-preghiera-contatore" placeholder="Puoi scrivere una richiesta in modo semplice e senza dati personali..." required autocapitalize="sentences" spellcheck="true"></textarea>
         <small id="richiesta-preghiera-contatore" aria-live="off">0/1500 caratteri</small>
         <label for="richiesta-preghiera-anonima" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="richiesta-preghiera-anonima" type="checkbox" required>
