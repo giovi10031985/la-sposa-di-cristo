@@ -3534,7 +3534,18 @@ function creaPulsanteSegnala(tipo, idContenuto) {
     if (!utenteSessioneAttivo) return null;
     const pulsante = document.createElement("button");
     pulsante.type = "button";
+    const tipiSegnalabili = {
+        riflessione: "questa riflessione",
+        commento: "questo commento",
+        testimonianza: "questa testimonianza",
+        richiesta_preghiera: "questa richiesta di preghiera",
+        ti_ascolto_post: "questo messaggio",
+        ti_ascolto_reply: "questa risposta"
+    };
+    const descrizioneSegnalazione = tipiSegnalabili[tipo] || "questo contenuto";
     pulsante.textContent = "⚑ Segnala";
+    pulsante.setAttribute("aria-label", "Segnala " + descrizioneSegnalazione);
+    pulsante.title = "Invia una segnalazione riservata su " + descrizioneSegnalazione + ".";
     pulsante.style.cssText = "margin-top:10px;background:#eee5f4;color:#45205f;";
     pulsante.addEventListener("click", async () => {
         if (pulsante.dataset.inCorso === "true") return;
