@@ -4184,7 +4184,7 @@ document.querySelectorAll("[data-diario-spunto]").forEach((pulsante) => {
         if (!campo.value.trim()) {
             campo.value = spunto;
         } else if (!campo.value.includes(spunto)) {
-            campo.value = campo.value.trimEnd() + "\\n\\n" + spunto;
+            campo.value = campo.value.trimEnd() + "\n\n" + spunto;
         }
         categoria.value = pulsante.dataset.categoria || categoria.value;
         campo.dispatchEvent(new Event("input", { bubbles: true }));
