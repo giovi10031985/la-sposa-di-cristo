@@ -5613,10 +5613,17 @@ if (tiAscoltoForm) {
         submit.disabled = false;
     });
 }
-document.querySelector('a[href="#ti-ascolto"]')?.addEventListener("click", () => {
+document.addEventListener("click", evento => {
+    const origine = evento.target instanceof Element ? evento.target : evento.target?.parentElement;
+    if (origine?.closest('a[href="#ti-ascolto"]')) {
+        void caricaTiAscolto();
+        void caricaMieiMessaggiTiAscolto();
+    }
+});
+if (location.hash === "#ti-ascolto") {
     void caricaTiAscolto();
     void caricaMieiMessaggiTiAscolto();
-});
+}
 
 let richiestaModerazioneTiAscolto = 0;
 async function caricaModerazioneTiAscolto() {
