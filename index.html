@@ -3619,6 +3619,9 @@ function creaPulsanteSegnala(tipo, idContenuto) {
 
     pulsante.addEventListener("click", () => {
         if (pulsante.disabled) return;
+        if (!modulo.isConnected && pulsante.parentNode) {
+            pulsante.insertAdjacentElement("afterend", modulo);
+        }
         modulo.hidden = !modulo.hidden;
         pulsante.setAttribute("aria-expanded", String(!modulo.hidden));
         if (!modulo.hidden) {
@@ -3681,13 +3684,6 @@ function creaPulsanteSegnala(tipo, idContenuto) {
         }
     });
 
-    // Il modulo viene aggiunto accanto al pulsante solo quando la persona lo apre.
-    const inserisciModulo = () => {
-        if (!modulo.isConnected && pulsante.parentNode) {
-            pulsante.insertAdjacentElement("afterend", modulo);
-        }
-    };
-    pulsante.addEventListener("click", inserisciModulo);
     return pulsante;
 }
 
