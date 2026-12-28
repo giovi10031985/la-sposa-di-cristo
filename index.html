@@ -739,7 +739,7 @@ main > section, main [id] {
             placeholder="La tua email" required>
         <label for="login-password">Password</label>
         <div class="password-control">
-            <input id="login-password" type="password" autocomplete="current-password"
+            <input id="login-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"
                 placeholder="La tua password" required>
             <button type="button" class="password-toggle" data-password-target="login-password" aria-controls="login-password" aria-pressed="false">Mostra password</button>
         </div>
@@ -772,7 +772,7 @@ main > section, main [id] {
         <p>Questa operazione è irreversibile. Verranno eliminati il tuo diario, le riletture, le richieste di preghiera, i commenti, le testimonianze pubblicate (testo e allegati) e le stanze che hai creato. I contenuti e i dati collegati al tuo account non saranno recuperabili.</p>
         <form id="elimina-account-form" method="post">
             <label for="elimina-account-password">Conferma la tua password attuale</label>
-            <input id="elimina-account-password" type="password" autocomplete="current-password" required>
+            <input id="elimina-account-password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
             <label for="elimina-account-conferma">Per confermare, scrivi esattamente: ELIMINA IL MIO ACCOUNT</label>
             <input id="elimina-account-conferma" type="text" autocomplete="off" spellcheck="false" required>
             <button type="submit" class="elimina-account-button">Elimina definitivamente il mio account</button>
