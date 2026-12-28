@@ -904,8 +904,15 @@ jobs:
               ):
                   if required not in help_sql:
                       errors.append("Protezione richieste di sostegno incompleta: " + required)
-              if re.search(r"returns table\\s*\\([^)]*user_id", help_sql, re.IGNORECASE | re.DOTALL):
+              if re.search(r"returns table\s*\([^)]*user_id", help_sql, re.IGNORECASE | re.DOTALL):
                   errors.append("Le RPC delle richieste di sostegno non devono restituire user_id")
+          help_session_migration = Path("supabase/migrations/20261228144500_enforce_active_sessions_for_help_requests.sql")
+          if not help_session_migration.is_file():
+              errors.append("Migrazione di verifica delle sessioni per le richieste di sostegno non trovata")
+          else:
+              help_session_sql = help_session_migration.read_text(encoding="utf-8").lower()
+              if "is_current_session_active()" not in help_session_sql:
+                  errors.append("Le richieste di sostegno devono richiedere una sessione attiva")
           if '.from("community_help_requests")' in html_source or '.from("community_help_requests")' in html_source.lower():
               errors.append("Il browser non deve leggere direttamente la tabella delle richieste di sostegno")
           for required in (
@@ -921,7 +928,7 @@ jobs:
                   errors.append("Funzione di richiesta di sostegno mancante: " + required)
 
           if errors:
-              print("\\n".join(errors))
+              print("\n".join(errors))
               sys.exit(1)
 
           Path("inline-scripts").mkdir(exist_ok=True)
