@@ -4732,7 +4732,7 @@ collegaInvioProtetto("richiesta-preghiera-form", async (e) => {
             scheda.append(host,data,document.createElement("br"),entra);
             if(stanza.is_host===true){
                 const chiudi=document.createElement("button");chiudi.type="button";chiudi.textContent="Chiudi stanza";chiudi.style.marginLeft="8px";
-                chiudi.addEventListener("click",async()=>{chiudi.disabled=true;const {error:e}=await supabaseClient.from("studio_biblico_rooms").update({status:"closed"}).eq("id",stanza.id);if(e){message.textContent="Non è stato possibile chiudere la stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa.";await caricaStanze();}});
+                chiudi.addEventListener("click",async()=>{chiudi.disabled=true;message.textContent="Chiudo la stanza e scollego i partecipanti…";const {data:chiusura,error:e}=await supabaseClient.functions.invoke("close-study-room",{body:{studyRoomId:stanza.id}});if(e||chiusura?.closed!==true||chiusura?.disconnected!==true){message.textContent=typeof chiusura?.error==="string"?chiusura.error:"Non è stato possibile completare la chiusura della stanza. Riprova.";chiudi.disabled=false;}else{message.textContent="La stanza è stata chiusa e i partecipanti sono stati scollegati.";await caricaStanze();}});
                 scheda.appendChild(chiudi);
                 if(tipo==="studio_biblico"){
                 const modifica=document.createElement("button");modifica.type="button";modifica.textContent="Modifica approfondimento e fonti";modifica.style.marginLeft="8px";
