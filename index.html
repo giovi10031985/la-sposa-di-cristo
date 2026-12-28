@@ -529,6 +529,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <a href="#studio-biblico"><span class="nav-emoji" aria-hidden="true">🚪</span><span class="nav-label">Stanze</span></a>
     <a href="#preghiere"><span class="nav-emoji" aria-hidden="true">🙏</span><span class="nav-label">Preghiera guidata</span></a>
     <a href="#community"><span class="nav-emoji" aria-hidden="true">🤝</span><span class="nav-label">Community</span></a>
+    <a href="#ti-ascolto"><span class="nav-emoji" aria-hidden="true">🕊️</span><span class="nav-label">Ti ascolto</span></a>
     <a href="#testimonianze"><span class="nav-emoji" aria-hidden="true">💬</span><span class="nav-label">Testimonianze</span></a>
     <a href="#aiuto"><span class="nav-emoji" aria-hidden="true">🫶</span><span class="nav-label">Accanto a te</span></a>
     <div class="nav-group-label nav-group-secondary">RISERVATEZZA</div>
@@ -932,6 +933,37 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </div>
 </section>
 
+<section id="ti-ascolto">
+    <h2>🕊️ Ti ascolto</h2>
+    <blockquote class="versetto-guida-bibbia">
+        «Rallegratevi con quelli che sono nella gioia; piangete con quelli che sono nel pianto».
+        <strong>Romani 12,15</strong>
+    </blockquote>
+    <p>Uno spazio per raccontare ciò che stai attraversando e trovare ascolto nella comunità. Puoi scrivere con il tuo nome oppure in forma anonima. Anche le risposte possono essere anonime.</p>
+    <p class="studio-biblico-privacy" role="note">Per proteggere tutti, i messaggi e le risposte vengono controllati prima della pubblicazione. Non inserire indirizzi, numeri di telefono, nomi completi, dati sanitari o informazioni che permettano di identificare te o altre persone. Questo spazio non è un servizio di emergenza e non garantisce una risposta immediata; in caso di pericolo immediato chiama il 112.</p>
+    <form id="ti-ascolto-form" method="post">
+        <label for="ti-ascolto-contenuto"><strong>Che cosa desideri condividere?</strong></label>
+        <textarea id="ti-ascolto-contenuto" rows="5" maxlength="2000" minlength="20" placeholder="Scrivi liberamente, soltanto ciò che ti senti di raccontare..." required></textarea>
+        <label for="ti-ascolto-anonimo" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
+            <input id="ti-ascolto-anonimo" type="checkbox" checked>
+            <span>Desidero pubblicare in forma anonima</span>
+        </label>
+        <div id="ti-ascolto-nome-wrap" hidden>
+            <label for="ti-ascolto-nome"><strong>Nome da mostrare (facoltativo)</strong></label>
+            <input id="ti-ascolto-nome" type="text" maxlength="40" autocomplete="off" placeholder="Come desideri essere chiamato/a">
+        </div>
+        <label for="ti-ascolto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
+            <input id="ti-ascolto-consenso" type="checkbox" required>
+            <span>Confermo di non aver inserito dati personali o informazioni private e accetto la revisione prima della pubblicazione.</span>
+        </label>
+        <button type="submit">🕊️ Condividi con la comunità</button>
+    </form>
+    <p id="ti-ascolto-message" role="status" aria-live="polite"></p>
+    <h3>Le voci della comunità</h3>
+    <p>Leggi con rispetto. Se puoi, lascia un segno di vicinanza: anche poche parole sincere possono fare compagnia.</p>
+    <div id="ti-ascolto-feed" aria-live="polite"><p>Caricamento...</p></div>
+</section>
+
 <section id="aiuto">
     <h2>🫶 Chiedi aiuto, con discrezione</h2>
     <p>Non devi affrontare tutto da solo. Puoi inviare una richiesta riservata per chiedere ascolto, sostegno pratico o indicazioni su servizi e associazioni. La richiesta non viene pubblicata nella Community: sarà leggibile soltanto da chi è autorizzato alla revisione.</p>
@@ -1014,6 +1046,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <p style="font-size:14px;color:#684d78;">Prima di approvare, controlla che il testo non contenga nomi completi, recapiti, indirizzi, dati sanitari, dettagli su minori, luoghi facilmente riconoscibili o informazioni private di terze persone. Verifica anche che eventuali foto e video non rivelino targhe, documenti, schermate, geolocalizzazione o persone senza consenso. Se hai dubbi, non approvare: rifiuta il contenuto e chiedi una nuova versione priva di dati identificativi.</p>
         <p id="moderazione-message" role="status" aria-live="polite"></p>
         <div id="testimonianze-in-attesa"></div>
+        <hr>
+        <h3>🕊️ Messaggi di «Ti ascolto» in attesa</h3>
+        <p>Leggi con attenzione e approva soltanto i contenuti rispettosi e privi di dati identificativi. Se hai dubbi, non pubblicare.</p>
+        <p id="ti-ascolto-moderazione-message" role="status" aria-live="polite"></p>
+        <div id="ti-ascolto-post-in-attesa"></div>
+        <div id="ti-ascolto-reply-in-attesa"></div>
         <hr>
         <h3>💬 Commenti in attesa di revisione</h3>
         <p>Per mantenere uno spazio rispettoso, anche i commenti vengono controllati prima di essere mostrati.</p>
@@ -2512,7 +2550,8 @@ async function aggiornaAreaModerazione() {
         caricaCommentiInAttesa(),
         caricaRichiestePreghieraInAttesa(),
         caricaRichiesteAiutoInAttesa(),
-        caricaSegnalazioniCommunityInAttesa()
+        caricaSegnalazioniCommunityInAttesa(),
+        caricaModerazioneTiAscolto()
     ]);
 }
 
@@ -5234,6 +5273,173 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
     supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="INITIAL_SESSION"||evento==="SIGNED_IN")window.setTimeout(()=>void caricaStanze(),0);if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));message.textContent="La sessione è terminata."; }});
     if(location.hash==="#studio-biblico")void caricaStanze();
 })();
+
+
+// TI ASCOLTO — feed pubblico con identità non esposte e revisione preventiva.
+let richiestaTiAscoltoAttiva = 0;
+async function caricaTiAscolto() {
+    const idRichiesta = ++richiestaTiAscoltoAttiva;
+    const feed = document.getElementById("ti-ascolto-feed");
+    if (!feed) return;
+    feed.textContent = "Caricamento delle voci della comunità...";
+    let risultato;
+    try { risultato = await supabaseClient.rpc("list_ti_ascolto_feed"); }
+    catch (errore) {
+        if (idRichiesta === richiestaTiAscoltoAttiva) feed.textContent = "Connessione non disponibile. Riprova più tardi.";
+        return;
+    }
+    if (idRichiesta !== richiestaTiAscoltoAttiva) return;
+    if (risultato.error) { feed.textContent = "Non riesco a caricare i messaggi in questo momento."; return; }
+    feed.replaceChildren();
+    const posts = risultato.data || [];
+    if (!posts.length) {
+        feed.textContent = "Qui troverai le parole condivise dalla comunità. Se desideri, puoi essere tra le prime persone a raccontarsi. ❤️";
+        return;
+    }
+    const sessionResult = await supabaseClient.auth.getUser().catch(() => null);
+    const currentUser = sessionResult?.data?.user || null;
+    for (const post of posts) {
+        const card = document.createElement("article");
+        card.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:14px 0;";
+        const author = document.createElement("strong");
+        author.textContent = post.author_label || "Una voce della comunità";
+        const date = document.createElement("small");
+        date.style.cssText = "display:block;color:#684d78;margin:4px 0 10px;";
+        date.textContent = post.created_at ? new Date(post.created_at).toLocaleDateString("it-IT") : "";
+        const content = document.createElement("p");
+        content.style.whiteSpace = "pre-wrap";
+        content.textContent = post.content || "";
+        card.append(author, date, content);
+        const repliesBox = document.createElement("div");
+        repliesBox.style.cssText = "border-top:1px solid #eadcf2;margin-top:12px;padding-top:10px;";
+        const repliesTitle = document.createElement("h4");
+        repliesTitle.textContent = "💬 Risposte e vicinanza";
+        repliesBox.appendChild(repliesTitle);
+        const replyResult = await supabaseClient.rpc("list_ti_ascolto_replies", {p_post_id:post.id}).catch(() => null);
+        if (replyResult?.error || !replyResult?.data) {
+            const p = document.createElement("p"); p.textContent = "Le risposte non sono disponibili in questo momento."; repliesBox.appendChild(p);
+        } else if (!replyResult.data.length) {
+            const p = document.createElement("p"); p.textContent = "Non ci sono ancora risposte. Se puoi, fai sentire la tua vicinanza."; repliesBox.appendChild(p);
+        } else {
+            replyResult.data.forEach(reply => {
+                const row = document.createElement("div");
+                row.style.cssText = "background:#fff;border-radius:8px;padding:10px;margin:8px 0;";
+                const who = document.createElement("strong"); who.textContent = reply.author_label || "Una voce della comunità";
+                const body = document.createElement("p"); body.style.whiteSpace = "pre-wrap"; body.textContent = reply.content || "";
+                const when = document.createElement("small"); when.textContent = reply.created_at ? new Date(reply.created_at).toLocaleDateString("it-IT") : "";
+                row.append(who, body, when); repliesBox.appendChild(row);
+            });
+        }
+        if (currentUser && utenteSessioneAttivo === currentUser.id) {
+            const form = document.createElement("form");
+            form.style.cssText = "margin-top:12px;";
+            const label = document.createElement("label"); label.textContent = "Se vuoi, lascia una parola di vicinanza.";
+            const area = document.createElement("textarea"); area.rows = 2; area.maxLength = 1200; area.required = true; area.placeholder = "Ti sono vicino/a...";
+            const anonLabel = document.createElement("label"); anonLabel.style.cssText = "display:flex;gap:8px;align-items:center;margin:8px 0;";
+            const anon = document.createElement("input"); anon.type = "checkbox"; anon.checked = true;
+            const anonText = document.createElement("span"); anonText.textContent = "Rispondi in forma anonima"; anonLabel.append(anon, anonText);
+            const name = document.createElement("input"); name.type = "text"; name.maxLength = 40; name.placeholder = "Nome da mostrare (facoltativo)"; name.hidden = true; name.style.marginBottom = "8px";
+            anon.addEventListener("change", () => { name.hidden = anon.checked; });
+            const send = document.createElement("button"); send.type = "submit"; send.textContent = "Invia risposta";
+            const status = document.createElement("small"); status.setAttribute("role","status");
+            form.append(label, area, anonLabel, name, send, status);
+            form.addEventListener("submit", async ev => {
+                ev.preventDefault();
+                const text = area.value.trim();
+                if (text.length < 1 || text.length > 1200) { status.textContent = "La risposta deve contenere da 1 a 1200 caratteri."; return; }
+                send.disabled = true; status.textContent = "Invio in corso...";
+                const check = await supabaseClient.auth.getUser();
+                if (check.error || check.data?.user?.id !== currentUser.id || utenteSessioneAttivo !== currentUser.id) {
+                    status.textContent = "La sessione è cambiata. Accedi nuovamente."; send.disabled = false; return;
+                }
+                const {error} = await supabaseClient.from("ti_ascolto_replies").insert({
+                    post_id:post.id, user_id:currentUser.id, content:text,
+                    is_anonymous:anon.checked, display_name:anon.checked ? null : (name.value.trim() || null), status:"pending"
+                });
+                if (error) { status.textContent = "Non è stato possibile inviare la risposta. Riprova."; send.disabled = false; return; }
+                area.value = ""; name.value = ""; status.textContent = "Grazie. La risposta sarà visibile dopo la revisione.";
+                send.disabled = false;
+            });
+            repliesBox.appendChild(form);
+        } else {
+            const login = document.createElement("p"); login.textContent = "Accedi per lasciare una risposta."; repliesBox.appendChild(login);
+        }
+        card.appendChild(repliesBox);
+        feed.appendChild(card);
+    }
+}
+
+const tiAscoltoForm = document.getElementById("ti-ascolto-form");
+if (tiAscoltoForm) {
+    const anon = document.getElementById("ti-ascolto-anonimo");
+    const nameWrap = document.getElementById("ti-ascolto-nome-wrap");
+    anon.addEventListener("change", () => { nameWrap.hidden = anon.checked; });
+    tiAscoltoForm.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        const msg = document.getElementById("ti-ascolto-message");
+        const submit = tiAscoltoForm.querySelector('button[type="submit"]');
+        const content = document.getElementById("ti-ascolto-contenuto").value.trim();
+        const displayName = document.getElementById("ti-ascolto-nome").value.trim();
+        if (content.length < 20 || content.length > 2000) { msg.textContent = "Il messaggio deve contenere da 20 a 2000 caratteri."; return; }
+        if (!anon.checked && displayName && displayName.length < 2) { msg.textContent = "Il nome deve contenere almeno 2 caratteri."; return; }
+        const {data:sessionData,error:sessionError} = await supabaseClient.auth.getUser();
+        const currentUser = sessionData?.user;
+        if (sessionError || !currentUser || utenteSessioneAttivo !== currentUser.id) { msg.textContent = "Per condividere un messaggio devi prima accedere."; return; }
+        if (!document.getElementById("ti-ascolto-consenso").checked) { msg.textContent = "Conferma di aver letto le indicazioni sulla privacy."; return; }
+        submit.disabled = true; msg.textContent = "Invio in corso...";
+        const {error} = await supabaseClient.from("ti_ascolto_posts").insert({
+            user_id:currentUser.id, content, is_anonymous:anon.checked,
+            display_name:anon.checked ? null : (displayName || null), status:"pending"
+        });
+        if (error) { msg.textContent = "Non è stato possibile inviare il messaggio. Riprova."; submit.disabled = false; return; }
+        tiAscoltoForm.reset(); anon.checked = true; nameWrap.hidden = true;
+        msg.textContent = "Il tuo messaggio è stato inviato. Sarà pubblicato soltanto dopo la revisione. ❤️";
+        submit.disabled = false;
+    });
+}
+document.querySelector('a[href="#ti-ascolto"]')?.addEventListener("click", caricaTiAscolto);
+
+let richiestaModerazioneTiAscolto = 0;
+async function caricaModerazioneTiAscolto() {
+    const id = ++richiestaModerazioneTiAscolto;
+    const postBox = document.getElementById("ti-ascolto-post-in-attesa");
+    const replyBox = document.getElementById("ti-ascolto-reply-in-attesa");
+    const message = document.getElementById("ti-ascolto-moderazione-message");
+    if (!postBox || !replyBox || !message) return;
+    postBox.replaceChildren(); replyBox.replaceChildren();
+    const [postsResult,repliesResult] = await Promise.all([
+        supabaseClient.rpc("list_pending_ti_ascolto_posts"),
+        supabaseClient.rpc("list_pending_ti_ascolto_replies")
+    ]);
+    if (id !== richiestaModerazioneTiAscolto) return;
+    if (postsResult.error || repliesResult.error) { message.textContent = "Non è stato possibile caricare la coda di revisione."; return; }
+    message.textContent = "";
+    const renderQueue = (items, box, kind) => {
+        if (!items.length) { box.textContent = kind === "post" ? "Nessun nuovo messaggio in attesa." : "Nessuna risposta in attesa."; return; }
+        items.forEach(item => {
+            const card = document.createElement("article");
+            card.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:14px;margin:10px 0;";
+            const who = document.createElement("strong"); who.textContent = item.is_anonymous ? "Una voce anonima" : (item.display_name || "Nome non indicato");
+            const body = document.createElement("p"); body.style.whiteSpace = "pre-wrap"; body.textContent = item.content || "";
+            const date = document.createElement("small"); date.textContent = item.created_at ? new Date(item.created_at).toLocaleString("it-IT") : "";
+            const actions = document.createElement("div"); actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+            for (const approve of [true,false]) {
+                const button = document.createElement("button"); button.type = "button"; button.textContent = approve ? "Approva" : "Rifiuta";
+                button.addEventListener("click", async () => {
+                    button.disabled = true;
+                    const {data,error} = await supabaseClient.rpc("moderate_ti_ascolto_item",{p_kind:kind,p_item_id:item.id,p_approve:approve});
+                    if (error || data !== true) { message.textContent = "Non è stato possibile completare la revisione."; button.disabled = false; return; }
+                    await caricaModerazioneTiAscolto(); await caricaTiAscolto();
+                });
+                actions.appendChild(button);
+            }
+            card.append(who,date,body,actions); box.appendChild(card);
+        });
+    };
+    renderQueue(postsResult.data || [],postBox,"post");
+    renderQueue(repliesResult.data || [],replyBox,"reply");
+}
+
 </script>
 
 </body>
