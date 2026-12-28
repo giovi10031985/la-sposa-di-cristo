@@ -5092,8 +5092,15 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         }
     };
 
+    const risolviSezione = (id) => {
+        const destinazione = document.getElementById(id);
+        if (!destinazione) return null;
+        return sezioni.find((sezione) => sezione === destinazione)
+            || destinazione.closest("main > section[id]");
+    };
+
     const mostraSezione = (id, portaInVista = false) => {
-        const attiva = sezioni.find((sezione) => sezione.id === id) || sezioni.find((sezione) => sezione.id === "home") || sezioni[0];
+        const attiva = risolviSezione(id) || sezioni.find((sezione) => sezione.id === "home") || sezioni[0];
         sezioni.forEach((sezione) => {
             const selezionata = sezione === attiva;
             sezione.hidden = !selezionata;
@@ -5104,11 +5111,19 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             else link.removeAttribute("aria-current");
         });
         if (portaInVista) {
-            window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-            const titolo = attiva.querySelector("h2");
-            if (titolo) {
-                titolo.setAttribute("tabindex", "-1");
-                titolo.focus({ preventScroll: true });
+            const destinazione = document.getElementById(id);
+            const comportamento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+            if (destinazione && destinazione !== attiva) {
+                destinazione.setAttribute("tabindex", "-1");
+                destinazione.scrollIntoView({ behavior: comportamento, block: "start" });
+                destinazione.focus({ preventScroll: true });
+            } else {
+                window.scrollTo({ top: 0, behavior: comportamento });
+                const titolo = attiva.querySelector("h2");
+                if (titolo) {
+                    titolo.setAttribute("tabindex", "-1");
+                    titolo.focus({ preventScroll: true });
+                }
             }
         }
     };
@@ -5120,7 +5135,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         if (!link || link.classList.contains("skip-link") || link.hasAttribute("download")) return;
         if (link.target && link.target !== "_self") return;
         const id = leggiIdDaLink(link);
-        if (!id || !sezioni.some((sezione) => sezione.id === id)) return;
+        if (!id || !risolviSezione(id)) return;
         evento.preventDefault();
         if (window.location.hash !== "#" + id) history.pushState(null, "", "#" + id);
         mostraSezione(id, true);
