@@ -5123,6 +5123,10 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             if (link.getAttribute("href") === "#" + attiva.id) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
+        // Aggiorna il titolo della scheda in base alla sezione, così è più facile
+        // riconoscere il punto della piattaforma anche con lettori di schermo.
+        const titoloSezione = attiva.querySelector("h2");
+        if (titoloSezione) document.title = `${titoloSezione.textContent.trim()} | La Sposa di Cristo`;
         if (portaInVista) {
             const destinazione = document.getElementById(id);
             const comportamento = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
