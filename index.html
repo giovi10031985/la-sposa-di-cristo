@@ -3599,6 +3599,20 @@ function creaPulsanteSegnala(tipo, idContenuto) {
     etichettaDettagli.appendChild(dettagli);
     modulo.appendChild(etichettaDettagli);
 
+    const contatoreDettagli = document.createElement("small");
+    contatoreDettagli.textContent = "0/1000 caratteri.";
+    contatoreDettagli.setAttribute("aria-live", "polite");
+    contatoreDettagli.style.cssText = "display:block;margin-top:4px;color:#684d78;";
+    dettagli.setAttribute("aria-describedby", "istruzioni-segnalazione-dettaglio-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()));
+    const istruzioniDettagli = document.createElement("small");
+    istruzioniDettagli.id = dettagli.getAttribute("aria-describedby");
+    istruzioniDettagli.textContent = "Descrivi soltanto ciò che serve a capire il problema. Non inserire nomi, recapiti o altri dati personali.";
+    istruzioniDettagli.style.cssText = "display:block;margin-top:4px;color:#684d78;";
+    modulo.append(istruzioniDettagli, contatoreDettagli);
+    dettagli.addEventListener("input", () => {
+        contatoreDettagli.textContent = dettagli.value.length + "/1000 caratteri.";
+    });
+
     const messaggio = document.createElement("p");
     messaggio.setAttribute("role", "status");
     messaggio.setAttribute("aria-live", "polite");
