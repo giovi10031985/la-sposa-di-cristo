@@ -518,6 +518,19 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 .diario-rilettura-form button[type="submit"] { background: #dcecdf; font-weight: 650; }
 .diario-rilettura-form button:disabled { opacity: .6; cursor: wait; }
 
+/* Rispetta le preferenze di accessibilità e rende raggiungibili i contenuti interni. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+main > section, main [id] {
+    scroll-margin-top: 16px;
+}
+
 </style>
 </head>
 
