@@ -223,6 +223,12 @@ button[hidden] { display: none; }
 .stanza-adorazione h4 { margin:0 0 8px; color:#5b287d; }
 .stanza-stato { display:inline-block; margin-top:8px; padding:4px 9px; border-radius:20px; background:#f1e8f7; color:#684d78; font-size:12px; font-weight:700; }
 .contatore-caratteri { display:block; margin:-9px 0 12px; color:#725d7d; font-size:12px; text-align:right; }
+.diario-spunti { margin:12px 0 18px; padding:12px; border:1px solid #e7d9ee; border-radius:12px; background:#fbf8fd; }
+.diario-spunti summary { color:#5b287d; font-weight:700; cursor:pointer; }
+.diario-spunti p { margin:8px 0; color:#725d7d; font-size:13px; }
+.diario-spunti-elenco { display:flex; flex-wrap:wrap; gap:8px; }
+.diario-spunti-elenco button { padding:9px 12px; border:1px solid #e1d2e9; border-radius:18px; background:#fff; color:#45205f; cursor:pointer; font:inherit; font-size:13px; }
+.diario-spunti-elenco button:focus-visible { outline:3px solid #9b65b5; outline-offset:2px; }
 @media (prefers-reduced-motion: reduce) { .mani-preghiera, .luce-emblema { animation: none; } }
 
 
@@ -747,6 +753,17 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
             <option value="preghiera">🙏 Una preghiera</option>
         </select>
         <small>La categoria ti aiuterà a ritrovare più facilmente i tuoi momenti con i filtri del diario.</small>
+
+        <details class="diario-spunti">
+            <summary>🌿 Se non sai da dove iniziare, scegli uno spunto (facoltativo)</summary>
+            <p>Puoi usarlo come inizio e continuare liberamente con le tue parole.</p>
+            <div class="diario-spunti-elenco">
+                <button type="button" data-diario-spunto data-categoria="pensiero" data-destino="meditazione" data-testo="Oggi voglio fermarmi a raccontare a Dio...">💭 Un pensiero che porto con me</button>
+                <button type="button" data-diario-spunto data-categoria="meditazione" data-destino="meditazione" data-testo="Un versetto che oggi mi accompagna è... Mi fa riflettere perché...">📖 Una Parola che mi accompagna</button>
+                <button type="button" data-diario-spunto data-categoria="preghiera" data-destino="preghiera" data-testo="Signore, oggi affido a Te...">🙏 Qualcosa che affido a Dio</button>
+                <button type="button" data-diario-spunto data-categoria="pensiero" data-destino="meditazione" data-testo="Oggi desidero ringraziare Dio per...">🌻 Un motivo per ringraziare</button>
+            </div>
+        </details>
 
         <label for="titolo">Dai un titolo a questo momento</label>
         <input id="titolo" type="text"
@@ -4155,6 +4172,24 @@ selettorePubblicazione?.addEventListener("change", () => {
         checkboxConfermaPubblicazione.required = condivisioneAttiva;
         if (!condivisioneAttiva) checkboxConfermaPubblicazione.checked = false;
     }
+});
+
+// SPUNTI FACOLTATIVI PER INIZIARE A SCRIVERE NEL DIARIO.
+document.querySelectorAll("[data-diario-spunto]").forEach((pulsante) => {
+    pulsante.addEventListener("click", () => {
+        const campo = document.getElementById(pulsante.dataset.destino);
+        const categoria = document.getElementById("diario-nuova-categoria");
+        if (!campo || !categoria) return;
+        const spunto = pulsante.dataset.testo || "";
+        if (!campo.value.trim()) {
+            campo.value = spunto;
+        } else if (!campo.value.includes(spunto)) {
+            campo.value = campo.value.trimEnd() + "\\n\\n" + spunto;
+        }
+        categoria.value = pulsante.dataset.categoria || categoria.value;
+        campo.dispatchEvent(new Event("input", { bubbles: true }));
+        campo.focus();
+    });
 });
 
 // SALVA NEL DIARIO SPIRITUALE
