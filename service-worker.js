@@ -45,7 +45,7 @@ self.addEventListener("fetch", (event) => {
           const isPublicHtml = response.ok
             && response.type === "basic"
             && contentType.toLowerCase().includes("text/html")
-            && !/\\b(no-store|private)\\b/i.test(cacheControl)
+            && !/\b(no-store|private)\b/i.test(cacheControl)
             && !response.redirected;
           if (isPublicHtml) {
             const copy = response.clone();
