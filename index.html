@@ -723,9 +723,10 @@ main > section, main [id] {
         <label for="signup-password-confirm">Conferma la password</label>
         <div class="password-control">
             <input id="signup-password-confirm" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"
-                placeholder="Ripeti la password" minlength="8" required>
+                placeholder="Ripeti la password" minlength="8" aria-describedby="signup-password-confirm-help" required>
             <button type="button" class="password-toggle" data-password-target="signup-password-confirm" aria-controls="signup-password-confirm" aria-pressed="false">Mostra password</button>
         </div>
+        <small id="signup-password-confirm-help">Ripeti la stessa password scelta sopra.</small>
         <button type="submit">Registrati</button>
     </form>
     <p class="auth-istruzioni-primo-accesso">Dopo la registrazione, controlla la posta in arrivo e apri il link di conferma che riceverai via email. Se non lo trovi, controlla anche Spam o Posta indesiderata. Solo dopo la conferma potrai accedere.</p>
@@ -758,9 +759,10 @@ main > section, main [id] {
         <label for="conferma-nuova-password">Conferma la nuova password</label>
         <div class="password-control">
             <input id="conferma-nuova-password" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"
-                minlength="8" required>
+                minlength="8" aria-describedby="conferma-nuova-password-help" required>
             <button type="button" class="password-toggle" data-password-target="conferma-nuova-password" aria-controls="conferma-nuova-password" aria-pressed="false">Mostra password</button>
         </div>
+        <small id="conferma-nuova-password-help">Inserisci nuovamente la nuova password per evitare errori di digitazione.</small>
         <button type="submit">Salva la nuova password</button>
     </form>
 
