@@ -11,7 +11,9 @@ create index if not exists community_prayer_supports_user_idx
 alter table public.community_prayer_supports enable row level security;
 revoke all on table public.community_prayer_supports from public,anon,authenticated;
 
-create or replace function public.list_approved_prayer_requests()
+drop function if exists public.list_approved_prayer_requests();
+
+create function public.list_approved_prayer_requests()
 returns table(id uuid,content text,created_at timestamptz,prayer_count bigint,i_am_praying boolean)
 language sql stable security definer set search_path = '' as $function$
   select r.id,r.content,r.created_at,
