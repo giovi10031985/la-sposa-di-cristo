@@ -364,7 +364,7 @@ jobs:
               "intercessione inclusa nella preghiera guidata": r'<li><strong>Intercedi:</strong>',
               "intenzioni personali distinte dalle richieste comunitarie": r'id="intenzione-form"[\s\S]*?id="richiesta-preghiera-form"',
               "avviso contro la condivisione di dati personali": r'non inserire nomi completi, indirizzi, numeri di telefono, diagnosi',
-              "richieste comunitarie senza identificativi account nel client": r'\.select\("id, content, created_at"\)[\s\S]*?\.eq\("approved", true\)',
+              "richieste comunitarie senza identificativi account nel client": r'\.rpc\("list_approved_prayer_requests"\)',
               "avviso chiaro che la richiesta è anonima": r'condividere una richiesta con la comunità in forma anonima[\s\S]*?non verranno mostrati il tuo nome, il tuo profilo o il tuo identificativo',
               "etichetta anonima sulle richieste pubblicate": r'etichetta\.textContent\s*=\s*"🙏 Richiesta anonima"',
               "conferma obbligatoria di anonimato prima dell'invio": r'id="richiesta-preghiera-anonima"\s+type="checkbox"\s+required',
