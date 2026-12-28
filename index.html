@@ -2861,6 +2861,13 @@ async function caricaMieRichiesteAiuto() {
         data.textContent = new Date(richiesta.created_at).toLocaleDateString("it-IT");
         const stato = document.createElement("p");
         stato.textContent = stati[richiesta.status] || "Stato non disponibile";
+        if (richiesta.has_unread_reply) {
+            const avvisoNuovo = document.createElement("p");
+            avvisoNuovo.textContent = "🔔 Hai una nuova risposta riservata.";
+            avvisoNuovo.style.cssText = "font-weight:700;color:#5b287d;background:#f1e7f7;padding:9px 12px;border-radius:8px;";
+            avvisoNuovo.setAttribute("role", "status");
+            scheda.appendChild(avvisoNuovo);
+        }
         const elimina = document.createElement("button");
         elimina.type = "button";
         elimina.textContent = "🗑️ Elimina la mia richiesta";
@@ -2920,6 +2927,13 @@ async function caricaRichiesteAiutoInAttesa() {
         scheda.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:10px;padding:15px;margin:12px 0;";
         const titolo = document.createElement("strong");
         titolo.textContent = (categorie[richiesta.category] || "Richiesta") + (richiesta.status === "in_carico" ? " · In carico" : " · Nuova");
+        if (richiesta.has_unread_reply) {
+            const avvisoNuovo = document.createElement("p");
+            avvisoNuovo.textContent = "🔔 Nuovo messaggio del richiedente";
+            avvisoNuovo.style.cssText = "font-weight:700;color:#5b287d;background:#f1e7f7;padding:9px 12px;border-radius:8px;";
+            avvisoNuovo.setAttribute("role", "status");
+            scheda.appendChild(avvisoNuovo);
+        }
         const testo = document.createElement("p");
         testo.textContent = richiesta.content || "";
         const data = document.createElement("small");
