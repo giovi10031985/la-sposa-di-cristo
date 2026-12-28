@@ -2574,7 +2574,8 @@ async function caricaSegnalazioniCommunityInAttesa() {
     }
     const etichetteTipo = {
         riflessione: "Riflessione", commento: "Commento", testimonianza: "Testimonianza",
-        richiesta_preghiera: "Richiesta di preghiera"
+        richiesta_preghiera: "Richiesta di preghiera",
+        ti_ascolto_post: "Messaggio · Ti ascolto", ti_ascolto_reply: "Risposta · Ti ascolto"
     };
     const etichetteMotivo = {
         dati_personali: "Dati personali o informazioni private",
@@ -5514,6 +5515,8 @@ async function caricaTiAscolto() {
         content.style.whiteSpace = "pre-wrap";
         content.textContent = post.content || "";
         card.append(author, date, content);
+        const reportPost = creaPulsanteSegnala("ti_ascolto_post", post.id);
+        if (reportPost) card.appendChild(reportPost);
         const repliesBox = document.createElement("div");
         repliesBox.style.cssText = "border-top:1px solid #eadcf2;margin-top:12px;padding-top:10px;";
         const repliesTitle = document.createElement("h4");
@@ -5531,7 +5534,10 @@ async function caricaTiAscolto() {
                 const who = document.createElement("strong"); who.textContent = reply.author_label || "Una voce della comunità";
                 const body = document.createElement("p"); body.style.whiteSpace = "pre-wrap"; body.textContent = reply.content || "";
                 const when = document.createElement("small"); when.textContent = reply.created_at ? new Date(reply.created_at).toLocaleDateString("it-IT") : "";
-                row.append(who, body, when); repliesBox.appendChild(row);
+                row.append(who, body, when);
+                const reportReply = creaPulsanteSegnala("ti_ascolto_reply", reply.id);
+                if (reportReply) row.appendChild(reportReply);
+                repliesBox.appendChild(row);
             });
         }
         if (currentUser && utenteSessioneAttivo === currentUser.id) {
