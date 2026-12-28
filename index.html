@@ -5763,21 +5763,27 @@ if (tiAscoltoForm) {
         if (content.length < 20 || content.length > 2000) { msg.textContent = "Il messaggio deve contenere da 20 a 2000 caratteri."; return; }
         if (!anon.checked && displayName && displayName.length < 2) { msg.textContent = "Il nome deve contenere almeno 2 caratteri."; return; }
         if (!document.getElementById("ti-ascolto-consenso").checked) { msg.textContent = "Conferma di aver letto le indicazioni sulla privacy."; return; }
-        // Blocca subito il doppio invio, anche mentre viene verificata la sessione.
+        // Blocca il doppio invio e impedisce modifiche ai campi mentre i dati sono in verifica/invio.
+        const formControls = Array.from(tiAscoltoForm.querySelectorAll("textarea, input"));
+        const riattivaModulo = () => {
+            formControls.forEach(control => { control.disabled = false; });
+            submit.disabled = false;
+        };
         submit.disabled = true;
+        formControls.forEach(control => { control.disabled = true; });
         msg.textContent = "Verifica della sessione...";
         let sessionData, sessionError;
         try {
             ({data:sessionData,error:sessionError} = await supabaseClient.auth.getUser());
         } catch (errore) {
             msg.textContent = "Connessione non disponibile. Riprova tra poco.";
-            submit.disabled = false;
+            riattivaModulo();
             return;
         }
         const currentUser = sessionData?.user;
         if (sessionError || !currentUser || utenteSessioneAttivo !== currentUser.id) {
             msg.textContent = "Per condividere un messaggio devi prima accedere.";
-            submit.disabled = false;
+            riattivaModulo();
             return;
         }
         msg.textContent = "Invio in corso...";
@@ -5788,12 +5794,12 @@ if (tiAscoltoForm) {
             });
             if (error) {
                 msg.textContent = "Non è stato possibile inviare il messaggio. Riprova.";
-                submit.disabled = false;
+                riattivaModulo();
                 return;
             }
         } catch (errore) {
             msg.textContent = "Connessione non disponibile: il messaggio non è stato inviato. Riprova.";
-            submit.disabled = false;
+            riattivaModulo();
             return;
         }
         tiAscoltoForm.reset(); anon.checked = true; nameWrap.hidden = true;
@@ -5806,7 +5812,7 @@ if (tiAscoltoForm) {
             // L'invio è riuscito: un problema nel ricaricare l'elenco non deve
             // trasformare il successo in un falso errore né bloccare il modulo.
         }
-        submit.disabled = false;
+        riattivaModulo();
     });
 }
 document.addEventListener("click", evento => {
