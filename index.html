@@ -870,7 +870,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     </form>
     <p id="richiesta-aiuto-message" role="status" aria-live="polite"></p>
     <h3>Le mie richieste di sostegno</h3>
-    <p>Puoi controllare lo stato delle richieste inviate ed eliminare quelle che non desideri più conservare.</p>
+    <p>Puoi controllare lo stato delle richieste, leggere le risposte dei moderatori e continuare qui una conversazione riservata. I messaggi sono visibili soltanto a te e ai moderatori autorizzati; non viene mostrato il nome del moderatore.</p>
     <div id="mie-richieste-aiuto-elenco" aria-live="polite"><p>Accedi per vedere le tue richieste riservate.</p></div>
 </section>
 
@@ -2743,6 +2743,84 @@ async function caricaMieRichiestePreghiera() {
     });
 }
 
+function aggiungiConversazioneAiuto(requestId, scheda, isModerator = false) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "💬 Apri conversazione riservata";
+    toggle.style.cssText = "margin-top:10px;padding:10px 15px;border:0;border-radius:20px;background:#eadcf2;color:#45205f;cursor:pointer;";
+    const pannello = document.createElement("section");
+    pannello.hidden = true;
+    pannello.style.cssText = "margin-top:12px;padding:12px;background:#f8f3fc;border-radius:10px;";
+    const elenco = document.createElement("div");
+    elenco.setAttribute("aria-live", "polite");
+    const form = document.createElement("form");
+    const campo = document.createElement("textarea");
+    campo.rows = 3; campo.maxLength = 2000; campo.required = true;
+    campo.placeholder = "Scrivi un messaggio riservato...";
+    campo.setAttribute("aria-label", "Messaggio riservato");
+    campo.style.cssText = "width:100%;box-sizing:border-box;margin:8px 0;padding:10px;border:1px solid #cdb8dc;border-radius:8px;";
+    const invia = document.createElement("button");
+    invia.type = "submit"; invia.textContent = "Invia messaggio";
+    const avviso = document.createElement("p");
+    avviso.setAttribute("role", "status"); avviso.setAttribute("aria-live", "polite");
+    form.append(campo, invia); pannello.append(elenco, form, avviso); scheda.append(toggle, pannello);
+    let caricata = false, caricamento = false;
+    const mostraMessaggi = async () => {
+        if (caricamento) return;
+        caricamento = true; elenco.textContent = "Caricamento della conversazione...";
+        try {
+            if (isModerator) {
+                if (!(await verificaSessioneModeratore())) throw new Error("Sessione non valida.");
+            } else {
+                const sessione = await supabaseClient.auth.getUser();
+                if (sessione.error || !sessione.data?.user || sessione.data.user.id !== utenteSessioneAttivo) throw new Error("Accedi nuovamente.");
+            }
+            const { data, error } = await supabaseClient.rpc("list_community_help_messages", { p_request_id: requestId });
+            if (error) throw error;
+            elenco.replaceChildren();
+            if (!data?.length) {
+                const vuoto = document.createElement("p");
+                vuoto.textContent = "La conversazione è iniziata. Puoi scrivere qui in modo riservato.";
+                elenco.appendChild(vuoto);
+            } else data.forEach(messaggio => {
+                const riga = document.createElement("article");
+                riga.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:9px;padding:10px;margin:8px 0;";
+                const autore = document.createElement("strong");
+                autore.textContent = messaggio.sender_kind === "moderatore" ? "🫶 Un moderatore" : "Tu";
+                const contenuto = document.createElement("p");
+                contenuto.style.whiteSpace = "pre-wrap"; contenuto.textContent = messaggio.content || "";
+                const dataMsg = document.createElement("small");
+                dataMsg.textContent = new Date(messaggio.created_at).toLocaleString("it-IT");
+                riga.append(autore, contenuto, dataMsg); elenco.appendChild(riga);
+            });
+            caricata = true; avviso.textContent = "";
+        } catch (errore) {
+            elenco.textContent = "Non è stato possibile caricare la conversazione. Verifica l'accesso e riprova.";
+        } finally { caricamento = false; }
+    };
+    toggle.addEventListener("click", async () => {
+        pannello.hidden = !pannello.hidden;
+        toggle.textContent = pannello.hidden ? "💬 Apri conversazione riservata" : "Chiudi conversazione";
+        if (!pannello.hidden && !caricata) await mostraMessaggi();
+    });
+    form.addEventListener("submit", async evento => {
+        evento.preventDefault();
+        const contenuto = campo.value.trim();
+        if (!contenuto || contenuto.length > 2000 || invia.disabled) return;
+        invia.disabled = true; avviso.textContent = "Invio in corso...";
+        try {
+            if (isModerator && !(await verificaSessioneModeratore())) throw new Error("Sessione non valida.");
+            const { data, error } = await supabaseClient.rpc("send_community_help_message", { p_request_id: requestId, p_content: contenuto });
+            if (error || data !== true) throw error || new Error("Invio non riuscito.");
+            campo.value = ""; avviso.textContent = "Messaggio inviato in modo riservato.";
+            caricata = false; await mostraMessaggi();
+            if (isModerator) await caricaRichiesteAiutoInAttesa();
+        } catch (errore) {
+            avviso.textContent = "Non è stato possibile inviare il messaggio. Controlla che la conversazione sia ancora aperta e riprova.";
+        } finally { invia.disabled = false; }
+    });
+}
+
 async function caricaMieRichiesteAiuto() {
     const idRichiesta = ++richiestaMieAiutoAttiva;
     const elenco = document.getElementById("mie-richieste-aiuto-elenco");
@@ -2815,6 +2893,7 @@ async function caricaMieRichiesteAiuto() {
             }
         });
         scheda.append(titolo, testo, data, stato, elimina);
+        aggiungiConversazioneAiuto(richiesta.id, scheda, false);
         elenco.appendChild(scheda);
     }
 }
@@ -2878,6 +2957,7 @@ async function caricaRichiesteAiutoInAttesa() {
         if (richiesta.status === "pending") azioni.appendChild(creaAzione("🤝 Prendi in carico", "in_carico"));
         azioni.appendChild(creaAzione("✓ Chiudi richiesta", "chiusa"));
         scheda.append(titolo, testo, data, azioni);
+        aggiungiConversazioneAiuto(richiesta.id, scheda, true);
         elenco.appendChild(scheda);
     }
 }
