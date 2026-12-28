@@ -365,6 +365,21 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 }
 .diario-feed-intestazione h3 { margin-bottom: 6px; color: #542b69; }
 .diario-feed-intestazione p { color: #65586b; font-size: .94rem; }
+.diario-vuoto {
+    position: relative; z-index: 1; padding: 24px 18px; text-align: center;
+    border: 1px dashed #d9c7e2; border-radius: 17px; background: #fcf9fd;
+}
+.diario-vuoto-simbolo { display: block; margin-bottom: 8px; font-size: 1.8rem; }
+.diario-vuoto h4 { margin: 0 0 8px; color: #542b69; font-size: 1.02rem; }
+.diario-vuoto p { max-width: 430px; margin: 0 auto 14px; color: #65586b; line-height: 1.55; }
+.diario-vuoto-inizia {
+    padding: 10px 16px; border: 0; border-radius: 22px;
+    background: #5b287d; color: #fff; font: inherit; cursor: pointer;
+}
+.diario-vuoto-inizia:focus-visible { outline: 3px solid #b995c8; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .diario-vuoto-inizia { scroll-behavior: auto; }
+}
 .diario-feed {
     display: grid; gap: 18px; position: relative; padding-left: 18px;
 }
@@ -1624,7 +1639,29 @@ async function caricaDiario() {
     mostraRiflessioniHome(soleRiflessioni, true);
 
     if (soleRiflessioni.length === 0) {
-        message.textContent = "Il tuo diario è ancora vuoto. Puoi salvare qui la tua prima riflessione. ❤️";
+        message.textContent = "Il tuo diario è ancora vuoto. Puoi iniziare quando vuoi. ❤️";
+        const vuoto = document.createElement("section");
+        vuoto.className = "diario-vuoto";
+        vuoto.setAttribute("aria-label", "Il tuo diario è pronto per il primo momento");
+        const simbolo = document.createElement("span");
+        simbolo.className = "diario-vuoto-simbolo";
+        simbolo.setAttribute("aria-hidden", "true");
+        simbolo.textContent = "🌱";
+        const titoloVuoto = document.createElement("h4");
+        titoloVuoto.textContent = "Ogni cammino comincia da un primo passo";
+        const descrizioneVuoto = document.createElement("p");
+        descrizioneVuoto.textContent = "Quando vorrai, custodisci qui un pensiero, una Parola che ti accompagna o una preghiera. Questo spazio è tuo.";
+        const inizia = document.createElement("button");
+        inizia.type = "button";
+        inizia.className = "diario-vuoto-inizia";
+        inizia.textContent = "Scrivi il tuo primo momento";
+        inizia.addEventListener("click", () => {
+            const campoTitolo = document.getElementById("titolo");
+            campoTitolo?.scrollIntoView({ behavior: "smooth", block: "center" });
+            campoTitolo?.focus({ preventScroll: true });
+        });
+        vuoto.append(simbolo, titoloVuoto, descrizioneVuoto, inizia);
+        elenco.appendChild(vuoto);
         return;
     }
 
