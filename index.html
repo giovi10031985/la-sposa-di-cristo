@@ -5527,7 +5527,12 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
                     microfono.textContent = "Attiva microfono";
                     esci.disabled = true;
                     contenitoreAudio.replaceChildren();
-                    aggiornaStato("Collegamento terminato.");
+                    // Se LiveKit chiude la connessione da remoto o per perdita di rete,
+                    // ripristina i pulsanti per consentire un nuovo ingresso.
+                    document.querySelectorAll(".entra-stanza-adorazione").forEach((pulsante) => {
+                        pulsante.disabled = collegamentoInCorso;
+                    });
+                    aggiornaStato("Collegamento terminato. Puoi entrare nuovamente in una stanza.");
                 }
             });
             await stanza.connect(data.serverUrl, data.token);
