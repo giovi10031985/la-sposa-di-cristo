@@ -5164,7 +5164,8 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
 
     window.addEventListener("popstate", gestisciNavigazioneStorico);
     window.addEventListener("hashchange", gestisciNavigazioneStorico);
-    mostraSezione(leggiIdHash() || "home");
+    const hashIniziale = leggiIdHash();
+    mostraSezione(hashIniziale || "home", Boolean(hashIniziale));
 })();
 </script>
 
