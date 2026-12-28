@@ -969,21 +969,20 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 </section>
 
 <section id="aiuto">
-    <h2>🫶 Chiedi aiuto, con discrezione</h2>
-    <p>Non devi affrontare tutto da solo. Puoi inviare una richiesta riservata per chiedere ascolto, sostegno pratico o indicazioni su servizi e associazioni. La richiesta non viene pubblicata nella Community: sarà leggibile soltanto da chi è autorizzato alla revisione.</p>
+    <h2>🫶 Accanto a te: un aiuto concreto</h2>
+    <p>Questo spazio è dedicato a chi ha bisogno di un sostegno pratico o di orientamento verso servizi e associazioni. Le richieste restano riservate e non vengono pubblicate nella Community: possono leggerle soltanto le persone autorizzate. Se invece desideri raccontare ciò che stai vivendo ed essere ascoltato/a dalla comunità, entra in <a href="#ti-ascolto">Ti ascolto</a>: è lo spazio dedicato alla condivisione e alle risposte.</p>
     <p><strong>Per proteggere la tua privacy, non scrivere nomi completi, indirizzi, numeri di telefono, password, dati bancari, diagnosi o informazioni identificative di altre persone.</strong></p>
     <p class="studio-biblico-privacy" role="note">La richiesta resta collegata al tuo account per permetterti di ritrovarla ed eliminarla. I moderatori autorizzati potranno leggerne il contenuto e aggiornare lo stato, ma questa funzione non è una chat e non garantisce una risposta immediata. Non usarla per emergenze: in caso di pericolo immediato chiama il 112.</p>
     <form id="richiesta-aiuto-form" method="post">
-        <label for="richiesta-aiuto-categoria"><strong>Di quale tipo di sostegno hai bisogno?</strong></label>
+        <label for="richiesta-aiuto-categoria"><strong>Quale aiuto concreto stai cercando?</strong></label>
         <select id="richiesta-aiuto-categoria" required>
             <option value="">Scegli una categoria</option>
-            <option value="ascolto">Vorrei essere ascoltato/a</option>
             <option value="supporto_pratico">Ho bisogno di un aiuto pratico</option>
             <option value="orientamento_servizi">Cerco informazioni su servizi o associazioni</option>
-            <option value="altro">Un'altra difficoltà</option>
+            <option value="altro">Ho un'altra necessità di aiuto concreto</option>
         </select>
-        <label for="richiesta-aiuto-contenuto"><strong>Racconta in che cosa possiamo provare ad aiutarti</strong></label>
-        <textarea id="richiesta-aiuto-contenuto" rows="5" maxlength="2000" aria-describedby="richiesta-aiuto-contatore" placeholder="Scrivi soltanto ciò che ti senti di condividere..." required></textarea>
+        <label for="richiesta-aiuto-contenuto"><strong>Descrivi quale aiuto concreto ti sarebbe utile</strong></label>
+        <textarea id="richiesta-aiuto-contenuto" rows="5" maxlength="2000" aria-describedby="richiesta-aiuto-contatore" placeholder="Descrivi l’aiuto pratico o l’orientamento di cui hai bisogno..." required></textarea>
         <small id="richiesta-aiuto-contatore" aria-live="off">0/2000 caratteri</small>
         <label for="richiesta-aiuto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="richiesta-aiuto-consenso" type="checkbox" required>
