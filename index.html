@@ -944,7 +944,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
     <form id="ti-ascolto-form" method="post">
         <label for="ti-ascolto-contenuto"><strong>Che cosa desideri condividere?</strong></label>
         <textarea id="ti-ascolto-contenuto" rows="5" maxlength="2000" minlength="20" aria-describedby="ti-ascolto-limite" placeholder="Scrivi liberamente, soltanto ciò che ti senti di raccontare..." required></textarea>
-        <small id="ti-ascolto-limite">Da 20 a 2000 caratteri.</small>
+        <small id="ti-ascolto-limite" class="contatore-caratteri">0/2000 caratteri · minimo 20.</small>
         <label for="ti-ascolto-anonimo" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="ti-ascolto-anonimo" type="checkbox" checked>
             <span>Desidero pubblicare in forma anonima</span>
@@ -952,7 +952,7 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
         <div id="ti-ascolto-nome-wrap" hidden>
             <label for="ti-ascolto-nome"><strong>Nome da mostrare (facoltativo)</strong></label>
             <input id="ti-ascolto-nome" type="text" maxlength="40" autocomplete="off" aria-describedby="ti-ascolto-nome-limite" placeholder="Come desideri essere chiamato/a">
-            <small id="ti-ascolto-nome-limite">Massimo 40 caratteri. Non usare dati che non desideri rendere pubblici.</small>
+            <small id="ti-ascolto-nome-limite" class="contatore-caratteri">0/40 caratteri. Non usare dati che non desideri rendere pubblici.</small>
         </div>
         <label for="ti-ascolto-consenso" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;">
             <input id="ti-ascolto-consenso" type="checkbox" required>
@@ -5375,6 +5375,10 @@ const tiAscoltoForm = document.getElementById("ti-ascolto-form");
 if (tiAscoltoForm) {
     const anon = document.getElementById("ti-ascolto-anonimo");
     const nameWrap = document.getElementById("ti-ascolto-nome-wrap");
+    const contentField = document.getElementById("ti-ascolto-contenuto");
+    const nameField = document.getElementById("ti-ascolto-nome");
+    contentField.addEventListener("input", () => { document.getElementById("ti-ascolto-limite").textContent = contentField.value.length + "/2000 caratteri · minimo 20."; });
+    nameField.addEventListener("input", () => { document.getElementById("ti-ascolto-nome-limite").textContent = nameField.value.length + "/40 caratteri."; });
     anon.addEventListener("change", () => { nameWrap.hidden = anon.checked; });
     tiAscoltoForm.addEventListener("submit", async ev => {
         ev.preventDefault();
