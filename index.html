@@ -307,10 +307,12 @@ main > section.is-active { animation: sezione-entra .18s ease-out; }
 @keyframes sezione-entra { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 700px) {
     nav {
-        position: sticky; inset: auto; width: 100%; height: auto;
+        position: sticky; top: 0; z-index: 100; width: 100%; height: auto;
         display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
         flex-direction: initial; gap: 5px; overflow: visible; padding: 8px;
+        box-shadow: 0 3px 12px rgba(40, 20, 55, .16);
     }
+    main > section { scroll-margin-top: 88px; }
     .nav-brand, .nav-group-label { display: none; }
     nav a {
         min-height: 60px; flex-direction: column; justify-content: center;
