@@ -122,17 +122,6 @@ Deno.serve(async (req: Request) => {
     return json(503, { error: "Le stanze audio non sono ancora configurate." }, headers);
   }
 
-  let moderatorCheck;
-  try {
-    moderatorCheck = await supabase.rpc("is_adoration_moderator");
-  } catch {
-    return json(503, { error: "Non è stato possibile verificare i permessi di accesso." }, headers);
-  }
-  const isModerator = moderatorCheck.data;
-  if (moderatorCheck.error) {
-    return json(503, { error: "Non è stato possibile verificare i permessi di accesso." }, headers);
-  }
-
   try {
     const token = new AccessToken(apiKey, apiSecret, {
       identity: crypto.randomUUID(),
@@ -143,7 +132,7 @@ Deno.serve(async (req: Request) => {
     token.addGrant({
       roomJoin: true,
       room: roomName,
-      roomAdmin: isModerator === true || isStudyHost,
+      roomAdmin: isStudyHost,
       canPublish: true,
       canPublishSources: ["microphone"],
       canSubscribe: true,
@@ -157,7 +146,7 @@ Deno.serve(async (req: Request) => {
       serverUrl: livekitUrl,
       room: roomName,
       expiresIn: 600,
-      moderator: isModerator === true || isStudyHost,
+      moderator: isStudyHost,
     }, headers);
   } catch {
     return json(500, { error: "Non è stato possibile preparare l'accesso alla stanza." }, headers);
