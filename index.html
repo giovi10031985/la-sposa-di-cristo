@@ -1368,7 +1368,7 @@ main > section, main [id] {
         <p>Se lo desideri, puoi concludere con il <strong>Padre nostro</strong> (Matteo 6,9-13).</p>
         <label for="adorazione-nota-diario"><strong>Che cosa desideri custodire di questo momento?</strong></label>
         <textarea id="adorazione-nota-diario" rows="3" maxlength="3000" aria-describedby="adorazione-nota-diario-contatore" placeholder="Una parola, un pensiero, una preghiera o ciò che senti di affidare a Dio..." autocapitalize="sentences" spellcheck="true"></textarea>
-        <small id="adorazione-nota-diario-contatore" aria-live="polite">0/3000 caratteri</small>
+        <small id="adorazione-nota-diario-contatore" aria-live="off">0/3000 caratteri</small>
         <button id="salva-adorazione-diario" type="button">📖 Custodisci questo momento nel Diario</button>
         <p id="salva-adorazione-message" role="status" aria-live="polite"></p>
     </article>
@@ -2100,7 +2100,7 @@ async function caricaDiario() {
         const contatoreRilettura = document.createElement("small");
         contatoreRilettura.id = idContatoreRilettura;
         contatoreRilettura.className = "contatore-caratteri";
-        contatoreRilettura.setAttribute("aria-live", "polite");
+        contatoreRilettura.setAttribute("aria-live", "off");
         contatoreRilettura.textContent = "0/3000 caratteri";
         campoRilettura.addEventListener("input", () => {
             contatoreRilettura.textContent = campoRilettura.value.length + "/3000 caratteri";
@@ -3675,7 +3675,7 @@ function creaPulsanteSegnala(tipo, idContenuto) {
 
     const contatoreDettagli = document.createElement("small");
     contatoreDettagli.textContent = "0/1000 caratteri.";
-    contatoreDettagli.setAttribute("aria-live", "polite");
+    contatoreDettagli.setAttribute("aria-live", "off");
     contatoreDettagli.style.cssText = "display:block;margin-top:4px;color:#684d78;";
     dettagli.setAttribute("aria-describedby", "istruzioni-segnalazione-dettaglio-" + (crypto.randomUUID ? crypto.randomUUID() : Date.now()));
     const istruzioniDettagli = document.createElement("small");
@@ -5630,7 +5630,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         const contatore=document.createElement("small");
         contatore.className="studio-contatore-caratteri";
         contatore.id=campo.id+"-contatore";
-        contatore.setAttribute("aria-live","polite");
+        contatore.setAttribute("aria-live","off");
         const descrizionePrecedente=campo.getAttribute("aria-describedby");
         campo.setAttribute("aria-describedby",[descrizionePrecedente,contatore.id].filter(Boolean).join(" "));
         contatore.textContent=descrizione+": "+campo.value.length+"/"+campo.maxLength+" caratteri";
