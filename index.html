@@ -5622,8 +5622,10 @@ async function caricaTiAscolto() {
         return;
     }
     const sessionResult = await supabaseClient.auth.getUser().catch(() => null);
+    if (idRichiesta !== richiestaTiAscoltoAttiva) return;
     const currentUser = sessionResult?.data?.user || null;
     for (const post of posts) {
+        if (idRichiesta !== richiestaTiAscoltoAttiva) return;
         const card = document.createElement("article");
         card.style.cssText = "background:#fbf8fd;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:14px 0;";
         const author = document.createElement("strong");
@@ -5643,6 +5645,7 @@ async function caricaTiAscolto() {
         repliesTitle.textContent = "💬 Risposte e vicinanza";
         repliesBox.appendChild(repliesTitle);
         const replyResult = await supabaseClient.rpc("list_ti_ascolto_replies", {p_post_id:post.id}).catch(() => null);
+        if (idRichiesta !== richiestaTiAscoltoAttiva) return;
         if (replyResult?.error || !replyResult?.data) {
             const p = document.createElement("p"); p.textContent = "Le risposte non sono disponibili in questo momento."; repliesBox.appendChild(p);
         } else if (!replyResult.data.length) {
@@ -5677,19 +5680,34 @@ async function caricaTiAscolto() {
                 ev.preventDefault();
                 const text = area.value.trim();
                 if (text.length < 1 || text.length > 1200) { status.textContent = "La risposta deve contenere da 1 a 1200 caratteri."; return; }
-                send.disabled = true; status.textContent = "Invio in corso...";
-                const check = await supabaseClient.auth.getUser();
-                if (check.error || check.data?.user?.id !== currentUser.id || utenteSessioneAttivo !== currentUser.id) {
-                    status.textContent = "La sessione è cambiata. Accedi nuovamente."; send.disabled = false; return;
+                send.disabled = true;
+                status.textContent = "Verifica della sessione...";
+                try {
+                    const check = await supabaseClient.auth.getUser();
+                    if (check.error || check.data?.user?.id !== currentUser.id || utenteSessioneAttivo !== currentUser.id) {
+                        status.textContent = "La sessione è cambiata. Accedi nuovamente.";
+                        send.disabled = false;
+                        return;
+                    }
+                    status.textContent = "Invio in corso...";
+                    const { error } = await supabaseClient.from("ti_ascolto_replies").insert({
+                        post_id:post.id, user_id:currentUser.id, content:text,
+                        is_anonymous:anon.checked, display_name:anon.checked ? null : (name.value.trim() || null), status:"pending"
+                    });
+                    if (error) {
+                        status.textContent = "Non è stato possibile inviare la risposta. Riprova.";
+                        send.disabled = false;
+                        return;
+                    }
+                    area.value = "";
+                    name.value = "";
+                    status.textContent = "Grazie. La risposta sarà visibile dopo la revisione.";
+                    try { await caricaMieiMessaggiTiAscolto(); } catch (errore) { /* L'invio è già riuscito. */ }
+                } catch (errore) {
+                    status.textContent = "Connessione non disponibile: la risposta non è stata inviata. Riprova.";
+                } finally {
+                    send.disabled = false;
                 }
-                const {error} = await supabaseClient.from("ti_ascolto_replies").insert({
-                    post_id:post.id, user_id:currentUser.id, content:text,
-                    is_anonymous:anon.checked, display_name:anon.checked ? null : (name.value.trim() || null), status:"pending"
-                });
-                if (error) { status.textContent = "Non è stato possibile inviare la risposta. Riprova."; send.disabled = false; return; }
-                area.value = ""; name.value = ""; status.textContent = "Grazie. La risposta sarà visibile dopo la revisione.";
-                await caricaMieiMessaggiTiAscolto();
-                send.disabled = false;
             });
             repliesBox.appendChild(form);
         } else {
