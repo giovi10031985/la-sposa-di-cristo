@@ -4494,8 +4494,10 @@ document.querySelectorAll("[data-digiuno-diario]").forEach((pulsante) => {
             ? meditazione.value.trimEnd() + "\n\n" + spunto
             : spunto;
         categoria.value = "meditazione";
-        if (pubblicato) pubblicato.checked = false;
-        document.getElementById("pubblicato-conferma")?.removeAttribute("required");
+        if (pubblicato) {
+            pubblicato.checked = false;
+            pubblicato.dispatchEvent(new Event("change", {bubbles:true}));
+        }
         document.getElementById("diario-message").textContent = "La riflessione biblica è pronta nel Diario. Puoi completarla e salvarla: resterà privata.";
         window.location.hash = "#diario";
         window.setTimeout(() => meditazione.focus({preventScroll:true}), 0);
