@@ -5540,65 +5540,85 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
 
 
 // TI ASCOLTO — feed pubblico con identità non esposte e revisione preventiva.
+let richiestaMieiMessaggiTiAscolto = 0;
 async function caricaMieiMessaggiTiAscolto() {
+    const id = ++richiestaMieiMessaggiTiAscolto;
     const box = document.getElementById("ti-ascolto-miei-pending");
     const message = document.getElementById("ti-ascolto-miei-message");
     if (!box || !message) return;
     box.replaceChildren();
-    const { data: sessionData, error: sessionError } = await supabaseClient.auth.getUser().catch(() => ({data:null,error:true}));
-    const currentUser = sessionData?.user;
-    if (sessionError || !currentUser || utenteSessioneAttivo !== currentUser.id) {
-        message.textContent = "Accedi per controllare i messaggi che hai inviato.";
-        return;
-    }
-    const { data, error } = await supabaseClient.rpc("list_my_pending_ti_ascolto_items");
-    if (error) {
-        message.textContent = "Non è stato possibile caricare i tuoi messaggi in revisione.";
-        return;
-    }
-    message.textContent = "";
-    if (!data?.length) {
-        box.textContent = "Non hai messaggi in attesa di revisione. ❤️";
-        return;
-    }
-    for (const item of data) {
-        const card = document.createElement("article");
-        card.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:9px;padding:12px;margin:9px 0;";
-        const heading = document.createElement("strong");
-        heading.textContent = item.item_kind === "post" ? "Messaggio · in revisione" : "Risposta · in revisione";
-        const date = document.createElement("small");
-        date.style.cssText = "display:block;color:#684d78;margin:4px 0 8px;";
-        date.textContent = item.created_at ? new Date(item.created_at).toLocaleString("it-IT") : "";
-        const body = document.createElement("p");
-        body.style.whiteSpace = "pre-wrap";
-        body.textContent = item.content || "";
-        const withdraw = document.createElement("button");
-        withdraw.type = "button";
-        withdraw.textContent = "Ritira questo contenuto";
-        withdraw.addEventListener("click", async () => {
-            if (withdraw.disabled || !window.confirm("Vuoi ritirare questo contenuto? Non sarà pubblicato.")) return;
-            withdraw.disabled = true;
-            withdraw.textContent = "Ritiro in corso...";
-            const check = await supabaseClient.auth.getUser().catch(() => ({data:null,error:true}));
-            if (check.error || check.data?.user?.id !== currentUser.id || utenteSessioneAttivo !== currentUser.id) {
-                message.textContent = "La sessione è cambiata. Accedi nuovamente.";
-                withdraw.disabled = false;
-                withdraw.textContent = "Ritira questo contenuto";
-                return;
-            }
-            const result = await supabaseClient.rpc("withdraw_my_pending_ti_ascolto_item", {
-                p_kind: item.item_kind, p_item_id: item.id
+    message.textContent = "Controllo i tuoi messaggi in revisione...";
+    let currentUser;
+    try {
+        const session = await supabaseClient.auth.getUser();
+        currentUser = session.data?.user;
+        if (session.error || !currentUser || utenteSessioneAttivo !== currentUser.id) {
+            if (id === richiestaMieiMessaggiTiAscolto) message.textContent = "Accedi per controllare i messaggi che hai inviato.";
+            return;
+        }
+        const { data, error } = await supabaseClient.rpc("list_my_pending_ti_ascolto_items");
+        if (id !== richiestaMieiMessaggiTiAscolto || utenteSessioneAttivo !== currentUser.id) return;
+        if (error) {
+            message.textContent = "Non è stato possibile caricare i tuoi messaggi in revisione. Riprova.";
+            return;
+        }
+        message.textContent = "";
+        if (!data?.length) {
+            box.textContent = "Non hai messaggi in attesa di revisione. ❤️";
+            return;
+        }
+        for (const item of data) {
+            if (id !== richiestaMieiMessaggiTiAscolto || utenteSessioneAttivo !== currentUser.id) return;
+            const card = document.createElement("article");
+            card.style.cssText = "background:#fff;border:1px solid #eadcf2;border-radius:9px;padding:12px;margin:9px 0;";
+            const heading = document.createElement("strong");
+            heading.textContent = item.item_kind === "post" ? "Messaggio · in revisione" : "Risposta · in revisione";
+            const date = document.createElement("small");
+            date.style.cssText = "display:block;color:#684d78;margin:4px 0 8px;";
+            date.textContent = item.created_at ? new Date(item.created_at).toLocaleString("it-IT") : "";
+            const body = document.createElement("p");
+            body.style.whiteSpace = "pre-wrap";
+            body.textContent = item.content || "";
+            const withdraw = document.createElement("button");
+            withdraw.type = "button";
+            withdraw.textContent = "Ritira questo contenuto";
+            withdraw.addEventListener("click", async () => {
+                if (withdraw.disabled || !window.confirm("Vuoi ritirare questo contenuto? Non sarà pubblicato.")) return;
+                withdraw.disabled = true;
+                withdraw.textContent = "Ritiro in corso...";
+                try {
+                    const check = await supabaseClient.auth.getUser();
+                    if (check.error || check.data?.user?.id !== currentUser.id || utenteSessioneAttivo !== currentUser.id) {
+                        message.textContent = "La sessione è cambiata. Accedi nuovamente.";
+                        withdraw.disabled = false;
+                        withdraw.textContent = "Ritira questo contenuto";
+                        return;
+                    }
+                    const result = await supabaseClient.rpc("withdraw_my_pending_ti_ascolto_item", {
+                        p_kind: item.item_kind, p_item_id: item.id
+                    });
+                    if (result.error || result.data !== true) {
+                        message.textContent = "Non è stato possibile ritirare il contenuto. Potrebbe essere già stato esaminato.";
+                        withdraw.disabled = false;
+                        withdraw.textContent = "Ritira questo contenuto";
+                        return;
+                    }
+                    message.textContent = "Il contenuto in attesa è stato ritirato.";
+                    await caricaMieiMessaggiTiAscolto();
+                    await caricaTiAscolto();
+                } catch (errore) {
+                    message.textContent = "Connessione non disponibile: non riesco a ritirare il contenuto. Riprova.";
+                    withdraw.disabled = false;
+                    withdraw.textContent = "Ritira questo contenuto";
+                }
             });
-            if (result.error || result.data !== true) {
-                message.textContent = "Il contenuto potrebbe essere già stato esaminato. Aggiorno l'elenco.";
-            } else {
-                message.textContent = "Il contenuto in attesa è stato ritirato.";
-            }
-            await caricaMieiMessaggiTiAscolto();
-            await caricaTiAscolto();
-        });
-        card.append(heading, date, body, withdraw);
-        box.appendChild(card);
+            card.append(heading, date, body, withdraw);
+            box.appendChild(card);
+        }
+    } catch (errore) {
+        if (id === richiestaMieiMessaggiTiAscolto) {
+            message.textContent = "Connessione non disponibile: non riesco a caricare i tuoi messaggi in revisione. Riprova.";
+        }
     }
 }
 let richiestaTiAscoltoAttiva = 0;
