@@ -709,8 +709,19 @@ jobs:
               ):
                   errors.append("Inserimento richieste di preghiera con proprietario verificato mancante")
 
-          if '.from("community_prayer_requests")' not in html_source or '.select("id, content, created_at")' not in html_source:
-              errors.append("La bacheca pubblica deve leggere soltanto i campi anonimi previsti")
+          if not re.search(r'\.rpc\("list_approved_prayer_requests"\)', html_source):
+              errors.append("La bacheca pubblica deve usare la RPC che restituisce soltanto i campi anonimi")
+
+          prayer_feed_migration = Path("supabase/migrations/20261228124500_add_public_anonymous_prayer_feed.sql")
+          if not prayer_feed_migration.is_file():
+              errors.append("Migrazione della bacheca anonima delle preghiere non trovata")
+          else:
+              prayer_feed_sql = prayer_feed_migration.read_text(encoding="utf-8").lower()
+              for required in ("create or replace function public.list_approved_prayer_requests", "security definer", "set search_path = ''", "where r.approved = true", "revoke all on function public.list_approved_prayer_requests() from public, anon, authenticated", "grant execute on function public.list_approved_prayer_requests() to anon, authenticated"):
+                  if required not in prayer_feed_sql:
+                      errors.append("Protezione bacheca anonima incompleta: " + required)
+              if re.search(r"returns table\s*\([^)]*user_id", prayer_feed_sql, re.IGNORECASE | re.DOTALL):
+                  errors.append("La RPC pubblica delle preghiere non deve restituire user_id")
 
           if "stanza.host_id" in html_source or '.eq("host_id"' in html_source:
               errors.append("La UI delle stanze non deve confrontare o filtrare gli ID personali degli host")
