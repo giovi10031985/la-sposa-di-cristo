@@ -3416,7 +3416,9 @@ async function caricaRichiestePreghieraPubbliche() {
         if (!utenteSessioneAttivo) {
             prega.textContent = "🙏 Accedi per unirti alla preghiera";
             prega.addEventListener("click", () => {
+                if (sostegno.querySelector("[data-avviso-accesso-preghiera]")) return;
                 const avviso = document.createElement("p");
+                avviso.dataset.avvisoAccessoPreghiera = "true";
                 avviso.textContent = "Accedi al tuo account per far sapere, in forma anonima, che stai pregando per questa intenzione.";
                 avviso.setAttribute("role", "status");
                 sostegno.appendChild(avviso);
