@@ -12,7 +12,7 @@ Deno.serve(async(req:Request)=>{
  webpush.setVapidDetails(pushConfig.subject,pushConfig.public_key,pushConfig.private_key);
  const now=Date.now(),until=new Date(now+15*60*1000).toISOString();
  const {data:rooms,error:roomsError}=await admin.from("studio_biblico_rooms").select("id,title,scheduled_at,status,host_id").in("status",["scheduled","open"]).not("scheduled_at","is",null).lte("scheduled_at",until).order("scheduled_at",{ascending:true}).limit(100);
- if(roomsError)return Response.json({error:"Unable to load scheduled rooms"},{status:500});
+ if(roomsError){console.error("room push query failed",roomsError.message,roomsError.code);return Response.json({error:"Unable to load scheduled rooms"},{status:500});}
  let sent=0,removed=0;
  for(const room of rooms||[]){
   const start=new Date(room.scheduled_at).getTime(),kind=room.status==="open"?"live_started":start<=now?"scheduled_now":"reminder_15m";
