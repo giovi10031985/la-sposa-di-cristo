@@ -794,8 +794,8 @@ main > section, main [id] {
         «Conoscerete la verità e la verità vi farà liberi».
         <strong>Giovanni 8,32</strong>
     </blockquote>
-    <p>Esplora la Scrittura scegliendo un libro e un capitolo, oppure cerca una parola o un'espressione. Puoi selezionare un versetto e portarlo direttamente nel tuo diario spirituale.</p>
-    <p>Vuoi approfondire un passo con altre persone? Sotto ogni versetto puoi scegliere “Crea uno studio su questo versetto” per avviare un incontro comunitario.</p>
+    <p>Esplora la Scrittura scegliendo un libro e un capitolo, oppure cerca una parola o un'espressione. Dopo aver aperto un capitolo, sotto ogni versetto trovi il pulsante “Medita nel mio diario”: lo selezioni per portare quel versetto nella tua riflessione personale.</p>
+    <p>Puoi anche cercare una parola: nei risultati trovi la stessa voce “Medita nel mio diario”. Per approfondire un passo con altre persone, scegli “Crea uno studio su questo versetto”.</p>
 
     <div class="bibbia-controlli">
         <label for="bibbia-libro">Libro della Bibbia</label>
@@ -1759,7 +1759,7 @@ main > section, main [id] {
                     scheda.appendChild(testo);
                     const usa = document.createElement("button");
                     usa.type = "button";
-                    usa.textContent = "✍️ Usa nel mio diario";
+                    usa.textContent = "✍️ Medita nel mio diario";
                     usa.addEventListener("click", () => {
                         const campoVersetto = document.getElementById("versetto");
                         const campoRiferimento = document.getElementById("riferimento");
