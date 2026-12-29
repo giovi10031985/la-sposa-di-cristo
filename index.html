@@ -1572,10 +1572,13 @@ main > section, main [id] {
                 campoTitolo.value = "Riflessione su " + riferimento;
                 campoTitolo.dispatchEvent(new Event("input", { bubbles: true }));
             }
-            const diario = document.getElementById("diario");
-            if (diario) diario.scrollIntoView({ behavior: "smooth", block: "start" });
-            const campoMeditazione = document.getElementById("meditazione");
-            if (campoMeditazione) campoMeditazione.focus({ preventScroll: true });
+            // Attiva prima la sezione: il router nasconde le altre sezioni.
+            // Il solo scrollIntoView non può mostrare una sezione ancora nascosta.
+            window.location.hash = "#diario";
+            window.setTimeout(() => {
+                const campoMeditazione = document.getElementById("meditazione");
+                if (campoMeditazione) campoMeditazione.focus({ preventScroll: true });
+            }, 120);
         });
         scheda.appendChild(azioni);
         const studia = document.createElement("button");
@@ -1773,8 +1776,11 @@ main > section, main [id] {
                             campoTitolo.value = "Riflessione su " + (risultato.riferimento || "un versetto");
                             campoTitolo.dispatchEvent(new Event("input", { bubbles: true }));
                         }
-                        document.getElementById("diario").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-                        document.getElementById("meditazione")?.focus({ preventScroll: true });
+                        // Attiva la sezione Diario tramite il router prima di portare il focus.
+                        window.location.hash = "#diario";
+                        window.setTimeout(() => {
+                            document.getElementById("meditazione")?.focus({ preventScroll: true });
+                        }, 120);
                     });
                     scheda.appendChild(usa);
                     const studia = document.createElement("button");
