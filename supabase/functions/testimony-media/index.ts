@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
   });
   const { data: testimony, error: testimonyError } = await admin
     .from("diario_spirituale")
-    .select("user_id, media_path, media_type, approvata")
+    .select("user_id, media_path, media_type, approvata, pubblicato")
     .eq("id", testimonyId)
     .eq("tipo", "testimonianza")
     .maybeSingle();
@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
     return json(404, { error: "Allegato non disponibile." }, responseHeaders);
   }
 
-  if (testimony.approvata !== true) {
+  if (testimony.approvata !== true || testimony.pubblicato !== true) {
     if (!userId) return json(401, { error: "Accedi per visualizzare questo allegato." }, responseHeaders);
     const { data: sessionActive, error: sessionError } = await userClient.rpc("is_current_session_active");
     if (sessionError || sessionActive !== true) {
