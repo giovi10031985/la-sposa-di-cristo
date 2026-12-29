@@ -5955,7 +5955,7 @@ async function caricaTiAscolto() {
                     status.textContent = "Invio in corso...";
                     const { error } = await supabaseClient.from("ti_ascolto_replies").insert({
                         post_id:post.id, user_id:currentUser.id, content:text,
-                        is_anonymous:anon.checked, display_name:anon.checked ? null : (name.value.trim() || null), status:"pending"
+                        is_anonymous:anon.checked, display_name:anon.checked ? null : (name.value.trim() || null)
                     });
                     if (error) {
                         status.textContent = "Non è stato possibile inviare la risposta. Riprova.";
@@ -6046,7 +6046,7 @@ if (tiAscoltoForm) {
         try {
             const {error} = await supabaseClient.from("ti_ascolto_posts").insert({
                 user_id:currentUser.id, content, is_anonymous:anon.checked,
-                display_name:anon.checked ? null : (displayName || null), status:"pending"
+                display_name:anon.checked ? null : (displayName || null)
             });
             if (error) {
                 msg.textContent = "Non è stato possibile inviare il messaggio. Riprova.";
