@@ -700,12 +700,12 @@ main > section, main [id] {
         <p class="home-diario-invito">Vuoi custodire ciò che nasce dalla lettura e dalla preghiera? <a href="#diario">Apri il tuo diario spirituale</a> oppure <a href="#account">crea un account</a> per conservare il tuo cammino.</p>
     </div>
     <div class="home-bacheca">
-        <h3>🌿 Le mie ultime riflessioni</h3>
-        <p>Qui ritrovi le riflessioni che hai salvato nel tuo diario. Questo riepilogo è personale: soltanto tu puoi vedere i tuoi contenuti. Per leggere ciò che condividono gli altri, visita la Community.</p>
+        <h3>🌿 Riflessioni condivise dalla comunità</h3>
+        <p>Qui trovi alcune riflessioni che le persone hanno scelto di condividere. Il tuo diario personale resta privato: soltanto ciò che decidi esplicitamente di pubblicare può essere letto dalla comunità.</p>
         <div id="home-riflessioni-elenco" aria-live="polite">
-            <p>Accedi per vedere le tue ultime riflessioni.</p>
+            <p>Caricamento delle riflessioni condivise...</p>
         </div>
-        <p><a href="#diario">Apri il mio diario →</a> · <a href="#community">Entra nella Community →</a></p>
+        <p><a href="#community">Leggi tutte le riflessioni nella Community →</a> · <a href="#diario">Apri il mio diario personale →</a></p>
     </div>
 </section>
 <section id="account">
@@ -3566,6 +3566,64 @@ function mostraRiflessioniHome(riflessioni, autenticato = true) {
     });
 }
 
+// HOME: mostra esclusivamente riflessioni che l'autore ha scelto di pubblicare.
+let richiestaRiflessioniHome = 0;
+async function caricaRiflessioniPubblicheHome() {
+    const idRichiesta = ++richiestaRiflessioniHome;
+    const elenco = document.getElementById("home-riflessioni-elenco");
+    if (!elenco) return;
+    elenco.textContent = "Caricamento delle riflessioni condivise...";
+    try {
+        const { data, error } = await supabaseClient
+            .from("diario_spirituale")
+            .select("id,titolo,versetto,riferimento_biblico,meditazione,created_at")
+            .eq("tipo", "riflessione")
+            .eq("pubblicato", true)
+            .order("created_at", { ascending: false })
+            .limit(3);
+        if (idRichiesta !== richiestaRiflessioniHome) return;
+        if (error) {
+            elenco.textContent = "In questo momento non riesco a caricare le riflessioni. Puoi riprovare dalla Community.";
+            return;
+        }
+        elenco.replaceChildren();
+        if (!data || data.length === 0) {
+            const vuoto = document.createElement("p");
+            vuoto.textContent = "Non ci sono ancora riflessioni condivise. Quando qualcuno sceglierà di pubblicarne una, la troverai qui. ❤️";
+            elenco.appendChild(vuoto);
+            return;
+        }
+        data.forEach((riflessione) => {
+            const scheda = document.createElement("article");
+            scheda.className = "home-riflessione";
+            const titolo = document.createElement("h4");
+            titolo.textContent = riflessione.titolo || "Una riflessione nella fede";
+            scheda.appendChild(titolo);
+            if (riflessione.versetto) {
+                const versetto = document.createElement("p");
+                versetto.textContent = "«" + riflessione.versetto + "»";
+                scheda.appendChild(versetto);
+            }
+            if (riflessione.riferimento_biblico) {
+                const riferimento = document.createElement("small");
+                riferimento.textContent = riflessione.riferimento_biblico;
+                scheda.appendChild(riferimento);
+            }
+            if (riflessione.meditazione) {
+                const meditazione = document.createElement("p");
+                const testo = riflessione.meditazione.trim();
+                meditazione.textContent = testo.length > 220 ? testo.slice(0, 217) + "…" : testo;
+                scheda.appendChild(meditazione);
+            }
+            elenco.appendChild(scheda);
+        });
+    } catch (errore) {
+        if (idRichiesta === richiestaRiflessioniHome) {
+            elenco.textContent = "Connessione non disponibile: non riesco a caricare le riflessioni condivise.";
+        }
+    }
+}
+
 // Contatori per ignorare risposte superate quando più caricamenti si sovrappongono.
 let richiestaCommunityAttiva = 0;
 let richiestaTestimonianzeAttiva = 0;
@@ -4609,6 +4667,13 @@ collegaInvioProtetto("login-form", async (e) => {
 caricaCommunity();
 caricaTestimonianze();
 caricaRichiestePreghieraPubbliche();
+
+// La Home mostra le riflessioni pubbliche anche a chi visita senza account.
+void caricaRiflessioniPubblicheHome();
+document.addEventListener("click", (evento) => {
+    const origine = evento.target instanceof Element ? evento.target : evento.target?.parentElement;
+    if (origine?.closest('a[href="#home"]')) void caricaRiflessioniPubblicheHome();
+});
 
 // RIPRISTINA IL DIARIO SE L'UTENTE HA GIA' EFFETTUATO L'ACCESSO
 (async () => {
