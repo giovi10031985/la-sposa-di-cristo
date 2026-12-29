@@ -6408,5 +6408,90 @@ async function caricaModerazioneTiAscolto() {
 
 </script>
 
+<script>
+(() => {
+    "use strict";
+    const chiave = (roomId, userId) => "la-sposa-promemoria:" + userId + ":" + roomId;
+    const leggi = (roomId, userId) => {
+        try { return JSON.parse(localStorage.getItem(chiave(roomId, userId)) || "null"); }
+        catch (_) { return null; }
+    };
+    const scrivi = (roomId, userId, dati) => {
+        try { localStorage.setItem(chiave(roomId, userId), JSON.stringify(dati)); return true; }
+        catch (_) { return false; }
+    };
+    async function mostraNotifica(titolo, corpo, tag) {
+        const opzioni = { body: corpo, icon: "/la-sposa-di-cristo/icon.svg", tag, renotify: false, data: { url: "/la-sposa-di-cristo/#studio-biblico" } };
+        try {
+            if ("serviceWorker" in navigator) {
+                const registrazione = await navigator.serviceWorker.ready;
+                await registrazione.showNotification(titolo, opzioni);
+            } else if ("Notification" in window) {
+                new Notification(titolo, opzioni);
+            }
+        } catch (errore) {
+            console.warn("Notifica non disponibile su questo dispositivo.", errore);
+        }
+    }
+    async function attiva(roomId, userId) {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) return false;
+        let permesso = Notification.permission;
+        if (permesso === "default") permesso = await Notification.requestPermission();
+        if (permesso !== "granted") return false;
+        return scrivi(roomId, userId, { enabled: true, reminderSent: false, dueSent: false, liveSent: false });
+    }
+    function disattiva(roomId, userId) {
+        try { localStorage.removeItem(chiave(roomId, userId)); } catch (_) {}
+    }
+    async function controlla() {
+        if (!("Notification" in window) || Notification.permission !== "granted" || !navigator.onLine) return;
+        try {
+            const { data: sessione } = await supabaseClient.auth.getUser();
+            const user = sessione?.user;
+            if (!user || utenteSessioneAttivo !== user.id) return;
+            const { data: incontri, error } = await supabaseClient.rpc("list_scheduled_study_rooms");
+            if (error || !Array.isArray(incontri)) return;
+            const adesso = Date.now();
+            for (const incontro of incontri) {
+                const preferenza = leggi(incontro.id, user.id);
+                if (!preferenza?.enabled) continue;
+                const inizio = new Date(incontro.scheduled_at).getTime();
+                if (!Number.isFinite(inizio)) continue;
+                const minuti = inizio - adesso;
+                if (!preferenza.reminderSent && minuti <= 15 * 60 * 1000 && minuti > 0) {
+                    preferenza.reminderSent = true;
+                    scrivi(incontro.id, user.id, preferenza);
+                    await mostraNotifica("Promemoria: " + incontro.title, "L'incontro è previsto tra circa 15 minuti.", "stanza-promemoria-" + incontro.id);
+                }
+                if (!preferenza.dueSent && minuti <= 0 && incontro.status === "scheduled") {
+                    preferenza.dueSent = true;
+                    scrivi(incontro.id, user.id, preferenza);
+                    await mostraNotifica("È arrivato l'orario dell'incontro", "Apri La Sposa di Cristo per verificare se la diretta è iniziata.", "stanza-orario-" + incontro.id);
+                }
+                if (!preferenza.liveSent && incontro.status === "open") {
+                    preferenza.liveSent = true;
+                    scrivi(incontro.id, user.id, preferenza);
+                    await mostraNotifica("La diretta è iniziata", "La stanza è aperta: puoi entrare ora.", "stanza-live-" + incontro.id);
+                }
+            }
+        } catch (errore) {
+            console.warn("Controllo dei promemoria non riuscito.", errore);
+        }
+    }
+    window.laSposaPromemoria = {
+        attivo: (roomId, userId) => Boolean(leggi(roomId, userId)?.enabled),
+        attiva,
+        disattiva
+    };
+    window.addEventListener("load", () => { void controlla(); }, { once: true });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) void controlla(); });
+    window.addEventListener("online", () => { void controlla(); });
+    window.setInterval(() => { if (!document.hidden) void controlla(); }, 60000);
+    if (typeof supabaseClient !== "undefined" && supabaseClient?.auth?.onAuthStateChange) {
+        supabaseClient.auth.onAuthStateChange(() => { void controlla(); });
+    }
+})();
+</script>
+
 </body>
 </html>
