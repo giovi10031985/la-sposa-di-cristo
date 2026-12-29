@@ -15,8 +15,10 @@ Deno.serve(async(req:Request)=>{
  const {data:{user},error:authError}=await userClient.auth.getUser();if(authError||!user)return json(401,{error:"Sessione non valida."},h);
  const {data:active,error:activeError}=await userClient.rpc("is_current_session_active");if(activeError||active!==true)return json(401,{error:"Sessione terminata. Accedi nuovamente."},h);
  let body:Record<string,unknown>;try{const parsed=await req.json();if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error();body=parsed;}catch{return json(400,{error:"Richiesta non valida."},h);}
- const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}}),publicKey=Deno.env.get("VAPID_PUBLIC_KEY")||"";
- if(body.action==="config"){if(!publicKey)return json(503,{error:"Notifiche push non ancora configurate."},h);return json(200,{publicKey},h);}
+ const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+ const {data:pushConfig,error:pushConfigError}=await admin.rpc("get_room_push_vapid_config");
+ const publicKey=pushConfig?.public_key||"";
+ if(body.action==="config"){if(pushConfigError||!publicKey)return json(503,{error:"Notifiche push non ancora configurate."},h);return json(200,{publicKey},h);}
  if(body.action==="unsubscribe"){const endpoint=body.endpoint;if(typeof endpoint!=="string"||endpoint.length>2048)return json(400,{error:"Dispositivo non riconosciuto."},h);const {error}=await admin.from("room_push_subscriptions").delete().eq("user_id",user.id).eq("endpoint",endpoint);return error?json(500,{error:"Non è stato possibile disattivare le notifiche."},h):json(200,{ok:true},h);}
  if(body.action==="subscribe"){if(!publicKey)return json(503,{error:"Notifiche push non ancora configurate."},h);const sub=body.subscription as {endpoint?:unknown;keys?:{p256dh?:unknown;auth?:unknown}}|undefined;const endpoint=sub?.endpoint,p256dh=sub?.keys?.p256dh,auth=sub?.keys?.auth;
  if(typeof endpoint!=="string"||endpoint.length>2048||!endpoint.startsWith("https://")||typeof p256dh!=="string"||p256dh.length>256||typeof auth!=="string"||auth.length>256)return json(400,{error:"Dati del dispositivo non validi."},h);
