@@ -5845,6 +5845,25 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             const prenotazioni=document.createElement("p");prenotazioni.textContent="👥 "+incontro.reservation_count+" "+(incontro.reservation_count===1?"persona ha segnalato la partecipazione":"persone hanno segnalato la partecipazione")+". È un conteggio indicativo, non un limite agli ingressi.";
             const stato=document.createElement("p");stato.textContent=incontro.status==="open"?"🟢 Diretta in corso":"🕊️ Incontro programmato";
             scheda.append(categoria,titolo,data,descrizione,prenotazioni,stato);
+            if(incontro.status==="scheduled"){
+                const promemoria=document.createElement("button");
+                promemoria.type="button";
+                const aggiornaEtichettaPromemoria=()=>{promemoria.textContent=window.laSposaPromemoria?.attivo(incontro.id,user.id)?"🔔 Promemoria attivo · Disattiva":"🔔 Attiva promemoria";};
+                aggiornaEtichettaPromemoria();
+                promemoria.addEventListener("click",async()=>{
+                    promemoria.disabled=true;
+                    if(window.laSposaPromemoria?.attivo(incontro.id,user.id)){
+                        window.laSposaPromemoria.disattiva(incontro.id,user.id);
+                        message.textContent="Promemoria disattivato su questo dispositivo.";
+                    }else{
+                        const attivato=await window.laSposaPromemoria?.attiva(incontro.id,user.id,incontro.title);
+                        message.textContent=attivato?"Promemoria attivato su questo dispositivo. Per riceverlo, lascia aperta la piattaforma.":"Non è stato possibile attivare il promemoria. Controlla i permessi di notifica del browser.";
+                    }
+                    aggiornaEtichettaPromemoria();
+                    promemoria.disabled=false;
+                });
+                scheda.appendChild(promemoria);
+            }
             if(incontro.status==="scheduled"&&incontro.is_reserved!==true&&incontro.is_host!==true){
                 const prenota=document.createElement("button");prenota.type="button";prenota.textContent="Partecipo";
                 prenota.addEventListener("click",async()=>{
