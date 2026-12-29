@@ -9,6 +9,6 @@ using (
   and ((select auth.uid()) = user_id or approved = true)
 );
 
-revoke insert (approved)
-on table public.community_prayer_requests
-from authenticated;
+-- Prevent users from approving their own submissions.
+revoke insert on table public.community_prayer_requests from authenticated;
+grant insert (user_id, content) on table public.community_prayer_requests to authenticated;
