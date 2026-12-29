@@ -1,0 +1,3 @@
+drop index if exists public.room_push_deliveries_room_subscription_kind_uidx;
+create unique index if not exists room_push_deliveries_room_subscription_kind_uidx
+  on public.room_push_deliveries(room_id,subscription_id,notification_kind);
