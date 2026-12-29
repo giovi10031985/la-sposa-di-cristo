@@ -22,8 +22,10 @@ Deno.serve(async(req:Request)=>{
  if(body.action==="unsubscribe"){const endpoint=body.endpoint;if(typeof endpoint!=="string"||endpoint.length>2048)return json(400,{error:"Dispositivo non riconosciuto."},h);const {error}=await admin.from("room_push_subscriptions").delete().eq("user_id",user.id).eq("endpoint",endpoint);return error?json(500,{error:"Non è stato possibile disattivare le notifiche."},h):json(200,{ok:true},h);}
  if(body.action==="subscribe"){if(!publicKey)return json(503,{error:"Notifiche push non ancora configurate."},h);const sub=body.subscription as {endpoint?:unknown;keys?:{p256dh?:unknown;auth?:unknown}}|undefined;const endpoint=sub?.endpoint,p256dh=sub?.keys?.p256dh,auth=sub?.keys?.auth;
  if(typeof endpoint!=="string"||endpoint.length>2048||!endpoint.startsWith("https://")||typeof p256dh!=="string"||p256dh.length>256||typeof auth!=="string"||auth.length>256)return json(400,{error:"Dati del dispositivo non validi."},h);
- const {data:existing,error:lookupError}=await admin.from("room_push_subscriptions").select("user_id").eq("endpoint",endpoint).maybeSingle();if(lookupError)return json(500,{error:"Non è stato possibile verificare il dispositivo."},h);if(existing&&existing.user_id!==user.id)return json(409,{error:"Questo dispositivo risulta già associato a un altro account."},h);
- const {error}=existing?await admin.from("room_push_subscriptions").update({p256dh,auth,updated_at:new Date().toISOString()}).eq("endpoint",endpoint).eq("user_id",user.id):await admin.from("room_push_subscriptions").insert({user_id:user.id,endpoint,p256dh,auth});
+ const {data:existing,error:lookupError}=await admin.from("room_push_subscriptions").select("id,user_id").eq("endpoint",endpoint).maybeSingle();if(lookupError)return json(500,{error:"Non è stato possibile verificare il dispositivo."},h);
+ // La registrazione è un'azione esplicita dell'utente: se il dispositivo era associato
+ // a un altro account, trasferiamo l'associazione al conto attualmente autenticato.
+ const {error}=existing?await admin.from("room_push_subscriptions").update({user_id:user.id,p256dh,auth,updated_at:new Date().toISOString()}).eq("id",existing.id):await admin.from("room_push_subscriptions").insert({user_id:user.id,endpoint,p256dh,auth});
  return error?json(500,{error:"Non è stato possibile salvare questo dispositivo."},h):json(200,{ok:true},h);}
  return json(400,{error:"Azione non riconosciuta."},h);
 });
