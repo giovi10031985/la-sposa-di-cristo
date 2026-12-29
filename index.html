@@ -5847,6 +5847,18 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             const stato=document.createElement("p");stato.textContent=incontro.status==="open"?"🟢 Diretta in corso":"🕊️ Incontro programmato";
             scheda.append(categoria,titolo,data,descrizione,prenotazioni,stato);
             if(incontro.status==="scheduled"){
+                const push=document.createElement("button");
+                push.type="button";
+                push.textContent="📲 Attiva notifiche anche a sito chiuso";
+                push.addEventListener("click",async()=>{
+                    push.disabled=true;
+                    push.textContent="Attivazione in corso…";
+                    const risultato=await window.laSposaPush?.attiva();
+                    message.textContent=risultato?.ok?"Notifiche push attivate su questo dispositivo.":"Notifiche push non attivate: "+(risultato?.error||"controlla configurazione e permessi.");
+                    push.textContent=risultato?.ok?"📲 Notifiche push attive su questo dispositivo":"📲 Riprova ad attivare le notifiche";
+                    push.disabled=false;
+                });
+                scheda.appendChild(push);
                 const promemoria=document.createElement("button");
                 promemoria.type="button";
                 const aggiornaEtichettaPromemoria=()=>{promemoria.textContent=window.laSposaPromemoria?.attivo(incontro.id,user.id)?"🔔 Promemoria attivo · Disattiva":"🔔 Attiva promemoria";};
@@ -6491,6 +6503,50 @@ async function caricaModerazioneTiAscolto() {
     if (typeof supabaseClient !== "undefined" && supabaseClient?.auth?.onAuthStateChange) {
         supabaseClient.auth.onAuthStateChange(() => { void controlla(); });
     }
+})();
+</script>
+
+<script>
+(() => {
+    "use strict";
+    const urlBase = "/la-sposa-di-cristo/";
+    function decodeKey(value) {
+        const padding = "=".repeat((4 - value.length % 4) % 4);
+        const raw = atob((value + padding).replace(/-/g, "+").replace(/_/g, "/"));
+        return Uint8Array.from(raw, c => c.charCodeAt(0));
+    }
+    async function attiva() {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+            return {ok:false,error:"Il browser non supporta le notifiche push."};
+        }
+        if (Notification.permission === "denied") return {ok:false,error:"Il permesso notifiche è bloccato nelle impostazioni del browser."};
+        const permesso = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+        if (permesso !== "granted") return {ok:false,error:"Permesso notifiche non concesso."};
+        const {data:config,error:configError}=await supabaseClient.functions.invoke("room-push",{body:{action:"config"}});
+        if(configError||!config?.publicKey) return {ok:false,error:config?.error||"Servizio push non ancora configurato."};
+        try {
+            const registration=await navigator.serviceWorker.ready;
+            let subscription=await registration.pushManager.getSubscription();
+            if(!subscription) subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(config.publicKey)});
+            const {error}=await supabaseClient.functions.invoke("room-push",{body:{action:"subscribe",subscription:subscription.toJSON()}});
+            if(error) return {ok:false,error:"Non è stato possibile associare il dispositivo al tuo account."};
+            return {ok:true};
+        } catch(error) {
+            return {ok:false,error:"Il browser non ha completato la registrazione delle notifiche."};
+        }
+    }
+    async function disattiva() {
+        try {
+            const registration=await navigator.serviceWorker.ready;
+            const subscription=await registration.pushManager.getSubscription();
+            if(!subscription) return {ok:true};
+            const {error}=await supabaseClient.functions.invoke("room-push",{body:{action:"unsubscribe",endpoint:subscription.endpoint}});
+            if(error) return {ok:false};
+            await subscription.unsubscribe();
+            return {ok:true};
+        } catch (_) { return {ok:false}; }
+    }
+    window.laSposaPush={attiva,disattiva};
 })();
 </script>
 
