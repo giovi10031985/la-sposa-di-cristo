@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_VERSION = "la-sposa-shell-v28";
+const CACHE_VERSION = "la-sposa-shell-v29";
 const BASE_PATH = "/la-sposa-di-cristo/";
 const APP_SHELL = [
   BASE_PATH,
@@ -25,6 +25,58 @@ self.addEventListener("activate", (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (_) {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = typeof payload.title === "string" && payload.title.trim()
+    ? payload.title.slice(0, 100)
+    : "La Sposa di Cristo";
+  const body = typeof payload.body === "string"
+    ? payload.body.slice(0, 240)
+    : "Hai un nuovo promemoria per un incontro.";
+  const requestedUrl = typeof payload.url === "string" ? payload.url : BASE_PATH + "#studio-biblico";
+  let safeUrl = BASE_PATH + "#studio-biblico";
+  try {
+    const parsed = new URL(requestedUrl, self.location.origin);
+    if (parsed.origin === self.location.origin && parsed.pathname.startsWith(BASE_PATH)) {
+      safeUrl = parsed.pathname + parsed.search + parsed.hash;
+    }
+  } catch (_) {}
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: BASE_PATH + "icon.svg",
+    badge: BASE_PATH + "icon.svg",
+    data: { url: safeUrl },
+    tag: typeof payload.tag === "string" ? payload.tag.slice(0, 100) : "la-sposa-notifica"
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const requestedUrl = event.notification.data?.url || BASE_PATH + "#studio-biblico";
+  let targetUrl = self.location.origin + BASE_PATH + "#studio-biblico";
+  try {
+    const parsed = new URL(requestedUrl, self.location.origin);
+    if (parsed.origin === self.location.origin && parsed.pathname.startsWith(BASE_PATH)) {
+      targetUrl = parsed.href;
+    }
+  } catch (_) {}
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin + BASE_PATH)) {
+        if ("navigate" in client) await client.navigate(targetUrl);
+        return client.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
