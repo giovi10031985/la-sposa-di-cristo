@@ -5846,7 +5846,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
             const prenotazioni=document.createElement("p");prenotazioni.textContent="👥 "+incontro.reservation_count+" "+(incontro.reservation_count===1?"persona ha segnalato la partecipazione":"persone hanno segnalato la partecipazione")+". È un conteggio indicativo, non un limite agli ingressi.";
             const stato=document.createElement("p");stato.textContent=incontro.status==="open"?"🟢 Diretta in corso":"🕊️ Incontro programmato";
             scheda.append(categoria,titolo,data,descrizione,prenotazioni,stato);
-            if(incontro.status==="scheduled"){
+            if(incontro.status==="scheduled"&&(incontro.is_reserved===true||incontro.is_host===true)){
                 const push=document.createElement("button");
                 push.type="button";
                 push.textContent="📲 Attiva notifiche anche a sito chiuso";
