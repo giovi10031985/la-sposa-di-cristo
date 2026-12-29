@@ -848,6 +848,16 @@ main > section, main [id] {
                 <option value="studio_biblico">📖 Studio biblico</option>
             </select>
             <p id="studio-biblico-tipo-descrizione" role="status" aria-live="polite">Scegli il tipo di incontro per vedere una breve descrizione.</p>
+            <label for="studio-biblico-modalita">Come vuoi organizzare l'incontro?</label>
+            <select id="studio-biblico-modalita" required>
+                <option value="instant" selected>▶️ Apri subito</option>
+                <option value="scheduled">📅 Programma un incontro</option>
+            </select>
+            <div id="studio-biblico-programmazione-gruppo" hidden>
+                <label for="studio-biblico-data-ora">Giorno e ora dell'incontro</label>
+                <input id="studio-biblico-data-ora" type="datetime-local" aria-describedby="studio-biblico-data-ora-help">
+                <small id="studio-biblico-data-ora-help">Scegli una data e un'ora future. Potrai avviare la diretta da questa scheda quando arriverà il momento.</small>
+            </div>
             <label for="studio-biblico-titolo">Titolo della stanza</label><small id="studio-biblico-titolo-help">Da 4 a 100 caratteri.</small>
             <input id="studio-biblico-titolo" aria-describedby="studio-biblico-titolo-help" type="text" minlength="4" maxlength="100" placeholder="Es. Conosciamo meglio il Vangelo di Giovanni" required autocapitalize="sentences" spellcheck="true">
             <div id="studio-biblico-riferimento-gruppo">
@@ -863,10 +873,13 @@ main > section, main [id] {
             <textarea id="studio-biblico-fonti" aria-describedby="studio-biblico-fonti-help" maxlength="2000" rows="3" placeholder="Es. autore, titolo, editore, anno, pagina o URL." autocapitalize="sentences" spellcheck="true"></textarea>
             <p><strong>Nota:</strong> il brano biblico resta distinto dall'approfondimento del responsabile e dalle sue fonti. Una riflessione personale non va presentata come Parola di Dio.</p>
             </div>
-            <button type="submit" id="studio-biblico-crea">Crea la stanza</button>
+            <button type="submit" id="studio-biblico-crea">Apri subito la stanza</button>
         </form>
         <p id="studio-biblico-message" role="status" aria-live="polite">Accedi al tuo account per creare o frequentare gli incontri.</p>
     </div>
+    <h3>📅 Incontri programmati</h3>
+    <p>Segnala la tua partecipazione per aiutare chi organizza a prepararsi. Le prenotazioni sono indicative e non limitano il numero di persone che potranno entrare.</p>
+    <div id="studio-biblico-programmati" aria-live="polite"><p>Accedi per vedere gli incontri programmati.</p></div>
     <h3>🔎 Incontri aperti</h3>
     <p>Trova subito il tipo di incontro che cerchi. Tutte le stanze sono raccolte qui e puoi filtrare l'elenco senza cambiare sezione.</p>
     <div id="studio-biblico-filtri" role="group" aria-label="Filtra gli incontri per tipo" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">
@@ -5750,6 +5763,7 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
 (() => {
     const form=document.getElementById("studio-biblico-crea-form"), elenco=document.getElementById("studio-biblico-elenco"), message=document.getElementById("studio-biblico-message");
     const tipoCampo=document.getElementById("studio-biblico-tipo"), riferimentoGruppo=document.getElementById("studio-biblico-riferimento-gruppo"), approfondimentoGruppo=document.getElementById("studio-biblico-approfondimento-gruppo");
+    const modalitaCampo=document.getElementById("studio-biblico-modalita"), programmazioneGruppo=document.getElementById("studio-biblico-programmazione-gruppo"), dataOraCampo=document.getElementById("studio-biblico-data-ora"), programmateElenco=document.getElementById("studio-biblico-programmati");
     const filtriStanze=document.getElementById("studio-biblico-filtri"), statoFiltri=document.getElementById("studio-biblico-filtri-stato");
     let filtroStanzeAttivo="tutte";
     function applicaFiltroStanze(){
@@ -5768,6 +5782,16 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
         applicaFiltroStanze();
     });
     const campoRiferimento=document.getElementById("studio-biblico-riferimento"), titoloCampo=document.getElementById("studio-biblico-titolo"), descrizioneTipo=document.getElementById("studio-biblico-tipo-descrizione");
+    function aggiornaModalitaStanza(){
+        const programmata=modalitaCampo.value==="scheduled";
+        programmazioneGruppo.hidden=!programmata;
+        dataOraCampo.required=programmata;
+        document.getElementById("studio-biblico-crea").textContent=programmata?"Programma incontro":"Apri subito la stanza";
+    }
+    modalitaCampo.addEventListener("change",aggiornaModalitaStanza);
+    const oraLocaleMinima=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+    dataOraCampo.min=oraLocaleMinima;
+    aggiornaModalitaStanza();
     function aggiornaCampiTipo(){
         const tipo=tipoCampo.value, studio=tipo==="studio_biblico";
         riferimentoGruppo.hidden=!studio;
@@ -5801,10 +5825,76 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
     });
     let richiesta=0;
     const paragrafo=(t)=>{const p=document.createElement("p");p.textContent=t;return p;};
+    async function caricaProgrammate(){
+        if(!programmateElenco)return;
+        programmateElenco.replaceChildren();
+        const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+        if(userError||!user||utenteSessioneAttivo!==user.id){programmateElenco.appendChild(paragrafo("Accedi per vedere gli incontri programmati."));return;}
+        const {data:incontri,error}=await supabaseClient.rpc("list_scheduled_study_rooms");
+        if(error){programmateElenco.appendChild(paragrafo("Non è stato possibile caricare gli incontri programmati. Riprova."));return;}
+        if(!incontri?.length){programmateElenco.appendChild(paragrafo("Al momento non ci sono incontri programmati. Puoi crearne uno tu. ❤️"));return;}
+        for(const incontro of incontri){
+            const scheda=document.createElement("article");
+            scheda.style.cssText="background:#fff;border:1px solid #eadcf2;border-radius:12px;padding:16px;margin:12px 0;";
+            const tipo=incontro.room_type||"studio_biblico";
+            const etichetta=tipo==="adorazione"?"🕊️ Adorazione e lode":tipo==="preghiera"?"🙏 Preghiera insieme":"📖 Studio biblico";
+            const categoria=document.createElement("p");categoria.textContent=etichetta;categoria.style.cssText="font-weight:700;color:#76518b;margin:0 0 6px;";
+            const titolo=document.createElement("h4");titolo.textContent=incontro.title;
+            const data=document.createElement("p");data.textContent="🗓️ "+new Date(incontro.scheduled_at).toLocaleString("it-IT",{dateStyle:"full",timeStyle:"short"});
+            const descrizione=document.createElement("p");descrizione.textContent=incontro.description||(tipo==="adorazione"?"Un momento per lodare Dio insieme.":tipo==="preghiera"?"Un momento per pregare insieme.":"Un incontro per approfondire la Parola.");
+            const prenotazioni=document.createElement("p");prenotazioni.textContent="👥 "+incontro.reservation_count+" "+(incontro.reservation_count===1?"persona ha segnalato la partecipazione":"persone hanno segnalato la partecipazione")+". È un conteggio indicativo, non un limite agli ingressi.";
+            const stato=document.createElement("p");stato.textContent=incontro.status==="open"?"🟢 Diretta in corso":"🕊️ Incontro programmato";
+            scheda.append(categoria,titolo,data,descrizione,prenotazioni,stato);
+            if(incontro.status==="scheduled"&&incontro.is_reserved!==true&&incontro.is_host!==true){
+                const prenota=document.createElement("button");prenota.type="button";prenota.textContent="Partecipo";
+                prenota.addEventListener("click",async()=>{
+                    prenota.disabled=true;
+                    const {error:errore}=await supabaseClient.rpc("reserve_study_room",{p_room_id:incontro.id});
+                    if(errore){message.textContent="Non è stato possibile registrare la partecipazione. L'incontro potrebbe essere già iniziato.";prenota.disabled=false;return;}
+                    message.textContent="La tua partecipazione è stata segnata. Potrai annullarla quando vuoi.";
+                    await caricaProgrammate();
+                });
+                scheda.appendChild(prenota);
+            }else if(incontro.status==="scheduled"&&incontro.is_reserved===true){
+                const annulla=document.createElement("button");annulla.type="button";annulla.textContent="Annulla partecipazione";
+                annulla.addEventListener("click",async()=>{
+                    annulla.disabled=true;
+                    const {error:errore}=await supabaseClient.rpc("cancel_study_room_reservation",{p_room_id:incontro.id});
+                    if(errore){message.textContent="Non è stato possibile annullare la partecipazione. Riprova.";annulla.disabled=false;return;}
+                    message.textContent="La partecipazione è stata annullata.";
+                    await caricaProgrammate();
+                });
+                scheda.appendChild(annulla);
+            }
+            if(incontro.status==="scheduled"&&incontro.is_host===true){
+                const avvia=document.createElement("button");avvia.type="button";avvia.textContent="Avvia diretta";
+                avvia.disabled=new Date(incontro.scheduled_at).getTime()>Date.now();
+                avvia.title=avvia.disabled?"Il pulsante si attiverà all'orario programmato.":"";
+                avvia.addEventListener("click",async()=>{
+                    avvia.disabled=true;message.textContent="Avvio la diretta…";
+                    const {data:avviata,error:errore}=await supabaseClient.rpc("start_scheduled_study_room",{p_room_id:incontro.id});
+                    if(errore||avviata!==true){message.textContent=errore?.message||"Non è stato possibile avviare la diretta.";avvia.disabled=false;return;}
+                    message.textContent="La diretta è aperta. Ora puoi entrare nella stanza.";
+                    await caricaStanze();
+                });
+                scheda.appendChild(avvia);
+            }
+            if(incontro.status==="open"){
+                const entra=document.createElement("button");entra.type="button";entra.className="entra-stanza-adorazione";entra.dataset.room="studio_personale";entra.dataset.studyRoomId=incontro.id;entra.dataset.roomType=tipo;
+                entra.textContent=tipo==="adorazione"?"Entra nell'adorazione":tipo==="preghiera"?"Entra nella preghiera":"Entra nello studio biblico";
+                scheda.appendChild(entra);
+            }
+            if(incontro.is_host===true){
+                const organizzatore=document.createElement("small");organizzatore.textContent="Organizzato da te";scheda.appendChild(organizzatore);
+            }
+            programmateElenco.appendChild(scheda);
+        }
+    }
     async function caricaStanze(){
         const id=++richiesta;elenco.replaceChildren();
         const {data:{user},error:userError}=await supabaseClient.auth.getUser();
-        if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze della comunità."));return;}
+        if(userError||!user||utenteSessioneAttivo!==user.id){elenco.appendChild(paragrafo("Accedi al tuo account per vedere e frequentare le stanze della comunità."));programmateElenco.replaceChildren(paragrafo("Accedi per vedere gli incontri programmati."));return;}
+        void caricaProgrammate();
         const {data:stanze,error}=await supabaseClient.rpc("list_open_study_rooms");
         if(id!==richiesta)return;
         if(error){elenco.appendChild(paragrafo("Non è stato possibile caricare gli incontri. Riprova tra poco."));return;}
@@ -5877,21 +5967,28 @@ collegaInvioProtetto("richiesta-aiuto-form", async (e) => {
     }
     form.addEventListener("submit",async(evento)=>{
         evento.preventDefault();
-        const tipo=tipoCampo.value,titolo=document.getElementById("studio-biblico-titolo").value.trim(),riferimento=document.getElementById("studio-biblico-riferimento").value.trim(),descrizione=document.getElementById("studio-biblico-descrizione").value.trim(),approfondimento=tipo==="studio_biblico"?document.getElementById("studio-biblico-approfondimento").value.trim():"",fonti=tipo==="studio_biblico"?document.getElementById("studio-biblico-fonti").value.trim():"";
+        const tipo=tipoCampo.value,modalita=modalitaCampo.value,titolo=document.getElementById("studio-biblico-titolo").value.trim(),riferimento=document.getElementById("studio-biblico-riferimento").value.trim(),descrizione=document.getElementById("studio-biblico-descrizione").value.trim(),approfondimento=tipo==="studio_biblico"?document.getElementById("studio-biblico-approfondimento").value.trim():"",fonti=tipo==="studio_biblico"?document.getElementById("studio-biblico-fonti").value.trim():"";
+        const dataProgrammata=modalita==="scheduled"?new Date(dataOraCampo.value):null;
+        if(modalita==="scheduled"&&(!dataOraCampo.value||Number.isNaN(dataProgrammata.getTime())||dataProgrammata.getTime()<=Date.now())){message.textContent="Scegli una data e un'ora future per programmare l'incontro.";dataOraCampo.focus();return;}
+        const scheduledAt=dataProgrammata?dataProgrammata.toISOString():null;
         const {data:{user},error:userError}=await supabaseClient.auth.getUser();
         if(userError||!user||utenteSessioneAttivo!==user.id){message.textContent="Accedi al tuo account prima di creare una stanza.";return;}
         const submit=document.getElementById("studio-biblico-crea");submit.disabled=true;message.textContent="Creo la stanza…";
         try{
-            const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:tipo==="studio_biblico"?riferimento:"Non previsto",description:descrizione,study_notes:approfondimento,study_sources:fonti,room_type:tipo}).select("id").single();
+            const {data:stanza,error}=await supabaseClient.from("studio_biblico_rooms").insert({host_id:user.id,title:titolo,bible_reference:tipo==="studio_biblico"?riferimento:"Non previsto",description:descrizione,study_notes:approfondimento,study_sources:fonti,room_type:tipo,room_mode:modalita,scheduled_at:scheduledAt,status:modalita==="scheduled"?"scheduled":"open"}).select("id").single();
             if(error||!stanza)throw error||new Error("Stanza non creata.");
-            const {error:membershipError}=await supabaseClient.from("studio_biblico_members").insert({room_id:stanza.id,user_id:user.id});
-            if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id);throw membershipError;}
-            form.reset();aggiornaCampiTipo();message.textContent="La tua stanza è stata creata. Ora puoi entrare e accogliere gli altri partecipanti.";await caricaStanze();
+            if(modalita==="instant"){
+                const {error:membershipError}=await supabaseClient.from("studio_biblico_members").insert({room_id:stanza.id,user_id:user.id});
+                if(membershipError){await supabaseClient.from("studio_biblico_rooms").delete().eq("id",stanza.id);throw membershipError;}
+            }
+            form.reset();aggiornaCampiTipo();aggiornaModalitaStanza();
+            message.textContent=modalita==="scheduled"?"L'incontro è stato programmato. Le persone potranno segnalare la partecipazione; non c'è un limite agli ingressi.":"La tua stanza è aperta. Ora puoi entrare e accogliere gli altri partecipanti.";
+            await caricaStanze();
         }catch(error){message.textContent="Non è stato possibile creare la stanza. Controlla i campi e riprova.";}
         finally{submit.disabled=false;}
     });
     document.addEventListener("click",(evento)=>{const origin=evento.target instanceof Element?evento.target:evento.target?.parentElement;if(origin?.closest('a[href="#studio-biblico"]'))void caricaStanze();});
-    supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="INITIAL_SESSION"||evento==="SIGNED_IN")window.setTimeout(()=>void caricaStanze(),0);if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));message.textContent="La sessione è terminata."; }});
+    supabaseClient.auth.onAuthStateChange((evento)=>{if(evento==="INITIAL_SESSION"||evento==="SIGNED_IN")window.setTimeout(()=>void caricaStanze(),0);if(evento==="SIGNED_OUT"){richiesta++;elenco.replaceChildren(paragrafo("Accedi al tuo account per vedere e frequentare le stanze di studio."));programmateElenco.replaceChildren(paragrafo("Accedi per vedere gli incontri programmati."));message.textContent="La sessione è terminata."; }});
     if(location.hash==="#studio-biblico")void caricaStanze();
 })();
 
