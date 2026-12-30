@@ -2271,9 +2271,9 @@ async function caricaDiario() {
                     message.textContent = "Connessione non disponibile: la riflessione è ancora nella Community. Riprova.";
                     return;
                 }
-                const { error: updateError } = risultatoRitiro;
+                const { data: ritirata, error: updateError } = risultatoRitiro;
 
-                if (updateError) {
+                if (updateError || !ritirata) {
                     ritira.disabled = false;
                     ritira.textContent = "🔒 Ritira dalla Community";
                     message.textContent = "Non è stato possibile ritirare la riflessione. Verifica la connessione e riprova.";
