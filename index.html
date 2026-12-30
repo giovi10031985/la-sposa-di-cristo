@@ -2315,16 +2315,20 @@ async function caricaDiario() {
                 risultatoEliminazione = await supabaseClient
                     .from("diario_spirituale")
                     .delete()
-                    .eq("id", riflessione.id);
+                    .eq("id", riflessione.id)
+                    .eq("user_id", user.id)
+                    .eq("tipo", "riflessione")
+                    .select("id")
+                    .maybeSingle();
             } catch (errore) {
                 eliminaRiflessione.disabled = false;
                 eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
                 message.textContent = "Connessione non disponibile: il contenuto non è stato eliminato. Riprova.";
                 return;
             }
-            const { error: deleteError } = risultatoEliminazione;
+            const { data: eliminata, error: deleteError } = risultatoEliminazione;
 
-            if (deleteError) {
+            if (deleteError || !eliminata) {
                 eliminaRiflessione.disabled = false;
                 eliminaRiflessione.textContent = "🗑️ Elimina definitivamente";
                 message.textContent = "Non è stato possibile eliminare il contenuto. Riprova.";
