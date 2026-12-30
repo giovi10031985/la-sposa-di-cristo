@@ -4904,7 +4904,7 @@ collegaInvioProtetto("diario-form", async (e) => {
         return;
     }
 
-    const { error } = await supabaseClient
+    const { data: riflessioneSalvata, error } = await supabaseClient
         .from("diario_spirituale")
         .insert({
             user_id: user.id,
@@ -4916,10 +4916,12 @@ collegaInvioProtetto("diario-form", async (e) => {
             pubblicato: condivisioneAttiva,
             tipo: "riflessione",
             categoria: document.getElementById("diario-nuova-categoria").value
-        });
+        })
+        .select("id")
+        .maybeSingle();
 
-    if (error) {
-        message.textContent = "Non è stato possibile salvare la riflessione. Verifica la connessione e riprova.";
+    if (error || !riflessioneSalvata?.id) {
+        message.textContent = "Non è stato possibile verificare il salvataggio della riflessione. Il modulo non è stato svuotato: controlla la connessione e riprova.";
     } else {
         message.textContent = condivisioneAttiva
             ? "❤️ La tua riflessione è stata salvata nel Diario e condivisa nella Community."
