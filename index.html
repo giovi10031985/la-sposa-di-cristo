@@ -4913,8 +4913,13 @@ collegaInvioProtetto("diario-form", async (e) => {
     if (error) {
         message.textContent = "Non è stato possibile salvare la riflessione. Verifica la connessione e riprova.";
     } else {
-        message.textContent = "❤️ La tua riflessione è stata salvata nel tuo diario!";
+        message.textContent = condivisioneAttiva
+            ? "❤️ La tua riflessione è stata salvata nel Diario e condivisa nella Community."
+            : "❤️ La tua riflessione è stata salvata nel tuo diario privato.";
         document.getElementById("diario-form").reset();
+        // Il reset del form non genera l'evento change: ripristina anche
+        // visibilità e obbligatorietà della conferma privacy.
+        selettorePubblicazione?.dispatchEvent(new Event("change"));
         await caricaDiario();
         await caricaCommunity();
         await caricaIntenzioni();
