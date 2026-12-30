@@ -2260,7 +2260,11 @@ async function caricaDiario() {
                     risultatoRitiro = await supabaseClient
                         .from("diario_spirituale")
                         .update({ pubblicato: false })
-                        .eq("id", riflessione.id);
+                        .eq("id", riflessione.id)
+                        .eq("user_id", user.id)
+                        .eq("tipo", "riflessione")
+                        .select("id")
+                        .maybeSingle();
                 } catch (errore) {
                     ritira.disabled = false;
                     ritira.textContent = "🔒 Ritira dalla Community";
